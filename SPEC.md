@@ -179,7 +179,7 @@ These are the contract between person A and person B, and they are reused unchan
 
 | ID | Source | Size | Use | Scope |
 |---|---|---|---|---|
-| D1 | [ViInfographicVQA](https://huggingface.co/datasets/duytranus/ViInfographicVQA), single-image test | 192 images, 1,374 QA. Course runs a stratified subset of 300 first (`data/splits/course_300.txt`, seed 42), then the full set if time allows | Main results | `[course]` |
+| D1 | [ViInfographicVQA](https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/tree/587be24db1adaeef8e090f0699522cd99af147f8), streamed single-image test | 192 images, 1,374 QA. Course runs a stratified subset of 300 first (`data/splits/course_300.txt`, seed 42), then the full set if time allows | Main results | `[course]` |
 | D2 | ViInfographicVQA, multi-image test | 509 images, 218 groups, 636 QA | Multi-image results | `[paper]` (2–3 qualitative demo examples in `[course]`) |
 | D3 | ViInfographicVQA train (single + multi) | 18,399 QA | Teacher traces for distillation | `[paper]` |
 | D4 | Self-captured photos | 10–15 images (menus, price boards, newspaper infographics); no personal data | Demo, real-world samples | `[course]` |
@@ -280,7 +280,8 @@ Append-only. Changing an interface in §3 requires an entry here.
 
 - [x] What is Qwen3-VL's bbox output convention (absolute pixels vs normalized 0–1000)? Convert to absolute pixels in C2.
   - T-003 verified normalized 0–1000 coordinates on the single-image FP16 probe on a Tesla T4. Scale x by the original width divided by 1000 and y by the original height divided by 1000, then round to integer pixels. The raw box `[624, 534, 900, 844]` mapped to `[998, 444, 1440, 702]` on the 1600 × 832 pixel source image, with IoU 0.973 against the known box. [Run observation](results/qwan3_vl_smoke_output/bbox_observation.md), [box overlay](results/qwan3_vl_smoke_output/bbox_overlay.png), [Qwen grounding reference](https://github.com/QwenLM/Qwen3-VL/issues/1708).
-- [ ] Does ViInfographicVQA ship question-type or answer-source labels? If yes, use them for breakdowns; if no, use `plan.type` and hand-check 50.
+- [x] Does ViInfographicVQA ship question-type or answer-source labels? If yes, use them for breakdowns; if no, use `plan.type` and hand-check 50.
+  - The pinned `single_test` split labels `answer_source` as `image-span`, `multi-span`, `non-extractive`, or `question-span`. Use these labels for answer-source breakdowns and seed-42 stratification. The 300-question sample has 78, 74, 75, and 73 questions in those groups, respectively. Use `plan.type` with a 50-question hand-check for question-operation breakdowns. The streamed release matches the original annotations on question IDs, answer sources, and image names. [Course split](data/splits/course_300.txt).
 - [ ] What are Ultra's rate limits and latency on OpenRouter? Pick a concurrency level (start at 8) and confirm the budget.
 - [ ] Which second model goes in the Part A survey alongside Qwen3-VL: CLIP or BLIP-2?
 - [ ] What is the paper's target journal (Q2)? Decide before M5.

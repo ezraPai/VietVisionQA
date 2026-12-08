@@ -11,7 +11,7 @@ python -m pip install -r requirements.txt
 python -m src.smoke
 ```
 
-The smoke command checks the repository layout. It runs without models, datasets, or API credentials. The scaffold uses Python’s standard library. Component dependencies will be added as their implementations land.
+The smoke command uses Python's standard library to check the repository layout.
 
 ## Project files
 
@@ -26,3 +26,17 @@ The smoke command checks the repository layout. It runs without models, datasets
 [SPEC.md](SPEC.md) defines the project and interfaces. [TASKS.md](TASKS.md) tracks milestones and ownership. The course report starts in [report/report.md](report/report.md).
 
 For T-003, import the [Qwen3-VL smoke notebook](notebooks/t003_qwen3_vl_smoke.ipynb) into Kaggle and run it with the T4 x2 accelerator. The archived run includes the evidence JSON, raw response, and overlay. [T-003 run outputs](results/qwan3_vl_smoke_output/).
+
+## T-005 dataset streaming
+
+Run the following command from the repository root with Internet access. It streams the
+`single_test` metadata from `VLAI-AIVN/ViInfographicVQA` and saves the 300 question IDs under
+`data/splits/course_300.txt`. Stratification uses `answer_source` with seed 42.
+
+```powershell
+python -m src.eval.course_split
+```
+
+The split generator requests metadata columns. In a vision notebook, use
+`load_dataset(..., split="single_test", streaming=True)` to iterate over examples and
+open `row["image"]` when needed. [Hugging Face streaming guide](https://huggingface.co/docs/datasets/en/stream)
