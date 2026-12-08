@@ -43,6 +43,7 @@
     "operations": {
       "description": "Steps in order (SPEC 3.2). Use other only when no listed operation fits.",
       "type": "array",
+      "maxItems": 12,
       "items": {
         "type": "string",
         "enum": [

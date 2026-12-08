@@ -94,6 +94,13 @@ class PlanTests(SchemaTestCase):
         in_schema = SCHEMAS["plan.schema.json"]["properties"]["operations"]["items"]["enum"]
         self.assertEqual(in_spec, in_schema)
 
+    def test_operations_hold_at_most_12_steps(self):
+        plan = copy.deepcopy(PLAN)
+        plan["operations"] = ["lookup"] * 12
+        self.assertValid("plan.schema.json", plan)
+        plan["operations"] = ["lookup"] * 13
+        self.assertInvalid("plan.schema.json", plan)
+
     def test_images_needed_is_not_empty(self):
         for answerable in (True, False):
             plan = copy.deepcopy(PLAN)
