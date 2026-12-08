@@ -24,3 +24,5 @@ The smoke command checks the repository layout. It runs without models, datasets
 | `report/`, `slides/`, `paper/` | Course report, presentation, and paper |
 
 [SPEC.md](SPEC.md) defines the project and interfaces. [TASKS.md](TASKS.md) tracks milestones and ownership. The course report starts in [report/report.md](report/report.md).
+
+For T-003, import the [Qwen3-VL smoke notebook](notebooks/t003_qwen3_vl_smoke.ipynb) into Kaggle and run it with the T4 x2 accelerator. The archived run includes the evidence JSON, raw response, and overlay. [T-003 run outputs](results/qwan3_vl_smoke_output/).

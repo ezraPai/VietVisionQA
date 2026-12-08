@@ -1,0 +1,1 @@
+T-003 ran Qwen/Qwen3-VL-4B-Instruct in FP16 on Tesla T4 with Transformers 5.20.2. The source image was 1600 × 832 pixels and the processed image was 1216 × 608 pixels. Qwen returned [624, 534, 900, 844]. The normalized 0–1000 interpretation mapped it to [998, 444, 1440, 702] in source pixels with IoU 0.973 against the known box [1000, 448, 1440, 704].

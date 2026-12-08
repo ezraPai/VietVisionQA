@@ -25,7 +25,7 @@ Fill in names here: A = ______, B = ______.
 |---|---|---|---|---|---|---|
 | T-001 | Create repo with SPEC §7 layout, `requirements.txt`, README | A | — | Tue 8 | doing | Both can clone and run `python -m src.smoke` |
 | T-002 | Write JSON Schemas for evidence, plan, tools, result record (SPEC §3) | A + B | — | Tue 8 | doing | Files in `schemas/`, reviewed by both; interfaces frozen |
-| T-003 | Kaggle notebook: load Qwen3-VL-4B in fp16, run one image, record bbox convention | A | T-001 | Tue 8 | todo | One evidence JSON produced; SPEC §9 bbox question answered |
+| T-003 | Kaggle notebook: load Qwen3-VL-4B in fp16, run one image, record bbox convention | A | T-001 | Tue 8 | done | One evidence JSON produced; SPEC §9 bbox question answered |
 | T-004 | OpenRouter key; test Ultra with tool calling + structured output; measure latency | B | — | Tue 8 | todo | Script returns a valid plan JSON and one tool call; latency noted in SPEC §9 |
 | T-005 | Download ViInfographicVQA, inspect fields, build `course_300` stratified split (seed 42) | A | T-001 | Wed 9 | todo | `data/splits/course_300.txt` committed; label question answered in SPEC §9 |
 

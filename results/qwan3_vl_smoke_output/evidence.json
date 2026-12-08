@@ -1,0 +1,28 @@
+{
+  "image_id": "t003_probe",
+  "source": {
+    "type": "image",
+    "path": "results/qwan3_vl_smoke_output/probe.png",
+    "page": null,
+    "dpi": null
+  },
+  "width": 1600,
+  "height": 832,
+  "summary": "Controlled layout probe with a filled green rectangle.",
+  "regions": [
+    {
+      "region_id": "t003_probe_r01",
+      "kind": "figure",
+      "bbox": [
+        998,
+        444,
+        1440,
+        702
+      ],
+      "text": "TOTAL 123",
+      "origin": "vlm"
+    }
+  ],
+  "model": "Qwen/Qwen3-VL-4B-Instruct",
+  "prompt_version": "t003_probe_v1"
+}

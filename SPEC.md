@@ -278,7 +278,8 @@ Append-only. Changing an interface in §3 requires an entry here.
 
 ## 9. Open questions
 
-- [ ] What is Qwen3-VL's bbox output convention (absolute pixels vs normalized 0–1000)? Convert to absolute pixels in C2.
+- [x] What is Qwen3-VL's bbox output convention (absolute pixels vs normalized 0–1000)? Convert to absolute pixels in C2.
+  - T-003 verified normalized 0–1000 coordinates on the single-image FP16 probe on a Tesla T4. Scale x by the original width divided by 1000 and y by the original height divided by 1000, then round to integer pixels. The raw box `[624, 534, 900, 844]` mapped to `[998, 444, 1440, 702]` on the 1600 × 832 pixel source image, with IoU 0.973 against the known box. [Run observation](results/qwan3_vl_smoke_output/bbox_observation.md), [box overlay](results/qwan3_vl_smoke_output/bbox_overlay.png), [Qwen grounding reference](https://github.com/QwenLM/Qwen3-VL/issues/1708).
 - [ ] Does ViInfographicVQA ship question-type or answer-source labels? If yes, use them for breakdowns; if no, use `plan.type` and hand-check 50.
 - [ ] What are Ultra's rate limits and latency on OpenRouter? Pick a concurrency level (start at 8) and confirm the budget.
 - [ ] Which second model goes in the Part A survey alongside Qwen3-VL: CLIP or BLIP-2?
