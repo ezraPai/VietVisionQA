@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "result.schema.json",
+  "title": "Evaluation result",
+  "description": "VietVisionQA SPEC 3.4-3.5. One JSONL record per question per system.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "qid",
+    "exp_id",
+    "system",
+    "config_hash",
+    "question",
+    "gold",
+    "pred",
+    "anls",
+    "plan",
+    "cited_regions",
+    "tool_calls",
+    "n_rounds",
+    "abstained",
+    "latency_s",
+    "tokens_in",
+    "tokens_out",
+    "cost_usd",
+    "error"
+  ],
+  "properties": {
+    "qid": {
+      "type": "string",
+      "minLength": 1
+    },
+    "exp_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "system": {
+      "enum": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5"
+      ]
+    },
+    "config_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}$",
+      "maxLength": 8
+    },
+    "question": {
+      "type": "string"
+    },
+    "gold": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "pred": {
+      "type": "string"
+    },
+    "anls": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "plan": {
+      "description": "Use an empty object when no plan was recorded.",
+      "anyOf": [
+        {
+          "$ref": "plan.schema.json"
+        },
+        {
+          "type": "object",
+          "maxProperties": 0
+        }
+      ]
+    },
+    "cited_regions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "tool_calls": {
+      "type": "array",
+      "items": {
+        "$ref": "tools.schema.json"
+      }
+    },
+    "n_rounds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "abstained": {
+      "type": "boolean"
+    },
+    "latency_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "tokens_in": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tokens_out": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cost_usd": {
+      "type": "number",
+      "minimum": 0
+    },
+    "error": {
+      "description": "Null for a successful run, or recorded failure details.",
+      "type": [
+        "null",
+        "string",
+        "object"
+      ]
+    }
+  }
+}

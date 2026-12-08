@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tools.schema.json",
+  "title": "Tool calls",
+  "description": "VietVisionQA SPEC 3.3. The root validates a logged call. The definitions describe each tool's input and output.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tool",
+    "args",
+    "result"
+  ],
+  "properties": {
+    "tool": {
+      "type": "string"
+    },
+    "args": {
+      "type": "object"
+    },
+    "result": {
+      "type": "object"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "tool": {
+          "const": "crop_and_ask"
+        },
+        "args": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/crop_and_ask_input"
+            },
+            {
+              "$ref": "#/$defs/empty_object"
+            }
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/crop_and_ask_output"
+            },
+            {
+              "$ref": "#/$defs/empty_object"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "tool": {
+          "const": "calculate"
+        },
+        "args": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/calculate_input"
+            },
+            {
+              "$ref": "#/$defs/empty_object"
+            }
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/calculate_output"
+            },
+            {
+              "$ref": "#/$defs/empty_object"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "empty_object": {
+      "description": "Empty payload placeholder shown in the SPEC 3.4 result example.",
+      "type": "object",
+      "maxProperties": 0
+    },
+    "crop_and_ask_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "image_id",
+        "bbox",
+        "question"
+      ],
+      "properties": {
+        "image_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bbox": {
+          "$ref": "evidence.schema.json#/$defs/bbox"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "crop_and_ask_output": {
+      "$ref": "evidence.schema.json#/$defs/region",
+      "properties": {
+        "origin": {
+          "const": "crop"
+        }
+      }
+    },
+    "calculate_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expression"
+      ],
+      "properties": {
+        "expression": {
+          "description": "Arithmetic expression. The evaluator checks the allowed operations.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "calculate_output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

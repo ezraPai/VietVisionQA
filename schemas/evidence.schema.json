@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "evidence.schema.json",
+  "title": "Image or PDF page evidence",
+  "description": "VietVisionQA SPEC 3.1. Store text in Unicode NFC.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "image_id",
+    "source",
+    "width",
+    "height",
+    "summary",
+    "regions",
+    "model",
+    "prompt_version"
+  ],
+  "properties": {
+    "image_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "summary": {
+      "type": "string"
+    },
+    "regions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/region"
+      }
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prompt_version": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "path",
+        "page",
+        "dpi"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "image",
+            "pdf"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "page": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "dpi": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "type": {
+            "const": "image"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "page": {
+            "type": "null"
+          },
+          "dpi": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dpi": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "bbox": {
+      "description": "Absolute pixel coordinates [x0, y0, x1, y1]. The caller checks corner order and bounds against the rendered image.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "region_id",
+        "kind",
+        "bbox",
+        "text",
+        "origin"
+      ],
+      "properties": {
+        "region_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "title",
+            "text",
+            "table",
+            "chart",
+            "figure",
+            "other"
+          ]
+        },
+        "bbox": {
+          "$ref": "#/$defs/bbox"
+        },
+        "text": {
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "vlm",
+            "pdf_text_layer",
+            "crop"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plan.schema.json",
+  "title": "Question plan",
+  "description": "VietVisionQA SPEC 3.2.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "images_needed",
+    "targets",
+    "operations",
+    "answer_type",
+    "unit",
+    "answerable"
+  ],
+  "properties": {
+    "type": {
+      "enum": [
+        "extractive",
+        "numeric_lookup",
+        "numeric_aggregation",
+        "comparison",
+        "counting",
+        "multi_hop",
+        "yes_no"
+      ]
+    },
+    "images_needed": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "answer_type": {
+      "enum": [
+        "text",
+        "number",
+        "date",
+        "yes_no",
+        "list"
+      ]
+    },
+    "unit": {
+      "description": "Answer unit, or null when no unit applies.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "answerable": {
+      "description": "A false value signals abstention.",
+      "type": "boolean"
+    }
+  }
+}
