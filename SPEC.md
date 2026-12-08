@@ -1,0 +1,285 @@
+# SPEC — VietVisionQA: Perceive → Reason → Verify
+
+Single source of truth for the project, from the CV course final (due 2026-12-13) through the Q2 paper.
+Every item carries a scope tag: **`[course]`** = needed for the course submission; **`[paper]`** = added later for the paper.
+The course version is everything tagged `[course]`. The paper version is everything. Nothing tagged `[course]` gets thrown away later.
+
+Task tracking lives in `TASKS.md`. Task IDs (`T-0xx`) and experiment IDs (`E-xx`) are referenced in commits.
+
+---
+
+## 1. Goal
+
+Answer natural-language questions about images of Vietnamese documents and infographics (and invoice PDFs), with the answer grounded in visible evidence.
+
+- A VLM (**Qwen3-VL**) reads each image into structured evidence.
+- A text-only reasoning LLM (**Nemotron 3 Ultra**) plans, cross-checks and computes over that evidence.
+- When evidence is missing or uncertain, the LLM calls `crop_and_ask` so the VLM looks again at a specific region.
+
+**Course claim** `[course]`: the agent (B3) beats a VLM answering directly (B1), mainly on numeric/reasoning questions, and its answers are grounded in evidence (verified by the tests in §6.2).
+
+**Paper claim** `[paper]`: (1) the framework helps most on multi-image questions; (2) a Qwen3-VL-2B student distilled from the agent's traces closes much of the gap to 7–9B VLMs while running locally; (3) evaluation beyond ANLS (numeric exact-match, grounding, Vietnamese error taxonomy).
+
+### 1.1 Where each section lands
+
+| SPEC section | Course report | Paper section |
+|---|---|---|
+| §1 Goal | Part C intro | Introduction |
+| §2 Models | Part A (survey), Part B (Qwen3-VL deep-dive) | Related work, Method |
+| §3 Interfaces | Part C system design | Method |
+| §4 Components | Part C system design | Method |
+| §5 Data | Part C data description | Datasets |
+| §6 Experiments | Part C results | Experiments, Analysis |
+| §8 Decision log | Part C discussion | Method details, Limitations |
+
+---
+
+## 2. Models
+
+| Role | Model | Access | Scope |
+|---|---|---|---|
+| Perception | `Qwen/Qwen3-VL-4B-Instruct` | Local, Kaggle T4, fp16 | `[course]` |
+| Reasoning, planning | `nvidia/nemotron-3-ultra-550b-a55b` (text only) | OpenRouter, paid endpoint | `[course]` |
+| Student (distilled) | `Qwen/Qwen3-VL-2B-Instruct` + QLoRA | Kaggle T4 | `[paper]` |
+| Perception baseline | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | OpenRouter | `[paper]` |
+
+Constraints:
+- Ultra accepts text only, so it never sees pixels. Everything it knows about an image comes through evidence JSON or `crop_and_ask`.
+- The T4 has no bf16: use fp16, cap `max_pixels`, and process one image per forward pass.
+- NVIDIA free endpoints log inputs. Never send real invoices or personal data through them. ViInfographicVQA is public, so it is fine.
+- Nano Omni cannot enforce JSON output: validate and retry.
+
+---
+
+## 3. Interfaces (freeze in M0; change only via the decision log)
+
+These are the contract between person A and person B, and they are reused unchanged by the paper and by distillation. JSON Schema files live in `schemas/`.
+
+### 3.1 Evidence (one per image or PDF page) `[course]`
+
+```json
+{
+  "image_id": "vig_000123",
+  "source": {"type": "image", "path": "data/raw/vig/000123.jpg", "page": null, "dpi": null},
+  "width": 1654,
+  "height": 2339,
+  "summary": "Infographic on 2023 dengue cases by province",
+  "regions": [
+    {
+      "region_id": "vig_000123_r03",
+      "kind": "table",
+      "bbox": [112, 840, 1540, 1310],
+      "text": "Tỉnh | Số ca\nHà Nội | 1.234\nTP.HCM | 2.567",
+      "origin": "vlm"
+    }
+  ],
+  "model": "Qwen/Qwen3-VL-4B-Instruct",
+  "prompt_version": "perc_v1"
+}
+```
+
+- `kind` takes one of: `title`, `text`, `table`, `chart`, `figure`, `other`.
+- `bbox` is in absolute pixels of the rendered image as `[x0, y0, x1, y1]`. Convert from the VLM's native convention (see §9).
+- `origin` takes one of: `vlm`, `pdf_text_layer`, `crop`.
+- All text is stored after Unicode NFC normalization.
+
+### 3.2 Question plan `[course]`
+
+```json
+{
+  "type": "numeric_aggregation",
+  "images_needed": ["vig_000123"],
+  "targets": ["số ca", "Hà Nội", "TP.HCM", "2023"],
+  "operations": ["lookup", "lookup", "sum"],
+  "answer_type": "number",
+  "unit": "ca",
+  "answerable": true
+}
+```
+
+- `type` takes one of: `extractive`, `numeric_lookup`, `numeric_aggregation`, `comparison`, `counting`, `multi_hop`, `yes_no`.
+- `answer_type` takes one of: `text`, `number`, `date`, `yes_no`, `list`.
+- `answerable: false` → the system abstains and outputs a fixed abstain token.
+
+### 3.3 Tools `[course]`
+
+| Tool | Input | Output | Notes |
+|---|---|---|---|
+| `crop_and_ask` | `image_id`, `bbox`, `question` | a new region (`origin: crop`) with `text` and `bbox` | Images: crop + upscale. PDFs: re-render the clip at 400 dpi. |
+| `calculate` | `expression` (arithmetic over numbers) | `value` | Safe AST evaluator. Never `eval()`. |
+
+- Tools are called through OpenRouter function calling.
+- `max_rounds = 3` per question.
+
+### 3.4 Result record (one JSONL line per question per system) `[course]`
+
+```json
+{
+  "qid": "vig_test_00451",
+  "exp_id": "E-03",
+  "system": "B3",
+  "config_hash": "a1b2c3d4",
+  "question": "...",
+  "gold": ["..."],
+  "pred": "...",
+  "anls": 0.87,
+  "plan": {},
+  "cited_regions": ["vig_000123_r03"],
+  "tool_calls": [{"tool": "calculate", "args": {}, "result": {}}],
+  "n_rounds": 2,
+  "abstained": false,
+  "latency_s": 34.2,
+  "tokens_in": 5120,
+  "tokens_out": 860,
+  "cost_usd": 0.0061,
+  "error": null
+}
+```
+
+### 3.5 Reproducibility rules `[course]`
+
+- Every run is defined by a YAML file in `configs/`. `config_hash` is the first 8 hex characters of the SHA-256 of the resolved config.
+- Each run writes its output to `results/<exp_id>/<config_hash>.jsonl`. Never overwrite it: a changed config gives a new hash.
+- Evidence is cached at `cache/evidence/<prompt_version>/<image_id>.json`. The reasoning step only reads this cache.
+- Fixed seed `42` for sampling. Prompts are versioned files in `prompts/`.
+- Rationale: course runs become baseline rows in the paper's tables without being rerun.
+
+---
+
+## 4. Components
+
+| ID | Component | Description | Owner | Scope |
+|---|---|---|---|---|
+| C1 | Loader | Image loader; `load_pdf` renders pages with PyMuPDF and extracts the text layer with word coordinates (pixel = point × dpi/72) | A | `[course]` |
+| C2 | Perception | Qwen3-VL prompt → evidence JSON (§3.1); schema validation and retry; cache | A | `[course]` |
+| C3 | Text-layer merge | For digital PDFs, characters come from the text layer and layout from the VLM; fall back to VLM OCR when the text layer is garbled (high share of invalid characters) | A | `[course]` |
+| C4 | NLP utils | Unicode NFC; Vietnamese number parsing ("1.234,5" → 1234.5); diacritic-insensitive fuzzy match | B | `[course]` |
+| C5 | Planner | Ultra call 1: question → plan (§3.2) via structured output; validate and retry | B | `[course]` |
+| C6 | Reasoner | Ultra tool loop over cached evidence; target matching with C4; `max_rounds = 3`; answer + `cited_regions` | B | `[course]` |
+| C7 | Tools | `crop_and_ask`, `calculate` (§3.3) | A (crop), B (calc) | `[course]` |
+| C8 | Formatter | Formats the answer by `answer_type` and `unit` to match the benchmark's answer style | B | `[course]` |
+| C9 | Eval harness | Runs configs, writes result records, ANLS and test metrics (§6) | A | `[course]` |
+| C10 | Demo UI | Gradio: upload image/PDF + question → answer, bbox overlay, trace panel (plan → evidence → crops → calculation), B1 vs B3 toggle; cached demo examples | B | `[course]` |
+| C11 | Distillation | Trace filtering → SFT data → QLoRA on Qwen3-VL-2B → student inference | A | `[paper]` |
+| C12 | Invoice data | XML–PDF pairs and synthetic invoice generator (fill XML → render PDF → add scan noise) | B | `[paper]` |
+
+### 4.1 Systems compared
+
+| ID | System | Scope |
+|---|---|---|
+| B1 | Qwen3-VL-4B answers directly from the image | `[course]` |
+| B2 | Perception → Ultra, single pass (no tools, no verification loop) | `[course]` |
+| B3 | Full agent: plan + perception + Ultra + `crop_and_ask` + `calculate` | `[course]` |
+| B4 | Distilled Qwen3-VL-2B student, single pass | `[paper]` |
+| B5 | B3 with Nano Omni as perception | `[paper]` |
+
+---
+
+## 5. Data
+
+| ID | Source | Size | Use | Scope |
+|---|---|---|---|---|
+| D1 | [ViInfographicVQA](https://huggingface.co/datasets/duytranus/ViInfographicVQA), single-image test | 192 images, 1,374 QA. Course runs a stratified subset of 300 first (`data/splits/course_300.txt`, seed 42), then the full set if time allows | Main results | `[course]` |
+| D2 | ViInfographicVQA, multi-image test | 509 images, 218 groups, 636 QA | Multi-image results | `[paper]` (2–3 qualitative demo examples in `[course]`) |
+| D3 | ViInfographicVQA train (single + multi) | 18,399 QA | Teacher traces for distillation | `[paper]` |
+| D4 | Self-captured photos | 10–15 images (menus, price boards, newspaper infographics); no personal data | Demo, real-world samples | `[course]` |
+| D5 | Demo PDFs | 3–5 files (2–3 digital, 1–2 scanned); sample or fake-data invoices only | Demo of the PDF path | `[course]` |
+| D6 | Unanswerable set | 20 hand-written questions over D1 images, about content not in the image | Test E-06 | `[course]` |
+| D7 | Paraphrase set | 20 D1 questions × 3 paraphrases (Ultra-generated, human-checked) | Test E-07 | `[course]` (optional) |
+| D8 | Grounding labels | Hand-annotated answer bboxes for about 200 test questions | Grounding metric | `[paper]` |
+| D9 | E-invoices, XML–PDF pairs or synthetic | TBD | Field-extraction evaluation | `[paper]` |
+
+Privacy: real invoices are anonymized before use, never sent through free endpoints, and never published without permission.
+
+---
+
+## 6. Experiments
+
+### 6.1 Metrics
+
+| Metric | Definition | Scope |
+|---|---|---|
+| ANLS | Benchmark metric (normalized Levenshtein similarity, threshold 0.5), max over gold answers | `[course]` |
+| Evidence support rate | Share of answered questions where the answer, or every number used in `calculate`, appears in the text of `cited_regions` (after NFC + number normalization) | `[course]` |
+| Masking flip rate | Share of questions where removing the `cited_regions` from evidence changes the answer or causes abstention | `[course]` |
+| Abstention rate | On D6: share answered with `answerable: false` | `[course]` |
+| Paraphrase consistency | On D7: share of question groups whose 3 normalized answers are identical | `[course]` |
+| Arithmetic consistency | Share of numeric answers equal to re-executing the logged `calculate` calls | `[course]` |
+| Numeric exact-match | Exact match after Vietnamese number normalization, numeric questions only | `[paper]` |
+| Grounding | Share of cited bboxes with IoU ≥ 0.5 against the D8 answer bbox | `[paper]` |
+| Cost, latency | `cost_usd`, `latency_s`, `n_rounds` per question | `[course]` |
+
+All results are reported overall and broken down by question type (from `plan.type`, or from benchmark labels if they exist; see §9).
+
+### 6.2 Experiment registry
+
+| ID | What | Data | Systems / setting | Proves | Scope |
+|---|---|---|---|---|---|
+| E-01 | Direct-answer baseline | D1 | B1 | Reference point | `[course]` |
+| E-02 | Single-pass reasoning | D1 | B2 | Value of reasoning without verification | `[course]` |
+| E-03 | Full agent | D1 | B3 | Main result | `[course]` |
+| E-04 | Evidence support rate | E-03 outputs | — | Answers come from evidence, not guessing | `[course]` |
+| E-05 | Evidence masking | 50 answered questions from E-03 | B3 with cited regions removed | The system actually depends on evidence | `[course]` |
+| E-06 | Unanswerable questions | D6 | B1, B3 | Understands the limits of the question | `[course]` |
+| E-07 | Paraphrase consistency | D7 | B3 | Understands meaning, not surface form | `[course]` optional |
+| E-08 | Arithmetic re-execution | E-03 outputs | — | Numeric reasoning is correct | `[course]` optional |
+| E-09 | Multi-image | D2 | B1–B3 | Framework helps most on multi-image | `[paper]` |
+| E-10 | Ablations | D1 + D2 | B3 without crop / without calculate / without plan | Contribution of each part | `[paper]` |
+| E-11 | Perception swap | D1 + D2 | B5 | Robustness to the perception model | `[paper]` |
+| E-12 | Distillation | D3 → D1 + D2 | B4 | Small local model can match larger VLMs | `[paper]` |
+| E-13 | Numeric exact-match + grounding | D1 + D2 + D8 | B1–B4 | Evaluation beyond ANLS | `[paper]` |
+| E-14 | Invoice field extraction | D9 | B1, B3, B4 | Transfer to real documents | `[paper]` |
+| E-15 | Error taxonomy | Failures from E-03, E-09 | — | Vietnamese-specific errors (diacritics, numbers, tables) | `[paper]` (20-case qualitative version in `[course]`) |
+
+Reference points from the ViInfographicVQA paper: best single-image result is Ovis2.5-9B at 71.02 ANLS; best multi-image result is fine-tuned Qwen2.5-VL-7B at 55.47 ANLS.
+
+---
+
+## 7. Repository layout
+
+```
+configs/        # one YAML per run
+schemas/        # JSON Schemas for §3
+prompts/        # versioned prompts (perc_v1.txt, plan_v1.txt, ...)
+src/
+  loader/       # C1, C3
+  perception/   # C2
+  nlp/          # C4
+  agent/        # C5, C6, C8
+  tools/        # C7
+  eval/         # C9
+  app/          # C10
+  distill/      # C11 [paper]
+data/
+  raw/  splits/  demo/
+cache/evidence/
+results/<exp_id>/<config_hash>.jsonl
+report/  slides/  paper/
+SPEC.md  TASKS.md
+```
+
+---
+
+## 8. Decision log
+
+Append-only. Changing an interface in §3 requires an entry here.
+
+| ID | Date | Decision | Reason | Rejected alternatives |
+|---|---|---|---|---|
+| D-01 | 2026-12-08 | Pair Ultra with a VLM; Ultra never sees pixels | Ultra accepts text only | Ultra alone |
+| D-02 | 2026-12-08 | Qwen3-VL-4B for perception, 2B as student | In the course's model list; fits T4 in fp16 | 7B+ (too slow on T4) |
+| D-03 | 2026-12-08 | Perception runs once per image and is cached | Ablations then cost only LLM tokens | Re-running VLM per question |
+| D-04 | 2026-12-08 | Question understanding via an LLM-generated plan, not a trained classifier | Zero labeled data needed; train one only if error analysis demands it | PhoBERT intent classifier |
+| D-05 | 2026-12-08 | Arithmetic in Python via `calculate` | Deterministic; LLMs miscompute | LLM mental arithmetic |
+| D-06 | 2026-12-08 | Course scope = single-image + demo PDFs; multi-image eval, distillation and invoice data deferred to the paper | Deadline 2026-12-13 | Full scope |
+| D-07 | 2026-12-08 | Repo markdown (`SPEC.md` + `TASKS.md`) is the source of truth | Versioned with code; readable by coding agents | GitHub Issues, external docs |
+
+---
+
+## 9. Open questions
+
+- [ ] What is Qwen3-VL's bbox output convention (absolute pixels vs normalized 0–1000)? Convert to absolute pixels in C2.
+- [ ] Does ViInfographicVQA ship question-type or answer-source labels? If yes, use them for breakdowns; if no, use `plan.type` and hand-check 50.
+- [ ] What are Ultra's rate limits and latency on OpenRouter? Pick a concurrency level (start at 8) and confirm the budget.
+- [ ] Which second model goes in the Part A survey alongside Qwen3-VL: CLIP or BLIP-2?
+- [ ] What is the paper's target journal (Q2)? Decide before M5.
