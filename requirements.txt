@@ -1,3 +1,4 @@
 # The repository smoke check uses only the Python standard library.
 
 datasets>=4.8.1,<6
+jsonschema>=4.18,<5

@@ -75,7 +75,8 @@
             "integer",
             "null"
           ],
-          "minimum": 0
+          "minimum": 0,
+          "description": "Zero-based page index for PDFs; null for images."
         },
         "dpi": {
           "type": [
@@ -137,8 +138,9 @@
       ],
       "properties": {
         "region_id": {
+          "description": "SPEC 3.6: {image_id}_rNN for perception regions, {image_id}_cNN for crop_and_ask regions. NN starts at 01.",
           "type": "string",
-          "minLength": 1
+          "pattern": "^.+_[rc][0-9]{2,}$"
         },
         "kind": {
           "enum": [

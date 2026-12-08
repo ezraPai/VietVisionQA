@@ -28,7 +28,8 @@
   "properties": {
     "qid": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "SPEC 3.6: the dataset question_id unchanged; hand-written sets use their own prefix, such as d6_01."
     },
     "exp_id": {
       "type": "string",
@@ -52,9 +53,12 @@
       "type": "string"
     },
     "gold": {
+      "description": "Accepted answers. Unanswerable questions (D6) use [\"<ABSTAIN>\"] (SPEC 3.2).",
       "type": "array",
+      "minItems": 1,
       "items": {
-        "type": "string"
+        "type": "string",
+        "minLength": 1
       }
     },
     "pred": {

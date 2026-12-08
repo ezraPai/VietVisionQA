@@ -13,6 +13,12 @@ python -m src.smoke
 
 The smoke command uses Python's standard library to check the repository layout.
 
+Run the tests, which check the JSON Schemas against the examples in SPEC §3 and the ID helpers in `src/ids.py`:
+
+```sh
+python -m unittest discover -s tests
+```
+
 ## Project files
 
 | Path | Contents |

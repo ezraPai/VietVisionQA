@@ -59,14 +59,14 @@ These are the contract between person A and person B, and they are reused unchan
 
 ```json
 {
-  "image_id": "vig_000123",
-  "source": {"type": "image", "path": "data/raw/vig/000123.jpg", "page": null, "dpi": null},
+  "image_id": "vig_123",
+  "source": {"type": "image", "path": "data/raw/vig/123.jpg", "page": null, "dpi": null},
   "width": 1654,
   "height": 2339,
   "summary": "Infographic on 2023 dengue cases by province",
   "regions": [
     {
-      "region_id": "vig_000123_r03",
+      "region_id": "vig_123_r03",
       "kind": "table",
       "bbox": [112, 840, 1540, 1310],
       "text": "Tỉnh | Số ca\nHà Nội | 1.234\nTP.HCM | 2.567",
@@ -81,6 +81,7 @@ These are the contract between person A and person B, and they are reused unchan
 - `kind` takes one of: `title`, `text`, `table`, `chart`, `figure`, `other`.
 - `bbox` is in absolute pixels of the rendered image as `[x0, y0, x1, y1]`. Convert from the VLM's native convention (see §9).
 - `origin` takes one of: `vlm`, `pdf_text_layer`, `crop`.
+- `source.page` is zero-based for PDFs and `null` for images. IDs follow §3.6.
 - All text is stored after Unicode NFC normalization.
 
 ### 3.2 Question plan `[course]`
@@ -88,7 +89,7 @@ These are the contract between person A and person B, and they are reused unchan
 ```json
 {
   "type": "numeric_aggregation",
-  "images_needed": ["vig_000123"],
+  "images_needed": ["vig_123"],
   "targets": ["số ca", "Hà Nội", "TP.HCM", "2023"],
   "operations": ["lookup", "lookup", "sum"],
   "answer_type": "number",
@@ -99,7 +100,8 @@ These are the contract between person A and person B, and they are reused unchan
 
 - `type` takes one of: `extractive`, `numeric_lookup`, `numeric_aggregation`, `comparison`, `counting`, `multi_hop`, `yes_no`.
 - `answer_type` takes one of: `text`, `number`, `date`, `yes_no`, `list`.
-- `answerable: false` → the system abstains and outputs a fixed abstain token.
+- `answerable: false` → the system abstains and outputs the abstain token `<ABSTAIN>` as `pred`. Every system uses this token. B1 has no plan, so its prompt asks for the token, and `abstained` is true when `pred` equals it.
+- Unanswerable questions (D6) store `gold: ["<ABSTAIN>"]`, so ANLS stays defined. E-06 reports the abstention rate; D6 rows are never averaged into D1 scores.
 
 ### 3.3 Tools `[course]`
 
@@ -110,22 +112,39 @@ These are the contract between person A and person B, and they are reused unchan
 
 - Tools are called through OpenRouter function calling.
 - `max_rounds = 3` per question.
+- A `crop_and_ask` region gets the ID `{image_id}_cNN` (§3.6) and can be cited in `cited_regions`.
+- A failed call (invalid arguments, a rejected expression, a runtime error) is still logged: `args` as the model sent them and `result: {"error": "<message>"}`. The error text is also returned to the model.
 
 ### 3.4 Result record (one JSONL line per question per system) `[course]`
 
 ```json
 {
-  "qid": "vig_test_00451",
+  "qid": "101549",
   "exp_id": "E-03",
   "system": "B3",
   "config_hash": "a1b2c3d4",
-  "question": "...",
-  "gold": ["..."],
-  "pred": "...",
-  "anls": 0.87,
-  "plan": {},
-  "cited_regions": ["vig_000123_r03"],
-  "tool_calls": [{"tool": "calculate", "args": {}, "result": {}}],
+  "question": "Tổng số ca của Hà Nội và TP.HCM là bao nhiêu?",
+  "gold": ["3.801"],
+  "pred": "3.801",
+  "anls": 1.0,
+  "plan": {
+    "type": "numeric_aggregation",
+    "images_needed": ["vig_123"],
+    "targets": ["số ca", "Hà Nội", "TP.HCM"],
+    "operations": ["lookup", "lookup", "sum"],
+    "answer_type": "number",
+    "unit": "ca",
+    "answerable": true
+  },
+  "cited_regions": ["vig_123_r03", "vig_123_c01"],
+  "tool_calls": [
+    {
+      "tool": "crop_and_ask",
+      "args": {"image_id": "vig_123", "bbox": [112, 1180, 1540, 1310], "question": "Số ca của TP.HCM là bao nhiêu?"},
+      "result": {"region_id": "vig_123_c01", "kind": "table", "bbox": [112, 1180, 1540, 1310], "text": "TP.HCM | 2.567", "origin": "crop"}
+    },
+    {"tool": "calculate", "args": {"expression": "1234 + 2567"}, "result": {"value": 3801}}
+  ],
   "n_rounds": 2,
   "abstained": false,
   "latency_s": 34.2,
@@ -136,6 +155,8 @@ These are the contract between person A and person B, and they are reused unchan
 }
 ```
 
+- Values are illustrative. `plan` is `{}` for systems without a planner (B1, B2). `gold` holds at least one answer.
+
 ### 3.5 Reproducibility rules `[course]`
 
 - Every run is defined by a YAML file in `configs/`. `config_hash` is the first 8 hex characters of the SHA-256 of the resolved config.
@@ -143,6 +164,19 @@ These are the contract between person A and person B, and they are reused unchan
 - Evidence is cached at `cache/evidence/<prompt_version>/<image_id>.json`. The reasoning step only reads this cache.
 - Fixed seed `42` for sampling. Prompts are versioned files in `prompts/`.
 - Rationale: course runs become baseline rows in the paper's tables without being rerun.
+
+### 3.6 ID conventions `[course]`
+
+Build IDs with `src/ids.py`; do not format them by hand.
+
+| ID | Format | Example | Notes |
+|---|---|---|---|
+| `qid` | Dataset `question_id`, unchanged | `101549` | Hand-written sets use a prefix: `d6_01` |
+| `image_id`, dataset image | `vig_{file stem}` | `vig_4813` (from `4813.jpg`) | Stem of `images_paths[0]` |
+| `image_id`, demo photo | `demo_{name}` | `demo_receipt01` | D4 |
+| `image_id`, PDF page | `{doc_id}_p{page:03d}` | `invoice01_p000` | `page` is zero-based; only the UI adds 1 |
+| `region_id`, perception | `{image_id}_r{n:02d}` | `vig_123_r03` | `n` starts at 1 within each evidence file |
+| `region_id`, crop | `{image_id}_c{n:02d}` | `vig_123_c01` | `n` starts at 1 within each question |
 
 ---
 
@@ -273,6 +307,7 @@ Append-only. Changing an interface in §3 requires an entry here.
 | D-05 | 2026-12-08 | Arithmetic in Python via `calculate` | Deterministic; LLMs miscompute | LLM mental arithmetic |
 | D-06 | 2026-12-08 | Course scope = single-image + demo PDFs; multi-image eval, distillation and invoice data deferred to the paper | Deadline 2026-12-13 | Full scope |
 | D-07 | 2026-12-08 | Repo markdown (`SPEC.md` + `TASKS.md`) is the source of truth | Versioned with code; readable by coding agents | GitHub Issues, external docs |
+| D-08 | 2026-12-08 | T-002 schema review: (1) failed tool calls are logged with `result: {"error": ...}`; (2) tool logs must carry real `args` and `result`, no empty placeholders; (3) abstain token `<ABSTAIN>`, D6 `gold = ["<ABSTAIN>"]`, `gold` non-empty; (4) ID conventions in §3.6, PDF pages zero-based. Tests in `tests/` | Failed calls are the cases error analysis needs; empty logs break E-04, E-08 and distillation; ANLS needs a gold answer; A and B build the same IDs independently | (1) Drop failed calls; (2) keep `{}` to match the old example; (3) `anls: null` for D6, which every aggregate would need to skip; (4) free-form IDs |
 
 ---
 
