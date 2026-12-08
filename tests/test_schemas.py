@@ -78,6 +78,29 @@ class EvidenceTests(SchemaTestCase):
         self.assertInvalid("evidence.schema.json", evidence)
 
 
+class PlanTests(SchemaTestCase):
+    def test_operations_come_from_the_fixed_list(self):
+        plan = copy.deepcopy(PLAN)
+        plan["operations"] = ["filter", "count", "round", "other"]
+        self.assertValid("plan.schema.json", plan)
+        for bad in (["add"], ["banana"], ["Sum"]):
+            plan["operations"] = bad
+            self.assertInvalid("plan.schema.json", plan)
+
+    def test_operations_match_spec_table(self):
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        section = spec.split("### 3.2", 1)[1].split("### 3.3", 1)[0]
+        in_spec = re.findall(r"^\| `(\w+)` \|", section, re.M)
+        in_schema = SCHEMAS["plan.schema.json"]["properties"]["operations"]["items"]["enum"]
+        self.assertEqual(in_spec, in_schema)
+
+    def test_images_needed_is_not_empty(self):
+        for answerable in (True, False):
+            plan = copy.deepcopy(PLAN)
+            plan.update(images_needed=[], answerable=answerable)
+            self.assertInvalid("plan.schema.json", plan)
+
+
 class ToolCallTests(SchemaTestCase):
     def call(self, tool, args, result):
         return {"tool": tool, "args": args, "result": result}

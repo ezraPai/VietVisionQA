@@ -100,6 +100,24 @@ These are the contract between person A and person B, and they are reused unchan
 
 - `type` takes one of: `extractive`, `numeric_lookup`, `numeric_aggregation`, `comparison`, `counting`, `multi_hop`, `yes_no`.
 - `answer_type` takes one of: `text`, `number`, `date`, `yes_no`, `list`.
+- `images_needed` holds at least one `image_id`, also for unanswerable questions.
+- `operations` lists the steps in order. Each step takes one of:
+
+| Operation | Meaning | Example question |
+|---|---|---|
+| `lookup` | Read one value | "Tuổi thọ trung bình năm 1960 là bao nhiêu?" |
+| `filter` | Keep items that meet a condition (range, colour, first letter) | "…số ca lớn hơn 10 nhưng nhỏ hơn 30?" |
+| `count` | Count items | "Có bao nhiêu mũi tên trong hình?" |
+| `sum` | Add values | "Tổng số ca tử vong của Anh, Ý, Pháp và Tây Ban Nha?" |
+| `difference` | Subtract, including max − min | "Chênh lệch giữa cột cao nhất và thấp nhất?" |
+| `ratio` | Divide; "how many times" | "A gấp mấy lần B?" |
+| `percent_change` | Percentage increase or decrease | "Tăng bao nhiêu % so với 2022?" |
+| `average` | Mean of several values | "Trung bình mỗi tỉnh bao nhiêu ca?" |
+| `argmax_argmin` | Find the largest or smallest item | "Tỉnh nào có nhiều ca nhất?" |
+| `compare` | Compare values or pick between given options | "Điểm chuẩn là 44,5 hay 41?" |
+| `sort` | Order or rank items | "Xếp hạng 3 tỉnh đứng đầu?" |
+| `round` | Round a number | "…làm tròn đến hàng nghìn gần nhất?" |
+| `other` | None of the above; a frequent `other` triggers a new operation via the decision log | — |
 - `answerable: false` → the system abstains and outputs the abstain token `<ABSTAIN>` as `pred`. Every system uses this token. B1 has no plan, so its prompt asks for the token, and `abstained` is true when `pred` equals it.
 - Unanswerable questions (D6) store `gold: ["<ABSTAIN>"]`, so ANLS stays defined. E-06 reports the abstention rate; D6 rows are never averaged into D1 scores.
 
@@ -162,6 +180,8 @@ These are the contract between person A and person B, and they are reused unchan
 - Every run is defined by a YAML file in `configs/`. `config_hash` is the first 8 hex characters of the SHA-256 of the resolved config.
 - Each run writes its output to `results/<exp_id>/<config_hash>.jsonl`. Never overwrite it: a changed config gives a new hash.
 - Evidence is cached at `cache/evidence/<prompt_version>/<image_id>.json`. The reasoning step only reads this cache.
+- Every system that calls an LLM also writes `results/<exp_id>/<config_hash>.traces.jsonl`: one line per result record, joined on `qid`. Each line is `{"qid": ..., "calls": [{"stage": ..., "messages": [...]}]}`. `stage` is `plan`, `reason` or `answer` (single-pass systems). `messages` holds every message sent to and received from the model, verbatim: system prompt, evidence, assistant turns with tool calls, tool results and the final answer. Traces feed error analysis, the demo trace panel and distillation (C11).
+- Traces of course runs are committed with the results. Teacher traces on the train split (T-103) are large and are stored outside git.
 - Fixed seed `42` for sampling. Prompts are versioned files in `prompts/`.
 - Rationale: course runs become baseline rows in the paper's tables without being rerun.
 
@@ -308,6 +328,7 @@ Append-only. Changing an interface in §3 requires an entry here.
 | D-06 | 2026-12-08 | Course scope = single-image + demo PDFs; multi-image eval, distillation and invoice data deferred to the paper | Deadline 2026-12-13 | Full scope |
 | D-07 | 2026-12-08 | Repo markdown (`SPEC.md` + `TASKS.md`) is the source of truth | Versioned with code; readable by coding agents | GitHub Issues, external docs |
 | D-08 | 2026-12-08 | T-002 schema review: (1) failed tool calls are logged with `result: {"error": ...}`; (2) tool logs must carry real `args` and `result`, no empty placeholders; (3) abstain token `<ABSTAIN>`, D6 `gold = ["<ABSTAIN>"]`, `gold` non-empty; (4) ID conventions in §3.6, PDF pages zero-based. Tests in `tests/` | Failed calls are the cases error analysis needs; empty logs break E-04, E-08 and distillation; ANLS needs a gold answer; A and B build the same IDs independently | (1) Drop failed calls; (2) keep `{}` to match the old example; (3) `anls: null` for D6, which every aggregate would need to skip; (4) free-form IDs |
+| D-09 | 2026-12-08 | (1) `plan.operations` uses a fixed list of 12 operations plus `other` (§3.2), chosen from 60 `course_300` questions; `images_needed` holds at least one ID. (2) Every LLM run writes verbatim message traces to `<config_hash>.traces.jsonl` (§3.5) | (1) Free-text operations drift ("sum", "add", "total"), which breaks error analysis, ablations and distillation. (2) Distillation needs the reasoning, not only `tool_calls` and `pred`; logging from the first course run avoids reruns | (1) Free text; 8 operations without `other`; non-empty `images_needed` only when answerable (`if/then` conflicts with structured output). (2) A `trace` field in the result record; traces without system prompt and evidence |
 
 ---
 

@@ -31,7 +31,8 @@
       "items": {
         "type": "string",
         "minLength": 1
-      }
+      },
+      "minItems": 1
     },
     "targets": {
       "type": "array",
@@ -40,9 +41,25 @@
       }
     },
     "operations": {
+      "description": "Steps in order (SPEC 3.2). Use other only when no listed operation fits.",
       "type": "array",
       "items": {
-        "type": "string"
+        "type": "string",
+        "enum": [
+          "lookup",
+          "filter",
+          "count",
+          "sum",
+          "difference",
+          "ratio",
+          "percent_change",
+          "average",
+          "argmax_argmin",
+          "compare",
+          "sort",
+          "round",
+          "other"
+        ]
       }
     },
     "answer_type": {
