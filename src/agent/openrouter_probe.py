@@ -14,6 +14,7 @@ Experiments (see TASKS.md T-004):
     d     tool calling: 10 runs over the SPEC 3.1 evidence example
     e     concurrency: 16 planner calls at concurrency 8
     f     json_object and prompt-only JSON on the questions of c
+    g     consistency: c questions and d questions, 3 pinned providers x 2 repeats (use --temperature 0)
 
 Requests and responses go to results/T-004/probe_<timestamp>.jsonl (the API key
 is only sent in a header and never written). A summary goes to summary.md.
@@ -137,6 +138,7 @@ class Client:
         self.model = args.model
         self.max_tokens = args.max_tokens
         self.reasoning_effort = args.reasoning_effort
+        self.temperature = getattr(args, "temperature", None)
         self.budget = budget
         self.rec = recorder
         self.prices = prices  # provider_name -> (prompt $/token, completion $/token)
@@ -169,6 +171,8 @@ class Client:
         }
         if self.reasoning_effort:
             body["reasoning"] = {"effort": self.reasoning_effort}
+        if self.temperature is not None:
+            body["temperature"] = self.temperature
         return body
 
     def _worst_case(self, body: dict) -> float:
@@ -650,58 +654,105 @@ def mentions(text: str, expected) -> bool:
     return False
 
 
+async def run_tool_loop(client: Client, question: str, expected, tools: list[dict], *, exp: str, label: str,
+                        provider=None) -> dict:
+    """Reasoner loop over the SPEC 3.1 evidence with stub tools. Returns a result dict (not written)."""
+    evidence = json.dumps(spec_evidence(), ensure_ascii=False, indent=1)
+    messages = [{"role": "system", "content": REASON_SYSTEM + evidence},
+                {"role": "user", "content": question}]
+    log, calls, final = [], [], None
+    for rnd in range(MAX_ROUNDS + 1):
+        extra = {"tools": tools, "tool_choice": "auto" if rnd < MAX_ROUNDS else "none"}
+        call = await client.chat(client.body(messages, provider=provider, **extra), exp=exp, label=label,
+                                 round=rnd, provider_pin=provider)
+        calls.append(call)
+        msg = message_of(call)
+        if call["status"] != 200:
+            break
+        tcs = msg.get("tool_calls") or []
+        if not tcs:
+            final = msg.get("content")
+            break
+        assistant = {"role": "assistant", "content": msg.get("content") or "", "tool_calls": tcs}
+        if msg.get("reasoning_details"):
+            assistant["reasoning_details"] = msg["reasoning_details"]
+        messages.append(assistant)
+        for tc in tcs:
+            fn = tc["function"]
+            result = run_tool(fn["name"], fn.get("arguments") or "")
+            args, clean = parse_json(fn.get("arguments"))
+            errors = schema_errors(INPUT_VALIDATORS[fn["name"]], args) if (
+                fn["name"] in INPUT_VALIDATORS and isinstance(args, dict)) else ["unparsable"]
+            log.append({"round": rnd, "tool": fn["name"], "arguments": fn.get("arguments"),
+                        "json_ok": clean, "full_valid": not errors, "errors": errors, "result": result})
+            messages.append({"role": "tool", "tool_call_id": tc["id"],
+                             "content": json.dumps(result, ensure_ascii=False)})
+    result_values = [t["result"].get("value") for t in log if "value" in t["result"]]
+    used = bool(log) and (mentions(final, expected) or any(mentions(final, v) for v in result_values))
+    return {
+        "question": question, "expected": expected,
+        "tool_called": bool(log), "tools_used": [t["tool"] for t in log],
+        "all_args_json": bool(log) and all(t["json_ok"] for t in log),
+        "all_args_full_valid": bool(log) and all(t["full_valid"] for t in log),
+        "uses_tool_result": used, "answer_matches_expected": mentions(final, expected),
+        "n_calls": len(calls), "final": final, "tool_log": log,
+        "providers": [c["provider"] for c in calls],
+        "latency_s": round(sum(c["latency_s"] for c in calls), 2),
+        "prompt_tokens": sum(c["prompt_tokens"] or 0 for c in calls),
+        "completion_tokens": sum(c["completion_tokens"] or 0 for c in calls),
+        "reasoning_tokens": sum(c["reasoning_tokens"] or 0 for c in calls),
+        "cost_usd": sum(c["cost_usd"] for c in calls),
+        "http_errors": [c["error"] for c in calls if c["status"] != 200],
+    }
+
+
 async def exp_d(client: Client, rec: Recorder, tools: list[dict], tool_variant: str):
     print(f"== d: tool calling (tools variant={tool_variant})", flush=True)
-    evidence = json.dumps(spec_evidence(), ensure_ascii=False, indent=1)
     for i, (question, expected) in enumerate(D_QUESTIONS, 1):
-        messages = [{"role": "system", "content": REASON_SYSTEM + evidence},
-                    {"role": "user", "content": question}]
-        log, calls, final = [], [], None
-        for rnd in range(MAX_ROUNDS + 1):
-            extra = {"tools": tools, "tool_choice": "auto" if rnd < MAX_ROUNDS else "none"}
-            call = await client.chat(client.body(messages, **extra), exp="d", label=f"d{i:02d}", round=rnd)
-            calls.append(call)
-            msg = message_of(call)
-            if call["status"] != 200:
-                break
-            tcs = msg.get("tool_calls") or []
-            if not tcs:
-                final = msg.get("content")
-                break
-            assistant = {"role": "assistant", "content": msg.get("content") or "", "tool_calls": tcs}
-            if msg.get("reasoning_details"):
-                assistant["reasoning_details"] = msg["reasoning_details"]
-            messages.append(assistant)
-            for tc in tcs:
-                fn = tc["function"]
-                result = run_tool(fn["name"], fn.get("arguments") or "")
-                args, clean = parse_json(fn.get("arguments"))
-                errors = schema_errors(INPUT_VALIDATORS[fn["name"]], args) if (
-                    fn["name"] in INPUT_VALIDATORS and isinstance(args, dict)) else ["unparsable"]
-                log.append({"round": rnd, "tool": fn["name"], "arguments": fn.get("arguments"),
-                            "json_ok": clean, "full_valid": not errors, "errors": errors, "result": result})
-                messages.append({"role": "tool", "tool_call_id": tc["id"],
-                                 "content": json.dumps(result, ensure_ascii=False)})
-        result_values = [t["result"].get("value") for t in log if "value" in t["result"]]
-        used = bool(log) and (mentions(final, expected) or any(mentions(final, v) for v in result_values))
-        out = rec.write({
-            "kind": "result", "exp": "d", "run": i, "question": question, "expected": expected,
-            "tool_called": bool(log), "tools_used": [t["tool"] for t in log],
-            "all_args_json": bool(log) and all(t["json_ok"] for t in log),
-            "all_args_full_valid": bool(log) and all(t["full_valid"] for t in log),
-            "uses_tool_result": used, "answer_matches_expected": mentions(final, expected),
-            "n_calls": len(calls), "final": final, "tool_log": log,
-            "providers": [c["provider"] for c in calls],
-            "latency_s": round(sum(c["latency_s"] for c in calls), 2),
-            "prompt_tokens": sum(c["prompt_tokens"] or 0 for c in calls),
-            "completion_tokens": sum(c["completion_tokens"] or 0 for c in calls),
-            "reasoning_tokens": sum(c["reasoning_tokens"] or 0 for c in calls),
-            "cost_usd": sum(c["cost_usd"] for c in calls),
-            "http_errors": [c["error"] for c in calls if c["status"] != 200],
-        })
+        r = await run_tool_loop(client, question, expected, tools, exp="d", label=f"d{i:02d}")
+        out = rec.write({"kind": "result", "exp": "d", "run": i, **r})
         print(f"  d{i:02d} tools={out['tools_used']} args_valid={out['all_args_full_valid']} "
-              f"uses_result={used} lat={out['latency_s']}s prov={out['providers']} final={str(final)[:80]!r}",
-              flush=True)
+              f"uses_result={out['uses_tool_result']} lat={out['latency_s']}s prov={out['providers']} "
+              f"final={str(out['final'])[:80]!r}", flush=True)
+
+
+# --- g: consistency across providers (pinned), with a within-provider baseline
+
+G_PROVIDERS = ("kt", "deepinfra", "fireworks")
+G_REPEATS = 2
+
+
+async def exp_g(client: Client, rec: Recorder, questions: list[dict], plan_schema: dict, tools: list[dict],
+                concurrency: int):
+    """Same inputs, each provider pinned, run twice. Plans: 20 course_300 questions. Answers: the d questions."""
+    print(f"== g: consistency, providers={G_PROVIDERS} x {G_REPEATS} repeats, temperature={client.temperature}",
+          flush=True)
+    sem = asyncio.Semaphore(concurrency)
+
+    async def plan_job(q, provider, rep):
+        async with sem:
+            r = await run_planner(client, q, "json_schema", exp="g", provider=provider, plan_schema=plan_schema)
+            rec.write({"kind": "result", "exp": "g", "part": "plan", "rep": rep, "question": q["question"], **r})
+            print(f"  plan {q['qid']:>7s} {provider:10s} rep{rep} valid={r['valid']} "
+                  f"ops={(r['plan'] or {}).get('operations')}", flush=True)
+
+    async def answer_job(i, question, expected, provider, rep):
+        async with sem:
+            r = await run_tool_loop(client, question, expected, tools, exp="g", label=f"g{i:02d}", provider=provider)
+            rec.write({"kind": "result", "exp": "g", "part": "answer", "run": i, "rep": rep,
+                       "provider_pin": provider, **r})
+            print(f"  ans  g{i:02d} {provider:10s} rep{rep} correct={r['answer_matches_expected']} "
+                  f"final={str(r['final'])[:60]!r}", flush=True)
+
+    jobs = [plan_job(q, p, rep) for rep in range(G_REPEATS) for p in G_PROVIDERS for q in questions]
+    jobs += [answer_job(i, qq, ex, p, rep) for rep in range(G_REPEATS) for p in G_PROVIDERS
+             for i, (qq, ex) in enumerate(D_QUESTIONS, 1)]
+    results = await asyncio.gather(*jobs, return_exceptions=True)
+    for r in results:
+        if isinstance(r, BaseException):
+            rec.write({"kind": "result", "exp": "g", "part": "exception", "error": repr(r)})
+            if isinstance(r, BudgetExceeded):
+                raise r
 
 
 async def exp_meta(rec: Recorder, http: httpx.AsyncClient, model: str) -> dict:
@@ -880,6 +931,8 @@ def summarize(records: list[dict]) -> str:
                          f"{r['latency_s']} | {r['cost_usd']:.5f} | {_clip(str(r['final']), 90)} |")
         lines.append("")
 
+    lines += summarize_g([r for r in results if r["exp"] == "g"], [c for c in calls if c["exp"] == "g"])
+
     c_rows = [r for r in results if r["exp"] == "c" and not r.get("summary")]
     if c_rows and d:
         plan_cost = statistics.mean(r["cost_usd"] for r in c_rows)
@@ -898,6 +951,123 @@ def _provider_message(error: str | None) -> str | None:
         return error
     raw = re.search(r'\\"message\\":\s*\\"(.*?)\\"', error) or re.search(r'"message":\s*"(.*?)"', error)
     return raw.group(1) if raw else error
+
+
+def _norm(text) -> str:
+    return " ".join(_fold(str(text)).split()) if text is not None else ""
+
+
+def _canonical_answer(final: str | None) -> str:
+    """First line of the final answer, markdown and punctuation stripped, diacritics folded."""
+    first = (final or "").strip().split("\n")[0]
+    return re.sub(r"[*_`\"'.,:;!?()]", "", _norm(first)).strip()
+
+
+def compare_plans(a: dict | None, b: dict | None) -> dict:
+    if not a or not b:
+        return {}
+    ta, tb = {_norm(t) for t in a.get("targets", [])}, {_norm(t) for t in b.get("targets", [])}
+    jac = len(ta & tb) / len(ta | tb) if (ta | tb) else 1.0
+    out = {f: a.get(f) == b.get(f) for f in ("type", "answer_type", "answerable", "operations")}
+    out["unit"] = _norm(a.get("unit")) == _norm(b.get("unit"))
+    out["targets_jaccard"] = jac
+    out["identical"] = all(out[f] for f in ("type", "answer_type", "answerable", "operations", "unit")) and jac == 1.0
+    return out
+
+
+def compare_answers(a: dict, b: dict) -> bool:
+    """Same if both match the expected answer, or neither does and the first lines are equal."""
+    if a["answer_matches_expected"] or b["answer_matches_expected"]:
+        return a["answer_matches_expected"] == b["answer_matches_expected"]
+    return _canonical_answer(a["final"]) == _canonical_answer(b["final"])
+
+
+def summarize_g(rows: list[dict], g_calls: list[dict]) -> list[str]:
+    plans = [r for r in rows if r.get("part") == "plan"]
+    answers = [r for r in rows if r.get("part") == "answer"]
+    if not plans and not answers:
+        return []
+    providers = list(G_PROVIDERS)
+    temps = sorted({str(c["request"].get("temperature", "default")) for c in g_calls})
+    lines = ["## g. Consistency across providers", "",
+             f"Each provider pinned (`only`, no fallbacks), every input run {G_REPEATS} times, temperature "
+             f"{', '.join(temps)}. *Within* = run 1 vs run 2 on the same provider (natural variation, the baseline). "
+             "*Between* = run k on one provider vs run k on another (k = 1, 2). Cells are the share of compared pairs "
+             "that agree. Plans are compared field by field; `targets` by mean Jaccard overlap after lowercasing and "
+             "removing diacritics. Answers agree when both match the expected answer, or neither does and their "
+             "first lines are equal.", ""]
+
+    def pairs():
+        out = []
+        for p in providers:
+            out.append((f"within {p}", [(p, 0, p, 1)]))
+        for i, p in enumerate(providers):
+            for q in providers[i + 1:]:
+                out.append((f"between {p}–{q}", [(p, r, q, r) for r in range(G_REPEATS)]))
+        return out
+
+    if plans:
+        by = {(r["qid"], r["provider_pin"], r["rep"]): r for r in plans}
+        qids = sorted({r["qid"] for r in plans}, key=int)
+        fields = ["identical", "type", "answer_type", "operations", "unit", "answerable"]
+        lines += [f"### Plans ({len(qids)} questions)", "",
+                  "| Pair | n | Whole plan identical | type | answer_type | operations | unit | answerable | targets Jaccard (mean) |",
+                  "|---|---|---|---|---|---|---|---|---|"]
+        for name, combos in pairs():
+            comps = []
+            for qid in qids:
+                for p, rp, q, rq in combos:
+                    a, b = by.get((qid, p, rp)), by.get((qid, q, rq))
+                    c = compare_plans(a and a["plan"], b and b["plan"])
+                    if c:
+                        comps.append(c)
+            if not comps:
+                continue
+            n = len(comps)
+            cells = [f"{sum(c[f] for c in comps) / n:.0%}" for f in fields]
+            lines.append(f"| {name} | {n} | " + " | ".join(cells)
+                         + f" | {statistics.mean(c['targets_jaccard'] for c in comps):.2f} |")
+        lines += ["", "| Provider | Plans valid | Valid first try | Latency per call s (p50 / p90) | Out tokens (mean) | Reasoning tokens (mean) | Cost per plan $ (mean) |",
+                  "|---|---|---|---|---|---|---|"]
+        for p in providers:
+            rs = [r for r in plans if r["provider_pin"] == p]
+            lat = [c["latency_s"] for c in g_calls if (c["provider"] or "").lower() == p and c["label"].isdigit() and c["status"] == 200]
+            if rs:
+                lines.append(f"| {p} | {sum(r['valid'] for r in rs)}/{len(rs)} | {sum(r['valid_first_try'] for r in rs)}/{len(rs)} | "
+                             f"{fmt(pct(lat, .5))} / {fmt(pct(lat, .9))} | {statistics.mean(r['completion_tokens'] for r in rs):.0f} | "
+                             f"{statistics.mean(r['reasoning_tokens'] for r in rs):.0f} | {statistics.mean(r['cost_usd'] for r in rs):.5f} |")
+        lines.append("")
+
+    if answers:
+        by = {(r["run"], r["provider_pin"], r["rep"]): r for r in answers}
+        runs = sorted({r["run"] for r in answers})
+        lines += [f"### Answers ({len(runs)} tool-loop questions over the SPEC 3.1 evidence)", "",
+                  "| Pair | n | Answers agree |", "|---|---|---|"]
+        for name, combos in pairs():
+            comps = [compare_answers(by[(i, p, rp)], by[(i, q, rq)]) for i in runs for p, rp, q, rq in combos
+                     if (i, p, rp) in by and (i, q, rq) in by]
+            if comps:
+                lines.append(f"| {name} | {len(comps)} | {sum(comps) / len(comps):.0%} |")
+        lines += ["", "| Provider | Correct (matches expected) | Args valid (FULL) | Calls per question (mean) | Latency per question s (mean) | Cost per question $ (mean) |",
+                  "|---|---|---|---|---|---|"]
+        for p in providers:
+            rs = [r for r in answers if r["provider_pin"] == p]
+            if rs:
+                lines.append(f"| {p} | {sum(r['answer_matches_expected'] for r in rs)}/{len(rs)} | "
+                             f"{sum(r['all_args_full_valid'] for r in rs)}/{len(rs)} | {statistics.mean(r['n_calls'] for r in rs):.1f} | "
+                             f"{statistics.mean(r['latency_s'] for r in rs):.1f} | {statistics.mean(r['cost_usd'] for r in rs):.5f} |")
+        wrong = [r for r in answers if not r["answer_matches_expected"]]
+        if wrong:
+            lines += ["", "Answers that do not match the expected value:", "",
+                      "| # | Provider | Run | Question | Expected | Final answer |", "|---|---|---|---|---|---|"]
+            for r in sorted(wrong, key=lambda r: (r["run"], r["provider_pin"], r["rep"])):
+                lines.append(f"| {r['run']} | {r['provider_pin']} | {r['rep'] + 1} | {r['question']} | {r['expected']} | "
+                             f"{_clip(str(r['final']), 100)} |")
+        lines.append("")
+    exc = [r for r in rows if r.get("part") == "exception"]
+    if exc:
+        lines += ["Exceptions during g: " + "; ".join(_clip(r["error"], 200) for r in exc), ""]
+    return lines
 
 
 def _count(items):
@@ -950,12 +1120,15 @@ async def main_async(args) -> int:
             await exp_b(client, rec, None, args.plan_variant, args.tool_variant, providers=("baseten",),
                         plan=False, exp="b")
             await exp_control(client, rec)
-        questions = load_questions() if exps & {"c", "e", "f"} else []
+        questions = load_questions() if exps & {"c", "e", "f", "g"} else []
         if "c" in exps:
             await exp_planner(client, rec, [q for q in questions if q["set"] == "c"],
                               "json_schema", plan_schema, "c")
         if "d" in exps:
             await exp_d(client, rec, tools, args.tool_variant)
+        if "g" in exps:
+            await exp_g(client, rec, [q for q in questions if q["set"] == "c"], plan_schema, tools,
+                        concurrency=args.concurrency)
         if "e" in exps:
             await exp_planner(client, rec, [q for q in questions if q["set"] == "e"][:16],
                               "json_schema", plan_schema, "e", concurrency=args.concurrency)
@@ -978,7 +1151,7 @@ def main() -> int:
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--exp", default="a,b,b2,c,d,e", help="comma list of a,b,b2,c,d,e,f (meta always runs)")
+    parser.add_argument("--exp", default="a,b,b2,c,d,e", help="comma list of a,b,b2,c,d,e,f,g (meta always runs)")
     parser.add_argument("--model", default=os.environ.get("ULTRA_MODEL", DEFAULT_MODEL))
     parser.add_argument("--budget", type=float, default=0.95, help="stop before total T-004 spend exceeds this (USD)")
     parser.add_argument("--max-tokens", type=int, default=4096)
@@ -986,6 +1159,7 @@ def main() -> int:
     parser.add_argument("--plan-variant", default="inlined", choices=["raw", "inlined", "dropped"])
     parser.add_argument("--tool-variant", default="inlined", choices=["raw", "inlined", "dropped"])
     parser.add_argument("--concurrency", type=int, default=8)
+    parser.add_argument("--temperature", type=float, default=None, help="default: provider default")
     parser.add_argument("--summarize", nargs="*", help="only rebuild summary.md from these probe files")
     args = parser.parse_args()
 
@@ -998,7 +1172,7 @@ def main() -> int:
             found = re.search(r"\n## Findings.*?(?=\n## (?!Findings))", target.read_text(encoding="utf-8"), re.S)
             if found:
                 head, sep, rest = text.partition("\n## ")
-                text = head + found.group(0) + "\n" + sep + rest
+                text = head + found.group(0).rstrip("\n") + "\n" + sep + rest
         target.write_text(text, encoding="utf-8", newline="\n")
         print(f"Wrote {(OUT_DIR / 'summary.md').relative_to(ROOT)} from {len(files)} file(s)")
         return 0
