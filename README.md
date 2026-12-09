@@ -46,3 +46,9 @@ python -m src.eval.course_split
 The split generator requests metadata columns. In a vision notebook, use
 `load_dataset(..., split="single_test", streaming=True)` to iterate over examples and
 open `row["image"]` when needed. [Hugging Face streaming guide](https://huggingface.co/docs/datasets/en/stream)
+
+## T-010 perception sample
+
+Import the [T-010 notebook](notebooks/t010_perception.ipynb) in Kaggle and select GPU T4 x2. Attach the Qwen checkpoint from T-003 and the prepared `vietvisionqa-t010-code.zip` source bundle. The bundle contains `src/__init__.py`, `src/ids.py`, `src/perception/evidence.py`, `src/perception/tiling.py`, `prompts/perc_v1.txt`, `schemas/evidence.schema.json`, and `data/splits/t010_images.json` at their repository-relative paths.
+
+With Internet enabled, the notebook reads the sample images directly from the pinned Hub release. For an offline session, attach the images listed in the [sample manifest](data/splits/t010_images.json) and set `IMAGE_DIR` in the first cell. Review the first overlay to check localization. Large, tall, and wide images are processed as overlapping views. After running the full sample, download the ten validated JSON files from `/kaggle/working/t010_adaptive/cache/evidence/perc_v1/`.

@@ -1,0 +1,8 @@
+Read the infographic or document image. Return one JSON object with a short summary and an array of visible regions, in reading order.
+
+Each region must contain exactly these fields:
+- "kind": one of "title", "text", "table", "chart", "figure", or "other".
+- "bbox_2d": [x0, y0, x1, y1] on a normalized 0-1000 grid covering the whole input image. The first corner is top-left, and the second is bottom-right. Use integer coordinates and a tight box around the region.
+- "text": transcribe visible text within that box. Preserve Vietnamese accents, units, and number punctuation. Keep table rows on separate lines and use " | " between cells when they are clear. Include visible chart labels and values when readable. Use an empty string for a region with no readable text.
+
+Group related text and avoid duplicate regions. Leave uncertain text out. Put only visible information in the summary. Return the JSON object without Markdown or commentary.

@@ -24,7 +24,7 @@ Fill in names here: A = ______, B = ______.
 | ID | Task | Owner | Depends | Due | Status | Done when |
 |---|---|---|---|---|---|---|
 | T-001 | Create repo with SPEC §7 layout, `requirements.txt`, README | A | — | Tue 8 | done | Both can clone and run `python -m src.smoke` |
-| T-002 | Write JSON Schemas for evidence, plan, tools, result record (SPEC §3) | A + B | — | Tue 8 | doing | Files in `schemas/`, reviewed by both; interfaces frozen |
+| T-002 | Write JSON Schemas for evidence, plan, tools, result record (SPEC §3) | A + B | — | Tue 8 | done | Files in `schemas/`, reviewed by both; interfaces frozen |
 | T-003 | Kaggle notebook: load Qwen3-VL-4B in fp16, run one image, record bbox convention | A | T-001 | Tue 8 | done | One evidence JSON produced; SPEC §9 bbox question answered |
 | T-004 | OpenRouter key; test Ultra with tool calling + structured output; measure latency | B | — | Tue 8 | done | Script returns a valid plan JSON and one tool call; latency noted in SPEC §9 |
 | T-005 | Stream ViInfographicVQA, inspect fields, build `course_300` stratified split (seed 42) | A | T-001 | Wed 9 | done | `data/splits/course_300.txt` committed; label question answered in SPEC §9 |
@@ -33,7 +33,7 @@ Fill in names here: A = ______, B = ______.
 
 | ID | Task | Owner | Depends | Due | Status | Done when |
 |---|---|---|---|---|---|---|
-| T-010 | Perception prompt `perc_v1` + parser + schema validation/retry (C2) | A | T-002, T-003 | Wed 9 | todo | Valid evidence for 10 sample images |
+| T-010 | Perception prompt `perc_v1` + parser + schema validation/retry (C2) | A | T-002, T-003 | Wed 9 | doing | Valid evidence for 10 sample images |
 | T-011 | Run perception on all 192 single-image test images, cache | A | T-010 | Wed 9 | todo | 192 files in `cache/evidence/perc_v1/` |
 | T-012 | B1 direct-answer baseline on `course_300` (E-01) | A | T-005 | Wed 9 (night) | todo | `results/E-01/*.jsonl` with 300 lines |
 | T-013 | NLP utils: NFC, Vietnamese number parse, diacritic-insensitive fuzzy match (C4) | B | — | Wed 9 | todo | Unit tests pass ("1.234,5" → 1234.5; "Ha Noi" matches "Hà Nội") |

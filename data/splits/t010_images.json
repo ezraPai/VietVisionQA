@@ -1,0 +1,16 @@
+{
+  "dataset": "VLAI-AIVN/ViInfographicVQA",
+  "revision": "587be24db1adaeef8e090f0699522cd99af147f8",
+  "images": [
+    "12051.jpg",
+    "1018.jpg",
+    "13071.jpg",
+    "12522.jpg",
+    "14953.jpg",
+    "15167.jpg",
+    "15187.jpg",
+    "15294.jpg",
+    "12252.jpg",
+    "13451.jpg"
+  ]
+}

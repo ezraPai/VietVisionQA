@@ -55,6 +55,8 @@ Constraints:
 
 These are the contract between person A and person B, and they are reused unchanged by the paper and by distillation. JSON Schema files live in `schemas/`.
 
+Owners A and B completed the schema review and froze these interfaces on 2026-12-09.
+
 ### 3.1 Evidence (one per image or PDF page) `[course]`
 
 ```json
