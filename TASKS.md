@@ -37,7 +37,7 @@ Fill in names here: A = ______, B = ______.
 | T-011 | Run perception on all 192 single-image test images, cache | A | T-010 | Wed 9 | done | 192 files in `cache/evidence/perc_v1/` |
 | T-012 | B1 direct-answer baseline on `course_300` (E-01) | A | T-005 | Wed 9 (night) | todo | `results/E-01/*.jsonl` with 300 lines |
 | T-013 | NLP utils: NFC, Vietnamese number parse, diacritic-insensitive fuzzy match (C4) | B | — | Wed 9 | done | Unit tests pass ("1.234,5" → 1234.5; "Ha Noi" matches "Hà Nội") |
-| T-014 | Planner `plan_v1` with structured output + validation (C5) | B | T-002, T-004 | Wed 9 | todo | Valid plans for 20 sample questions |
+| T-014 | Planner `plan_v1` with structured output + validation (C5) | B | T-002, T-004 | Wed 9 | done | Valid plans for 20 sample questions |
 | T-015 | `calculate` safe AST evaluator (C7) | B | — | Wed 9 | done | Unit tests pass; rejects non-arithmetic input |
 | T-016 | Reasoner tool loop over cached evidence, `max_rounds = 3`, cites regions (C6) | B | T-013, T-014, T-015 | Thu 10 | todo | Answers + `cited_regions` for 20 questions |
 | T-017 | `crop_and_ask` for images and PDFs (C7) | A | T-010 | Thu 10 | todo | Returns a `crop` region for a given bbox; PDF path re-renders at 400 dpi |
