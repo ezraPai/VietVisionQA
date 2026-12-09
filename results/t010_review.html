@@ -1,0 +1,4824 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evidence review | VietVisionQA</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f1f5f4;
+      --surface: #fff;
+      --ink: #152523;
+      --muted: #516662;
+      --line: #d4e0dd;
+      --accent: #116859;
+      --accent-light: #e6f4ed;
+      --stage: #dfe9e6;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100vh; background: var(--background); color: var(--ink); }
+    button, input, select { font: inherit; }
+    button, select, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    a { color: var(--accent); }
+    h1, h2, p { margin: 0; }
+
+    .masthead {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+    .masthead-inner {
+      width: min(100% - 48px, 1480px);
+      min-height: 58px;
+      margin-inline: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #173b36;
+      font-size: 1rem;
+      font-weight: 720;
+      letter-spacing: -.025em;
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 27px;
+      height: 27px;
+      border-radius: 7px;
+      background: #176658;
+    }
+    .brand-mark::before {
+      content: "";
+      width: 13px;
+      height: 11px;
+      border: 2px solid white;
+      border-radius: 3px;
+      box-shadow: inset 0 -3px #74c0a8;
+    }
+    .image-count {
+      color: var(--muted);
+      font-size: .875rem;
+      white-space: nowrap;
+    }
+    .page {
+      width: min(100% - 48px, 1480px);
+      margin: 0 auto;
+      padding: 22px 0 24px;
+    }
+    .page-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 20px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(1.75rem, 3vw, 2.3rem);
+      font-weight: 730;
+      line-height: 1.12;
+      letter-spacing: -.045em;
+    }
+    .hint { margin-top: 6px; color: var(--muted); font-size: .925rem; }
+    .image-nav, .tools { display: flex; align-items: center; gap: 8px; }
+    .image-nav label { font-size: .875rem; color: var(--muted); }
+    .control {
+      min-height: 35px;
+      padding: 6px 11px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      color: var(--ink);
+      background: white;
+      font-size: .875rem;
+    }
+    button.control, select.control { cursor: pointer; }
+    button.control:hover:not(:disabled) { background: var(--accent-light); border-color: #9ac6ba; }
+    button.control:disabled { color: #869592; cursor: default; }
+    select.control {
+      appearance: none;
+      padding-right: 30px;
+      background-image:
+        linear-gradient(45deg, transparent 50%, #47645e 50%),
+        linear-gradient(135deg, #47645e 50%, transparent 50%);
+      background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%;
+      background-size: 5px 5px;
+      background-repeat: no-repeat;
+    }
+
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(310px, 395px);
+      gap: 14px;
+      height: max(570px, calc(100dvh - 182px));
+    }
+    .panel {
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface);
+      box-shadow: 0 2px 9px rgb(20 47 41 / 4%);
+    }
+    .viewer, .inspector { display: flex; flex-direction: column; }
+    .viewer-bar {
+      min-height: 53px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 13px;
+      border-bottom: 1px solid var(--line);
+    }
+    .viewer-meta { display: flex; flex-direction: column; gap: 2px; }
+    .image-name { font-size: .925rem; font-weight: 650; }
+    .dimensions { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+    .tools { gap: 13px; }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink);
+      font-size: .875rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .toggle input { appearance: auto; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+    .original-link {
+      font-weight: 610;
+      font-size: .875rem;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .original-link:hover { text-decoration: underline; }
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      background: var(--stage);
+    }
+    .stage-content {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-width: 100%;
+      width: max-content;
+      min-height: 100%;
+      padding: 24px;
+    }
+    .sheet {
+      position: relative;
+      flex: none;
+      background: white;
+      box-shadow: 0 2px 18px rgb(24 56 48 / 19%);
+    }
+    .sheet img { display: block; width: 100%; height: 100%; object-fit: fill; }
+    .image-message {
+      position: sticky;
+      top: 12px;
+      left: 12px;
+      z-index: 3;
+      width: fit-content;
+      margin: 12px 0 0 12px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: white;
+      color: var(--muted);
+      font-size: .875rem;
+    }
+    .overlays { position: absolute; inset: 0; pointer-events: none; }
+    .bbox {
+      position: absolute;
+      margin: 0;
+      padding: 0;
+      border: 1.5px solid #db282f;
+      background: rgb(255 56 56 / 7%);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .bbox:hover, .bbox.is-selected {
+      z-index: 2;
+      border: 2px solid #008969;
+      box-shadow: 0 0 0 1px #fff;
+      background: rgb(37 221 175 / 15%);
+    }
+    .bbox-label {
+      display: none;
+      position: absolute;
+      top: -1px;
+      left: -1px;
+      background: #063e33;
+      color: #fff;
+      padding: 1px 5px;
+      transform: translateY(-100%);
+      font: 650 .75rem "Segoe UI", system-ui, sans-serif;
+      white-space: nowrap;
+    }
+    .bbox:hover .bbox-label, .bbox.is-selected .bbox-label { display: block; }
+    .stage:not([data-image-state="ready"]) .overlays { visibility: hidden; }
+
+    .summary-panel { padding: 15px 16px 13px; border-bottom: 1px solid var(--line); }
+    .summary-panel summary {
+      width: max-content;
+      color: #1b3834;
+      font-weight: 670;
+      cursor: pointer;
+    }
+    .summary-text {
+      margin-top: 8px;
+      max-height: 142px;
+      overflow: auto;
+      padding-right: 4px;
+      color: #314844;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .region-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    .region-header { padding: 12px 16px 10px; }
+    .region-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .region-heading h2 { font-size: 1rem; font-weight: 670; }
+    .region-count { color: var(--muted); font-size: .8125rem; white-space: nowrap; }
+    .filter { width: 100%; min-height: 36px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; }
+    .filter::placeholder { color: #637773; }
+    .region-list { overflow: auto; min-height: 0; padding: 0 10px 11px; }
+    .region-row {
+      width: 100%;
+      margin-bottom: 5px;
+      padding: 8px 9px;
+      display: block;
+      text-align: left;
+      background: white;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .region-row:hover { border-color: #90b9ad; }
+    .region-row.is-selected { background: var(--accent-light); border-color: #70a99a; }
+    .row-label { display: flex; align-items: baseline; gap: 8px; color: var(--accent); }
+    .region-id, .box-coordinates { font: .8rem ui-monospace, Consolas, monospace; }
+    .region-kind { font-size: .875rem; font-weight: 610; }
+    .region-text {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      margin-top: 3px;
+      color: #344b47;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .region-row.is-selected .region-text { display: block; }
+    .box-coordinates { display: none; margin-top: 6px; color: #24584d; }
+    .region-row.is-selected .box-coordinates { display: block; }
+    .no-results { padding: 9px 8px; color: var(--muted); }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 950px) {
+      .page-heading { align-items: flex-start; flex-direction: column; gap: 11px; }
+      .workbench { height: max(565px, calc(100dvh - 218px)); }
+    }
+    @media (max-width: 760px) {
+      .masthead-inner, .page { width: calc(100% - 24px); }
+      .page { padding-top: 15px; }
+      .workbench { grid-template-columns: minmax(0, 1fr); height: auto; }
+      .viewer { height: max(398px, 62dvh); }
+      .inspector { min-height: 420px; max-height: 640px; }
+      .stage-content { padding: 14px; }
+      .tools { gap: 8px; }
+      .viewer-bar { flex-wrap: wrap; }
+      .image-nav { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>VietVisionQA</div>
+      <span class="image-count" id="image-count"></span>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-heading">
+      <div>
+        <h1>Evidence review</h1>
+        <p class="hint">Select a box or region to compare the extracted text with the original image.</p>
+      </div>
+      <nav class="image-nav" aria-label="Review images">
+        <label for="image-select">Image</label>
+        <select class="control" id="image-select"></select>
+        <button class="control" type="button" id="previous">Previous</button>
+        <button class="control" type="button" id="next">Next</button>
+      </nav>
+    </div>
+
+    <div class="workbench">
+      <section class="panel viewer" aria-label="Original image viewer">
+        <div class="viewer-bar">
+          <div class="viewer-meta">
+            <span class="image-name" id="image-name"></span>
+            <span class="dimensions" id="image-dimensions"></span>
+          </div>
+          <div class="tools">
+            <label class="toggle"><input id="show-boxes" type="checkbox" checked>Boxes</label>
+            <label class="sr-only" for="scale">Image zoom</label>
+            <select class="control" id="scale">
+              <option value="width">Fit width</option>
+              <option value="page">Fit page</option>
+              <option value="actual">100%</option>
+            </select>
+            <a class="original-link" id="original" target="_blank" rel="noopener noreferrer">Original image</a>
+          </div>
+        </div>
+        <div class="stage" id="stage" data-image-state="loading">
+          <p class="image-message" id="image-message" role="status">Loading original image…</p>
+          <div class="stage-content" id="stage-content">
+            <div class="sheet" id="sheet">
+              <img id="image" alt="">
+              <div class="overlays" id="overlays" aria-label="Bounding boxes"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel inspector" aria-label="Extracted evidence">
+        <details class="summary-panel" id="summary-panel" open>
+          <summary>Image summary</summary>
+          <p class="summary-text" id="summary-text" dir="auto"></p>
+        </details>
+        <section class="region-panel" aria-labelledby="regions-title">
+          <div class="region-header">
+            <div class="region-heading">
+              <h2 id="regions-title">Regions</h2>
+              <span class="region-count" id="region-count" role="status"></span>
+            </div>
+            <label class="sr-only" for="region-filter">Filter regions by text, type, or ID</label>
+            <input class="filter" id="region-filter" type="search" placeholder="Filter regions">
+          </div>
+          <div class="region-list" id="region-list">
+            <p class="no-results" id="no-results" hidden>No matching regions.</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script id="evidence-data" type="application/json">
+[
+  {
+    "image_id": "vig_12051",
+    "source": {
+      "type": "image",
+      "path": "https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/12051.jpg",
+      "page": null,
+      "dpi": null
+    },
+    "width": 1675,
+    "height": 3871,
+    "summary": "Infographic announcing the inauguration of the modernest hospital in Vietnam, the Central Hospital of the 108th Army, on December 17, 2018. The event features a large banner with the Communist Party of Vietnam's slogan and the hospital's name, set against a backdrop of a modern building with multiple Vietnamese flags. Infographic showing the inauguration of the Central Hub - Tuoan 108 Hospital, designed by South Korea, started construction in July 2012, and inaugurated on December 17, 2018. The main image depicts a ribbon-cutting ceremony with officials and military personnel. Infographic detailing a hospital's specifications: designed by Korea, started in July 2012, completed on December 17, 2018, with 150,000 m² area, 2,000 beds, and 50 operating rooms. Features modern equipment including MRI, infusion stations, and a cleanroom. Infographic describing a medical center with three buildings (two 22-story, one 10-story) containing internal and external clinics, specialized departments, and surgical services. It highlights high-capacity lab equipment: 600 samples/hour for free testing and 3,600 tests/hour for automated biochemical testing. Also features high-efficiency radiation therapy systems, blood sample transport systems, and a blood transfusion system with 3,600 samples/hour capacity. Infographic showing a modern building complex with automated sample processing and test generation capabilities. It can process 600 samples per hour and generate 3,600 tests per hour. The facility has up to 4,000 testing slots and includes 45 standard labs, 5 integrated labs, and hybrid labs. Source: TTXVN.",
+    "regions": [
+      {
+        "region_id": "vig_12051_r01",
+        "kind": "title",
+        "bbox": [
+          340,
+          22,
+          1323,
+          177
+        ],
+        "text": "Khánh thành tòa nhà khám chữa bệnh hiện đại nhất Việt Nam",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r02",
+        "kind": "text",
+        "bbox": [
+          80,
+          191,
+          1586,
+          289
+        ],
+        "text": "Ngày 17/12/2018, Bệnh viện trung ương Quân đội 108 đã khánh thành và đưa vào sử dụng tòa nhà khám chữa bệnh hiện đại nhất Việt Nam.",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r03",
+        "kind": "figure",
+        "bbox": [
+          0,
+          280,
+          1675,
+          939
+        ],
+        "text": "",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r04",
+        "kind": "text",
+        "bbox": [
+          432,
+          673,
+          1368,
+          711
+        ],
+        "text": "ĐẢNG CỘNG SẢN VIỆT NAM QUANG VINH MUÔN NĂM",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r05",
+        "kind": "text",
+        "bbox": [
+          432,
+          711,
+          1368,
+          740
+        ],
+        "text": "BỘ QUỐC PHÒNG BỆNH VIỆN TRUNG ƯƠNG",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r06",
+        "kind": "figure",
+        "bbox": [
+          0,
+          733,
+          1675,
+          1379
+        ],
+        "text": "",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r07",
+        "kind": "text",
+        "bbox": [
+          620,
+          779,
+          1184,
+          840
+        ],
+        "text": "LỄ CẮT BẰNG KHÁNH THÀNH",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r08",
+        "kind": "text",
+        "bbox": [
+          536,
+          845,
+          1256,
+          887
+        ],
+        "text": "CỤM CÔNG TRÌNH TRUNG TÂM - BỆNH VIỆN TWOD 108",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r09",
+        "kind": "text",
+        "bbox": [
+          131,
+          1562,
+          276,
+          1602
+        ],
+        "text": "Thiết kế",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r10",
+        "kind": "text",
+        "bbox": [
+          315,
+          1562,
+          509,
+          1602
+        ],
+        "text": "Hàn Quốc",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r11",
+        "kind": "text",
+        "bbox": [
+          576,
+          1562,
+          764,
+          1602
+        ],
+        "text": "Khởi công",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r12",
+        "kind": "text",
+        "bbox": [
+          824,
+          1562,
+          961,
+          1602
+        ],
+        "text": "7/2012",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r13",
+        "kind": "text",
+        "bbox": [
+          1069,
+          1562,
+          1313,
+          1602
+        ],
+        "text": "Khánh thành",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r14",
+        "kind": "text",
+        "bbox": [
+          1353,
+          1562,
+          1578,
+          1602
+        ],
+        "text": "17/12/2018",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r15",
+        "kind": "text",
+        "bbox": [
+          251,
+          1815,
+          590,
+          1856
+        ],
+        "text": "Tổng diện tích sàn",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r16",
+        "kind": "text",
+        "bbox": [
+          682,
+          1815,
+          972,
+          1856
+        ],
+        "text": "Số giường bệnh",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r17",
+        "kind": "text",
+        "bbox": [
+          1126,
+          1815,
+          1368,
+          1856
+        ],
+        "text": "Số phòng mở",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r18",
+        "kind": "text",
+        "bbox": [
+          310,
+          1865,
+          561,
+          1907
+        ],
+        "text": "150.000 m²",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r19",
+        "kind": "text",
+        "bbox": [
+          724,
+          1865,
+          916,
+          1907
+        ],
+        "text": "2.000 (*)",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r20",
+        "kind": "text",
+        "bbox": [
+          1179,
+          1865,
+          1313,
+          1907
+        ],
+        "text": "50 (**) ",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r21",
+        "kind": "text",
+        "bbox": [
+          553,
+          1968,
+          1119,
+          2011
+        ],
+        "text": "Nhiều trang thiết bị hiện đại",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r22",
+        "kind": "title",
+        "bbox": [
+          57,
+          2392,
+          544,
+          2586
+        ],
+        "text": "Hệ thống xạ trị - xạ phẫu đa năng suất liều cao có khả năng xạ trị, xạ phẫu với độ chính xác cao",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r23",
+        "kind": "title",
+        "bbox": [
+          583,
+          2392,
+          1080,
+          2528
+        ],
+        "text": "Hệ thống vận chuyển mẫu xét nghiệm bằng khí và bằng chuyên",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r24",
+        "kind": "title",
+        "bbox": [
+          1152,
+          2392,
+          1625,
+          2528
+        ],
+        "text": "Hệ thống băng chuyển vận chuyển ống mẫu công suất 3.600 mẫu/giờ",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r25",
+        "kind": "title",
+        "bbox": [
+          419,
+          2633,
+          1256,
+          2732
+        ],
+        "text": "Cụm tòa nhà trung tâm gồm 3 tòa nhà (hai tòa 22 tầng, một tòa 10 tầng) Nhà nội khoa Nhà ngoại khoa, chuyên khoa Nhà kỹ thuật nghiệp vụ cận lâm sàng",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r26",
+        "kind": "title",
+        "bbox": [
+          42,
+          2640,
+          231,
+          2800
+        ],
+        "text": "Máy xét nghiệm miễn dịch tự động xử lý 600 mẫu/giờ",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r27",
+        "kind": "title",
+        "bbox": [
+          1348,
+          2640,
+          1655,
+          2800
+        ],
+        "text": "Máy xét nghiệm sinh hóa tự động thực hiện 3.600 test/giờ",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r28",
+        "kind": "title",
+        "bbox": [
+          0,
+          2932,
+          368,
+          3078
+        ],
+        "text": "miền dịch tự động xử lý 600 mẫu/giờ",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r29",
+        "kind": "title",
+        "bbox": [
+          1352,
+          2932,
+          1657,
+          3078
+        ],
+        "text": "sinh hóa tự động thực hiện 3.600 test/giờ",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r30",
+        "kind": "text",
+        "bbox": [
+          0,
+          3381,
+          368,
+          3794
+        ],
+        "text": "(*) có thể tăng lên 4.000 giường\n(**) 45 phòng mổ tiêu chuẩn,\n5 phòng mổ ghép tầng và\nphòng mổ hybrid",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r31",
+        "kind": "text",
+        "bbox": [
+          1404,
+          3719,
+          1605,
+          3813
+        ],
+        "text": "Nguồn: TTXVN",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12051_r32",
+        "kind": "text",
+        "bbox": [
+          0,
+          3824,
+          248,
+          3860
+        ],
+        "text": "infographics.vn/",
+        "origin": "vlm"
+      }
+    ],
+    "model": "Qwen/Qwen3-VL-4B-Instruct",
+    "prompt_version": "perc_v1"
+  },
+  {
+    "image_id": "vig_1018",
+    "source": {
+      "type": "image",
+      "path": "https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/1018.jpg",
+      "page": null,
+      "dpi": null
+    },
+    "width": 2500,
+    "height": 2961,
+    "summary": "Infographic showing FDI (Foreign Direct Investment) data: total registered capital is 333.83 billion USD, with 183.62 billion USD realized. Visuals include a rising arrow, bar chart, and money bags. Infographic about foreign direct investment (FDI) contributing to economic growth, highlighting its role in attracting capital and creating jobs. The image includes visual elements like upward arrows, money bags, and a person at a desk, suggesting economic development and investment opportunities. Đột phá cơ chế góp phần tăng dòng vốn FDI vào Việt Nam. Mở cửa thu hút đầu tư trực tiếp nước ngoài (FDI) là một trong những quyết định sáng suốt nhất để Việt Nam từ một nước nghèo, lạc hậu trở thành một trong những điểm sáng của kinh tế toàn cầu. Nhiều lần sửa đổi để phù hợp với diễn biến kinh tế thế giới và Việt Nam. Infographic showing FDI statistics in Vietnam up to August 2018, including total registered capital (333.83 billion USD) and actual investment (183.62 billion USD), 26,438 FDI projects from 129 countries, and key FDI law milestones in 2005 and 2014. Infographic showing the timeline of Vietnam's foreign direct investment (FDI) laws from 2000 to 2005, highlighting key legislative changes and the start of the second FDI wave. Infographic showing multiple revisions to align Vietnam's economic laws with global standards, highlighting key updates in 1996 and 2000, including revisions to foreign investment laws. Infographic detailing the timeline of foreign investment law in Vietnam, starting from the 1987 adoption of the law, followed by the establishment of the State Council Committee on Cooperation and Investment in 1989, and the first wave of foreign investment in 1990. Infographic showing key milestones in Vietnam's foreign investment law development from 1989 to 2000, including the establishment of the Ministry of Investment and the initiation of FDI waves. Infographic showing key milestones in Vietnam's foreign direct investment (FDI) law reforms and FDI trends from 1992 to 2000, including the 1992 amendment, 1996 law implementation, and 2000 further amendments. It notes a FDI boom in 1992-1996 followed by a decline in 1997-1999.",
+    "regions": [
+      {
+        "region_id": "vig_1018_r01",
+        "kind": "title",
+        "bbox": [
+          1695,
+          34,
+          2459,
+          154
+        ],
+        "text": "Đột phá cơ chế",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r02",
+        "kind": "title",
+        "bbox": [
+          1695,
+          34,
+          1877,
+          163
+        ],
+        "text": "Đột",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r03",
+        "kind": "title",
+        "bbox": [
+          59,
+          59,
+          608,
+          335
+        ],
+        "text": "FDI",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r04",
+        "kind": "title",
+        "bbox": [
+          1292,
+          172,
+          2459,
+          393
+        ],
+        "text": "góp phần tăng dòng vốn FDI\nvào Việt Nam",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r05",
+        "kind": "title",
+        "bbox": [
+          1291,
+          173,
+          1877,
+          276
+        ],
+        "text": "góp phần tăng",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r06",
+        "kind": "text",
+        "bbox": [
+          1309,
+          411,
+          2459,
+          777
+        ],
+        "text": "Mở cửa thu hút đầu tư trực tiếp nước ngoài (FDI) chính là một trong những quyết định sáng suốt nhất để Việt Nam từ một nước nghèo, lạc hậu trở thành một trong những điểm sáng của kinh tế toàn cầu.",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r07",
+        "kind": "text",
+        "bbox": [
+          1310,
+          411,
+          1877,
+          777
+        ],
+        "text": "Mở cửa thu hút đầu tư (FDI) chính là một trong những điểm sáng suốt nhất để giảm nghèo, lạc hậu trở thành điểm sáng",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r08",
+        "kind": "title",
+        "bbox": [
+          98,
+          854,
+          932,
+          954
+        ],
+        "text": "333,83 tỷ USD (tổng vốn đăng ký)",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r09",
+        "kind": "title",
+        "bbox": [
+          1246,
+          854,
+          2500,
+          1102
+        ],
+        "text": "NHIỀU LẦN SỬA ĐỔI ĐỂ PHÙ HỢP VỚI DIỄN BIẾN KINH TẾ THẾ GIỚI VÀ VIỆT NAM",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r10",
+        "kind": "text",
+        "bbox": [
+          98,
+          863,
+          937,
+          949
+        ],
+        "text": "333,83 tỷ USD (tổng vốn đăng ký)",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r11",
+        "kind": "text",
+        "bbox": [
+          623,
+          899,
+          921,
+          944
+        ],
+        "text": "g vốn đăng ký)",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r12",
+        "kind": "title",
+        "bbox": [
+          1158,
+          904,
+          1877,
+          1067
+        ],
+        "text": "NHIỀU LẦN S | VỚI DIỄN BIẾN KINH TẾ T",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r13",
+        "kind": "text",
+        "bbox": [
+          1160,
+          909,
+          1877,
+          1060
+        ],
+        "text": "NHIỀU LẦN S VỚI DIỄN BIẾN KINH TẾ TH",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r14",
+        "kind": "text",
+        "bbox": [
+          1501,
+          912,
+          2459,
+          978
+        ],
+        "text": "NHIỀU LẦN SỬA ĐỔI ĐỂ PHÙ HỢP",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r15",
+        "kind": "text",
+        "bbox": [
+          1246,
+          987,
+          2459,
+          1053
+        ],
+        "text": "I DIỄN BIẾN KINH TẾ THẾ GIỚI VÀ VIỆT NAM",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r16",
+        "kind": "text",
+        "bbox": [
+          1160,
+          991,
+          1253,
+          1057
+        ],
+        "text": "vố",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r17",
+        "kind": "title",
+        "bbox": [
+          82,
+          996,
+          439,
+          1067
+        ],
+        "text": "183,62 tỷ USD",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r18",
+        "kind": "text",
+        "bbox": [
+          84,
+          1003,
+          439,
+          1070
+        ],
+        "text": "183,62 tỷ USD",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r19",
+        "kind": "text",
+        "bbox": [
+          82,
+          1105,
+          398,
+          1152
+        ],
+        "text": "(vốn thực hiện)",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r20",
+        "kind": "title",
+        "bbox": [
+          41,
+          1255,
+          529,
+          1324
+        ],
+        "text": "Đến tháng 8/2018",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r21",
+        "kind": "text",
+        "bbox": [
+          41,
+          1334,
+          485,
+          1393
+        ],
+        "text": "Cả nước có 26.438",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r22",
+        "kind": "text",
+        "bbox": [
+          41,
+          1403,
+          324,
+          1462
+        ],
+        "text": "dự án FDI của",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r23",
+        "kind": "text",
+        "bbox": [
+          623,
+          1403,
+          937,
+          1920
+        ],
+        "text": "4 | đổi | an hành | Đầu tư 2014, | uộc đột phá | duy. | sóng đầu tư | ba bắt đầu",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r24",
+        "kind": "text",
+        "bbox": [
+          533,
+          1408,
+          673,
+          1462
+        ],
+        "text": "2014",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r25",
+        "kind": "text",
+        "bbox": [
+          41,
+          1471,
+          324,
+          1530
+        ],
+        "text": "129 quốc gia",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r26",
+        "kind": "text",
+        "bbox": [
+          533,
+          1481,
+          786,
+          1540
+        ],
+        "text": "Sửa đổi",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r27",
+        "kind": "text",
+        "bbox": [
+          41,
+          1540,
+          404,
+          1599
+        ],
+        "text": "và vùng lãnh thổ",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r28",
+        "kind": "text",
+        "bbox": [
+          533,
+          1540,
+          786,
+          1599
+        ],
+        "text": "và ban hành",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r29",
+        "kind": "text",
+        "bbox": [
+          1022,
+          1541,
+          1158,
+          1604
+        ],
+        "text": "2005",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r30",
+        "kind": "text",
+        "bbox": [
+          533,
+          1599,
+          887,
+          1658
+        ],
+        "text": "Luật Đầu tư 2014, tạo bước đột phá",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r31",
+        "kind": "text",
+        "bbox": [
+          41,
+          1605,
+          404,
+          1654
+        ],
+        "text": "còn hiệu lực.",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r32",
+        "kind": "text",
+        "bbox": [
+          1022,
+          1615,
+          1320,
+          2030
+        ],
+        "text": "Ban hành | Luật Đầu tư, | thay thế | Luật Đầu tư | nước ngoài và | Luật Đầu tư | trong nước.",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r33",
+        "kind": "text",
+        "bbox": [
+          1028,
+          1615,
+          1213,
+          1664
+        ],
+        "text": "Ban hành",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r34",
+        "kind": "text",
+        "bbox": [
+          533,
+          1658,
+          874,
+          1717
+        ],
+        "text": "về tư duy.",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r35",
+        "kind": "text",
+        "bbox": [
+          1028,
+          1674,
+          1250,
+          1723
+        ],
+        "text": "Luật Đầu tư",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r36",
+        "kind": "figure",
+        "bbox": [
+          0,
+          1707,
+          502,
+          2171
+        ],
+        "text": "",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r37",
+        "kind": "text",
+        "bbox": [
+          1024,
+          1707,
+          1265,
+          1755
+        ],
+        "text": "Luật Đầu tư,",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r38",
+        "kind": "text",
+        "bbox": [
+          1513,
+          1724,
+          1651,
+          1779
+        ],
+        "text": "2000",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r39",
+        "kind": "text",
+        "bbox": [
+          1028,
+          1731,
+          1200,
+          1779
+        ],
+        "text": "thay thế",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r40",
+        "kind": "text",
+        "bbox": [
+          1024,
+          1755,
+          1197,
+          1805
+        ],
+        "text": "thay thế",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r41",
+        "kind": "text",
+        "bbox": [
+          1513,
+          1786,
+          1839,
+          2030
+        ],
+        "text": "Tiếp tục sửa đổi Luật Đầu tư nước ngoài tại Việt Nam",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r42",
+        "kind": "text",
+        "bbox": [
+          1534,
+          1789,
+          1833,
+          1829
+        ],
+        "text": "Tiếp tục sửa đổi",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r43",
+        "kind": "text",
+        "bbox": [
+          533,
+          1803,
+          878,
+          1852
+        ],
+        "text": "Làn sóng đầu tư",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r44",
+        "kind": "text",
+        "bbox": [
+          1511,
+          1803,
+          1839,
+          2030
+        ],
+        "text": "Tiếp tục sửa đổi | Luật Đầu tư | nước ngoài | tại Việt Nam",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r45",
+        "kind": "text",
+        "bbox": [
+          1024,
+          1805,
+          1265,
+          1868
+        ],
+        "text": "Luật Đầu tư",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r46",
+        "kind": "text",
+        "bbox": [
+          1534,
+          1829,
+          1833,
+          1870
+        ],
+        "text": "Luật Đầu tư",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r47",
+        "kind": "text",
+        "bbox": [
+          1028,
+          1848,
+          1250,
+          1897
+        ],
+        "text": "nước ngoài",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r48",
+        "kind": "text",
+        "bbox": [
+          1516,
+          1854,
+          1754,
+          1916
+        ],
+        "text": "Luật Đầu tư",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r49",
+        "kind": "text",
+        "bbox": [
+          533,
+          1862,
+          874,
+          1911
+        ],
+        "text": "thứ ba bắt đầu",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r50",
+        "kind": "text",
+        "bbox": [
+          1024,
+          1868,
+          1315,
+          1930
+        ],
+        "text": "nước ngoài và",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r51",
+        "kind": "text",
+        "bbox": [
+          1534,
+          1870,
+          1833,
+          1911
+        ],
+        "text": "nước ngoài",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r52",
+        "kind": "text",
+        "bbox": [
+          1028,
+          1907,
+          1250,
+          1956
+        ],
+        "text": "Luật Đầu tư",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r53",
+        "kind": "text",
+        "bbox": [
+          1534,
+          1911,
+          1833,
+          1953
+        ],
+        "text": "tại Việt Nam",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r54",
+        "kind": "text",
+        "bbox": [
+          1516,
+          1916,
+          1754,
+          1979
+        ],
+        "text": "nước ngoài",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r55",
+        "kind": "text",
+        "bbox": [
+          1024,
+          1930,
+          1265,
+          1993
+        ],
+        "text": "Luật Đầu tư",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r56",
+        "kind": "figure",
+        "bbox": [
+          623,
+          1965,
+          859,
+          2380
+        ],
+        "text": "",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r57",
+        "kind": "text",
+        "bbox": [
+          1028,
+          1966,
+          1250,
+          2015
+        ],
+        "text": "trong nước",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r58",
+        "kind": "text",
+        "bbox": [
+          1516,
+          1979,
+          1767,
+          2042
+        ],
+        "text": "tại Việt Nam",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r59",
+        "kind": "text",
+        "bbox": [
+          1024,
+          1993,
+          1265,
+          2056
+        ],
+        "text": "trong nước.",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r60",
+        "kind": "text",
+        "bbox": [
+          1028,
+          2067,
+          1250,
+          2108
+        ],
+        "text": "Làn sóng F",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r61",
+        "kind": "text",
+        "bbox": [
+          2008,
+          2070,
+          2140,
+          2107
+        ],
+        "text": "1996",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r62",
+        "kind": "text",
+        "bbox": [
+          1024,
+          2073,
+          1461,
+          2131
+        ],
+        "text": "Làn sóng FDI thứ hai",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r63",
+        "kind": "text",
+        "bbox": [
+          2008,
+          2092,
+          2134,
+          2142
+        ],
+        "text": "1996",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r64",
+        "kind": "text",
+        "bbox": [
+          1024,
+          2131,
+          1473,
+          2194
+        ],
+        "text": "vào Việt Nam bắt đầu",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r65",
+        "kind": "text",
+        "bbox": [
+          2008,
+          2152,
+          2422,
+          2194
+        ],
+        "text": "Sửa đổi và ban hành",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r66",
+        "kind": "text",
+        "bbox": [
+          2008,
+          2194,
+          2422,
+          2235
+        ],
+        "text": "Luật Đầu tư",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r67",
+        "kind": "text",
+        "bbox": [
+          1534,
+          2235,
+          1695,
+          2276
+        ],
+        "text": "12/1992",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r68",
+        "kind": "text",
+        "bbox": [
+          2008,
+          2235,
+          2422,
+          2276
+        ],
+        "text": "nước ngoài 1996.",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r69",
+        "kind": "text",
+        "bbox": [
+          2008,
+          2276,
+          2422,
+          2318
+        ],
+        "text": "Do tác động của",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r70",
+        "kind": "text",
+        "bbox": [
+          1534,
+          2288,
+          1883,
+          2329
+        ],
+        "text": "Luật được sửa đổi",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r71",
+        "kind": "text",
+        "bbox": [
+          1516,
+          2303,
+          1876,
+          2365
+        ],
+        "text": "Luật được sửa đổi",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r72",
+        "kind": "text",
+        "bbox": [
+          1003,
+          2309,
+          1253,
+          2484
+        ],
+        "text": "6/1990 -\nLuật được s\nlần đầu tiên",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r73",
+        "kind": "text",
+        "bbox": [
+          1024,
+          2311,
+          1215,
+          2365
+        ],
+        "text": "6/1990",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r74",
+        "kind": "text",
+        "bbox": [
+          2008,
+          2318,
+          2422,
+          2359
+        ],
+        "text": "khủng hoảng kinh tế,",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r75",
+        "kind": "text",
+        "bbox": [
+          1534,
+          2329,
+          1883,
+          2370
+        ],
+        "text": "lần thứ 2.",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r76",
+        "kind": "text",
+        "bbox": [
+          2008,
+          2359,
+          2422,
+          2400
+        ],
+        "text": "nhịp tăng vốn FDI",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r77",
+        "kind": "text",
+        "bbox": [
+          1516,
+          2365,
+          1876,
+          2428
+        ],
+        "text": "lần thứ 2.",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r78",
+        "kind": "text",
+        "bbox": [
+          1534,
+          2372,
+          1883,
+          2413
+        ],
+        "text": "Làn sóng FDI",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r79",
+        "kind": "text",
+        "bbox": [
+          623,
+          2380,
+          972,
+          2444
+        ],
+        "text": "989",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r80",
+        "kind": "text",
+        "bbox": [
+          1024,
+          2380,
+          1385,
+          2444
+        ],
+        "text": "Luật được sửa đổi",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r81",
+        "kind": "text",
+        "bbox": [
+          527,
+          2390,
+          953,
+          2679
+        ],
+        "text": "3/1989\nThành lập\nỦy ban Nhà nước về\nHợp tác và Đầu tư\n(SCCI)",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r82",
+        "kind": "text",
+        "bbox": [
+          2008,
+          2400,
+          2422,
+          2442
+        ],
+        "text": "giai đoạn",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r83",
+        "kind": "text",
+        "bbox": [
+          1534,
+          2413,
+          1883,
+          2454
+        ],
+        "text": "thứ nhất vào",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r84",
+        "kind": "text",
+        "bbox": [
+          1516,
+          2428,
+          1799,
+          2491
+        ],
+        "text": "Làn sóng FDI",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r85",
+        "kind": "text",
+        "bbox": [
+          2008,
+          2442,
+          2422,
+          2483
+        ],
+        "text": "1997-1999 giảm",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r86",
+        "kind": "text",
+        "bbox": [
+          1024,
+          2444,
+          1265,
+          2507
+        ],
+        "text": "lần đầu tiên",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r87",
+        "kind": "text",
+        "bbox": [
+          623,
+          2447,
+          972,
+          2507
+        ],
+        "text": "nh lập",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r88",
+        "kind": "text",
+        "bbox": [
+          1534,
+          2454,
+          1883,
+          2496
+        ],
+        "text": "Việt Nam bắt đầu",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r89",
+        "kind": "text",
+        "bbox": [
+          38,
+          2459,
+          464,
+          2754
+        ],
+        "text": "29/12/1987\nQuốc hội thông qua\nLuật Đầu tư\nnước ngoài\ntại Việt Nam",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r90",
+        "kind": "text",
+        "bbox": [
+          1516,
+          2491,
+          1799,
+          2553
+        ],
+        "text": "thứ nhất vào",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r91",
+        "kind": "text",
+        "bbox": [
+          623,
+          2507,
+          972,
+          2567
+        ],
+        "text": "an Nhà nước về",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r92",
+        "kind": "text",
+        "bbox": [
+          1516,
+          2553,
+          1876,
+          2616
+        ],
+        "text": "Việt Nam bắt đầu",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r93",
+        "kind": "text",
+        "bbox": [
+          623,
+          2567,
+          972,
+          2627
+        ],
+        "text": "tác và Đầu tư",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r94",
+        "kind": "text",
+        "bbox": [
+          623,
+          2627,
+          972,
+          2688
+        ],
+        "text": "I)",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r95",
+        "kind": "text",
+        "bbox": [
+          50,
+          2785,
+          1253,
+          2836
+        ],
+        "text": "Nguồn: Bộ Kế hoạch và Đầu tư; Ủy ban Nhà nước về Hợp tác và",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r96",
+        "kind": "text",
+        "bbox": [
+          623,
+          2808,
+          1411,
+          2868
+        ],
+        "text": "tư; Ủy ban Nhà nước về Hợp tác và Đầu tư",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_1018_r97",
+        "kind": "text",
+        "bbox": [
+          50,
+          2886,
+          364,
+          2936
+        ],
+        "text": "infographics.vn",
+        "origin": "vlm"
+      }
+    ],
+    "model": "Qwen/Qwen3-VL-4B-Instruct",
+    "prompt_version": "perc_v1"
+  },
+  {
+    "image_id": "vig_13071",
+    "source": {
+      "type": "image",
+      "path": "https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/13071.jpg",
+      "page": null,
+      "dpi": null
+    },
+    "width": 1750,
+    "height": 3227,
+    "summary": "Infographic showing COVID-19 statistics in Vietnam as of 18h on December 9, 2020: 693 domestic cases and 688 imported cases isolated immediately, with 26 new cases reported. A vertical bar chart showing three data points with values 42, 56, and 26, labeled in Vietnamese. The y-axis is marked with numbers 40 to 80, and the x-axis has partial labels 'trong nuoc' and 'duoc each ly ngay'. A bar chart showing various values with labels, including peaks at 56, 42, 38, 31, 26, 25, 17, 16, and 14. Bar chart showing monthly data from GD1 to Tháng 12 with values labeled above bars. Below the chart, statistics for four categories: Nourishing (1.381), Balanced (1.225), Depression (35), and Isolation (21.485). Infographic showing COVID-19 statistics in Vietnam as of GD1 3, including 1,381 confirmed cases, 1,225 recovered, 35 deaths, 21,485 in quarantine, 118 in treatment, 95 on medication, and 23 asymptomatic (13 of whom had two recurrences).",
+    "regions": [
+      {
+        "region_id": "vig_13071_r01",
+        "kind": "title",
+        "bbox": [
+          47,
+          88,
+          1692,
+          295
+        ],
+        "text": "DIỄN BIẾN DỊCH COVID-19 TẠI VIỆT NAM ĐẾN 18h NGÀY 9/12/2020",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13071_r02",
+        "kind": "text",
+        "bbox": [
+          122,
+          476,
+          612,
+          598
+        ],
+        "text": "693 ca do lây nhiễm trong nước",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13071_r03",
+        "kind": "text",
+        "bbox": [
+          835,
+          476,
+          1260,
+          598
+        ],
+        "text": "688 ca nhập cảnh được cách ly ngay",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13071_r04",
+        "kind": "chart",
+        "bbox": [
+          0,
+          582,
+          1750,
+          1480
+        ],
+        "text": "",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13071_r05",
+        "kind": "text",
+        "bbox": [
+          210,
+          582,
+          385,
+          600
+        ],
+        "text": "trong nuoc",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13071_r06",
+        "kind": "text",
+        "bbox": [
+          875,
+          582,
+          1208,
+          600
+        ],
+        "text": "duoc each ly ngay",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13071_r07",
+        "kind": "text",
+        "bbox": [
+          910,
+          717,
+          945,
+          744
+        ],
+        "text": "26",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13071_r08",
+        "kind": "text",
+        "bbox": [
+          914,
+          725,
+          954,
+          759
+        ],
+        "text": "26",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13071_r09",
+        "kind": "chart",
+        "bbox": [
+          0,
+          1164,
+          1750,
+          2062
+        ],
+        "text": "",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13071_r10",
+        "kind": "text",
+        "bbox": [
+          910,
+          1175,
+          945,
+          1202
+        ],
+        "text": "56",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13071_r11",
+        "kind": "text",
+        "bbox": [
+          945,
+          1444,
+          980,
+          1471
+        ],
+        "text": "42",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13071_r12",
+        "kind": "chart",
+        "bbox": [
+          0,
+          1747,
+          1750,
+          2436
+        ],
+        "text": "",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13071_r13",
+        "kind": "title",
+        "bbox": [
+          0,
+          2329,
+          1750,
+          2399
+        ],
+        "text": "GD1 3 4 5 6 7 8 9 10 11 Tháng12",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13071_r14",
+        "kind": "other",
+        "bbox": [
+          0,
+          2436,
+          1750,
+          2644
+        ],
+        "text": "Nourishing 1.381 Balanced 1.225 Depression 35 Isolation 21.485",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13071_r15",
+        "kind": "chart",
+        "bbox": [
+          0,
+          2443,
+          1750,
+          2918
+        ],
+        "text": "Người mắc 1.381 Bình phục 1.225 Tử vong 35 Cách ly 21.485 Đang điều trị 118 Dương tính 95 Ẩm tính 23 (trong đó có 13 người âm tính lần 2 trở lên)",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13071_r16",
+        "kind": "figure",
+        "bbox": [
+          44,
+          2947,
+          271,
+          3144
+        ],
+        "text": "BỘ Y TẾ MINISTRY OF HEALTH",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13071_r17",
+        "kind": "figure",
+        "bbox": [
+          1208,
+          3028,
+          1706,
+          3144
+        ],
+        "text": "C TTXVN Vietnam News Agency",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13071_r18",
+        "kind": "text",
+        "bbox": [
+          280,
+          3082,
+          504,
+          3161
+        ],
+        "text": "#BYT_nCoV #ICT_anti_nCoV",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13071_r19",
+        "kind": "text",
+        "bbox": [
+          696,
+          3171,
+          1027,
+          3207
+        ],
+        "text": "https://infographics.vn",
+        "origin": "vlm"
+      }
+    ],
+    "model": "Qwen/Qwen3-VL-4B-Instruct",
+    "prompt_version": "perc_v1"
+  },
+  {
+    "image_id": "vig_12522",
+    "source": {
+      "type": "image",
+      "path": "https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/12522.jpg",
+      "page": null,
+      "dpi": null
+    },
+    "width": 1240,
+    "height": 4074,
+    "summary": "Infographic showing global COVID-19 cases, with a focus on the top 5 countries (USA, Russia, Germany, UK, Brazil) as of May 18, 2020, with the USA having the highest number of cases (1,527,664). A line chart showing the growth of five countries' populations, with Brazil's population (green line) reaching 241,080 at the end of the period. The red line represents a rapidly increasing population, likely another country, reaching over 900,000. Other countries' populations are shown with blue, brown, and green lines, with values at the end of the period being 281,752, 277,719, 243,695, and 241,080 respectively. The infographic displays two charts: the top chart shows cumulative cases over time from March to May, with four colored lines representing different categories, and the bottom chart shows a steep rise in fatalities (CA TỬ VONG) ending at 90,978. Line chart showing the number of COVID-19 deaths (CA TỬ VONG) in the US, UK, Italy, France, and Germany from March to May, with the US showing the highest and fastest growth in deaths. Data source: worldometers.",
+    "regions": [
+      {
+        "region_id": "vig_12522_r01",
+        "kind": "title",
+        "bbox": [
+          269,
+          55,
+          971,
+          110
+        ],
+        "text": "DIỄN BIẾN DỊCH BỆNH COVID-19",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12522_r02",
+        "kind": "title",
+        "bbox": [
+          55,
+          131,
+          1184,
+          257
+        ],
+        "text": "MỸ BỎ XA CÁC NƯỚC VỀ CA MẮC VÀ CA TỬ VONG TRÊN THẾ GIỚI",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12522_r03",
+        "kind": "chart",
+        "bbox": [
+          0,
+          292,
+          1184,
+          1265
+        ],
+        "text": "1.527.664",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12522_r04",
+        "kind": "text",
+        "bbox": [
+          208,
+          567,
+          543,
+          643
+        ],
+        "text": "(Số liệu cộng đồng, tới 10h15 ngày 18/5/2020)",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12522_r05",
+        "kind": "text",
+        "bbox": [
+          184,
+          682,
+          360,
+          732
+        ],
+        "text": "CA MẮC",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12522_r06",
+        "kind": "table",
+        "bbox": [
+          184,
+          744,
+          517,
+          998
+        ],
+        "text": "1 Mỹ\n2 Nga\n3 Tây Ban Nha\n4 Anh\n5 Brazil",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12522_r07",
+        "kind": "chart",
+        "bbox": [
+          0,
+          935,
+          1240,
+          2203
+        ],
+        "text": "5 Brazil",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12522_r08",
+        "kind": "chart",
+        "bbox": [
+          0,
+          1871,
+          1240,
+          2504
+        ],
+        "text": "300.000\n200.000\n100.000\n0\n1\n10\n20\n301\n10\n20\n30\n10\n18\nTháng 3\nTháng 4\n5\n281.752\n277.719\n243.695\n241.080",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12522_r09",
+        "kind": "text",
+        "bbox": [
+          1079,
+          1924,
+          1213,
+          2045
+        ],
+        "text": "281.752\n277.719\n243.695\n241.080",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12522_r10",
+        "kind": "chart",
+        "bbox": [
+          0,
+          2504,
+          1240,
+          3139
+        ],
+        "text": "100.000\n90.000\n80.000\n70.000\n60.000\n90.978\nCA TỬ VONG",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12522_r11",
+        "kind": "chart",
+        "bbox": [
+          0,
+          2806,
+          1238,
+          4071
+        ],
+        "text": "",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12522_r12",
+        "kind": "title",
+        "bbox": [
+          180,
+          3095,
+          455,
+          3148
+        ],
+        "text": "CA TỬ VONG",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12522_r13",
+        "kind": "table",
+        "bbox": [
+          180,
+          3148,
+          521,
+          3412
+        ],
+        "text": "1 Mỹ\n2 Anh\n3 Italy\n4 Pháp\n5 Tây Ban Nha",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12522_r14",
+        "kind": "text",
+        "bbox": [
+          1085,
+          3361,
+          1199,
+          3392
+        ],
+        "text": "34.636",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12522_r15",
+        "kind": "text",
+        "bbox": [
+          1085,
+          3398,
+          1199,
+          3429
+        ],
+        "text": "31.908",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12522_r16",
+        "kind": "text",
+        "bbox": [
+          1085,
+          3436,
+          1199,
+          3467
+        ],
+        "text": "28.108",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12522_r17",
+        "kind": "text",
+        "bbox": [
+          1085,
+          3474,
+          1199,
+          3505
+        ],
+        "text": "27.650",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12522_r18",
+        "kind": "text",
+        "bbox": [
+          928,
+          3973,
+          1199,
+          4046
+        ],
+        "text": "© TTXVN\nVietnam News Agency",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12522_r19",
+        "kind": "text",
+        "bbox": [
+          308,
+          4004,
+          626,
+          4040
+        ],
+        "text": "Nguồn: worldometers",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12522_r20",
+        "kind": "text",
+        "bbox": [
+          30,
+          4032,
+          232,
+          4071
+        ],
+        "text": "infographics.vn",
+        "origin": "vlm"
+      }
+    ],
+    "model": "Qwen/Qwen3-VL-4B-Instruct",
+    "prompt_version": "perc_v1"
+  },
+  {
+    "image_id": "vig_14953",
+    "source": {
+      "type": "image",
+      "path": "https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/14953.jpg",
+      "page": null,
+      "dpi": null
+    },
+    "width": 1200,
+    "height": 2133,
+    "summary": "Infographic showing COVID-19 situation in Vietnam on December 2, 2022: 635 new cases, 145 new recoveries, 0 deaths, and 87,588 vaccine doses administered on December 1, 2022. Total recoveries: 10,608,722. Infographic showing COVID-19 vaccine statistics as of December 1, 2022, including total doses administered (264,635,919), daily doses (87,588), and distribution by age group (18+ years: 223,070,770; 12-17 years: 23,811,946; 5-11 years: 17,753,203). Zero deaths reported on that day. Source: Ministry of Health.",
+    "regions": [
+      {
+        "region_id": "vig_14953_r01",
+        "kind": "title",
+        "bbox": [
+          144,
+          63,
+          1050,
+          124
+        ],
+        "text": "TÌNH HÌNH DỊCH COVID-19 TẠI VIỆT NAM",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r02",
+        "kind": "title",
+        "bbox": [
+          356,
+          170,
+          840,
+          233
+        ],
+        "text": "NGÀY 2/12/2022",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r03",
+        "kind": "figure",
+        "bbox": [
+          930,
+          249,
+          1170,
+          432
+        ],
+        "text": "145\nCa khỏi bệnh",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r04",
+        "kind": "text",
+        "bbox": [
+          972,
+          503,
+          1127,
+          533
+        ],
+        "text": "trong ngày",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r05",
+        "kind": "text",
+        "bbox": [
+          68,
+          533,
+          446,
+          582
+        ],
+        "text": "Số ca mắc trong ngày",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r06",
+        "kind": "text",
+        "bbox": [
+          510,
+          546,
+          870,
+          612
+        ],
+        "text": "10.608.722",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r07",
+        "kind": "figure",
+        "bbox": [
+          42,
+          600,
+          497,
+          1048
+        ],
+        "text": "635\nca mắc\nCOVID-19",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r08",
+        "kind": "text",
+        "bbox": [
+          624,
+          625,
+          806,
+          655
+        ],
+        "text": "Tổng số",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r09",
+        "kind": "text",
+        "bbox": [
+          608,
+          664,
+          806,
+          698
+        ],
+        "text": "ca khỏi bệnh",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r10",
+        "kind": "text",
+        "bbox": [
+          190,
+          845,
+          324,
+          882
+        ],
+        "text": "ca mắc",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r11",
+        "kind": "text",
+        "bbox": [
+          190,
+          882,
+          360,
+          928
+        ],
+        "text": "COVID-19",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r12",
+        "kind": "text",
+        "bbox": [
+          682,
+          927,
+          1140,
+          967
+        ],
+        "text": "Số ca tử vong trong ngày 0 ca",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r13",
+        "kind": "title",
+        "bbox": [
+          180,
+          1116,
+          984,
+          1170
+        ],
+        "text": "Liều vaccine phòng COVID-19 được tiêm",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r14",
+        "kind": "text",
+        "bbox": [
+          182,
+          1120,
+          984,
+          1163
+        ],
+        "text": "Liều vaccine phòng COVID-19 được tiêm",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r15",
+        "kind": "text",
+        "bbox": [
+          306,
+          1233,
+          864,
+          1272
+        ],
+        "text": "Trong ngày 1/12/2022: 87.588 liều",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r16",
+        "kind": "text",
+        "bbox": [
+          456,
+          1327,
+          732,
+          1364
+        ],
+        "text": "Tổng số đến nay:",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r17",
+        "kind": "text",
+        "bbox": [
+          432,
+          1380,
+          738,
+          1435
+        ],
+        "text": "264.635.919",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r18",
+        "kind": "text",
+        "bbox": [
+          468,
+          1445,
+          690,
+          1487
+        ],
+        "text": "liều vaccine",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r19",
+        "kind": "text",
+        "bbox": [
+          346,
+          1773,
+          1056,
+          1815
+        ],
+        "text": "Người từ 18 tuổi trở lên 223.070.770 liều",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r20",
+        "kind": "text",
+        "bbox": [
+          430,
+          1858,
+          978,
+          1900
+        ],
+        "text": "Trẻ từ 12-17 tuổi 23.811.946",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r21",
+        "kind": "text",
+        "bbox": [
+          444,
+          1950,
+          970,
+          1992
+        ],
+        "text": "Trẻ từ 5-11 tuổi 17.753.203",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r22",
+        "kind": "text",
+        "bbox": [
+          965,
+          2054,
+          1172,
+          2107
+        ],
+        "text": "© TTXVN\nVietnam News Agency",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r23",
+        "kind": "text",
+        "bbox": [
+          318,
+          2067,
+          490,
+          2094
+        ],
+        "text": "Nguồn: Bộ Y tế",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_14953_r24",
+        "kind": "text",
+        "bbox": [
+          31,
+          2096,
+          300,
+          2125
+        ],
+        "text": "https://infographics.vn",
+        "origin": "vlm"
+      }
+    ],
+    "model": "Qwen/Qwen3-VL-4B-Instruct",
+    "prompt_version": "perc_v1"
+  },
+  {
+    "image_id": "vig_15167",
+    "source": {
+      "type": "image",
+      "path": "https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/15167.jpg",
+      "page": null,
+      "dpi": null
+    },
+    "width": 1200,
+    "height": 3066,
+    "summary": "Infographic showing COVID-19 vaccine doses administered in Vietnam up to March 14, 2022, with a total of 200,516,229 doses and 147,309 doses administered on March 14, 2022. A bar chart illustrates daily doses over time. Infographic showing vaccination data with a line chart of daily doses from 25/7/2021 to 14/3/2022, and two donut charts indicating total doses for adults (18+) and adolescents (12-17) with corresponding numbers: 183,467,186 and 17,049,043 respectively. A virus icon with a prohibition sign is also shown. Infographic showing vaccination statistics by age group: adults (18+) and children (12-17). Total doses administered: 183,467,186 for adults and 17,049,043 for children. Breakdown by dose: 1st dose (70,914,086 for adults, 8,750,408 for children), 2nd dose (67,825,981 for adults, 8,298,635 for children), 3rd dose (1,493,227 for adults), booster dose (14,542,915 for adults), and repeat doses (28,690,977 for adults). Source: Ministry of Health.",
+    "regions": [
+      {
+        "region_id": "vig_15167_r01",
+        "kind": "title",
+        "bbox": [
+          16,
+          48,
+          1184,
+          102
+        ],
+        "text": "VACCINE PHÒNG COVID-19 ĐƯỢC TIÊM TẠI VIỆT NAM",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r02",
+        "kind": "text",
+        "bbox": [
+          56,
+          181,
+          536,
+          254
+        ],
+        "text": "Tổng đến 14/3/2022",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r03",
+        "kind": "text",
+        "bbox": [
+          596,
+          181,
+          1082,
+          254
+        ],
+        "text": "200.516.229",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r04",
+        "kind": "text",
+        "bbox": [
+          854,
+          271,
+          1082,
+          308
+        ],
+        "text": "liều vaccine",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r05",
+        "kind": "text",
+        "bbox": [
+          56,
+          358,
+          536,
+          410
+        ],
+        "text": "Trong ngày 14/3/2022",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r06",
+        "kind": "text",
+        "bbox": [
+          812,
+          358,
+          1082,
+          410
+        ],
+        "text": "147.309",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r07",
+        "kind": "figure",
+        "bbox": [
+          638,
+          456,
+          824,
+          559
+        ],
+        "text": "",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r08",
+        "kind": "chart",
+        "bbox": [
+          32,
+          469,
+          1166,
+          1307
+        ],
+        "text": "",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r09",
+        "kind": "figure",
+        "bbox": [
+          308,
+          469,
+          536,
+          655
+        ],
+        "text": "",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r10",
+        "kind": "chart",
+        "bbox": [
+          18,
+          878,
+          1186,
+          1450
+        ],
+        "text": "Liều vắc",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r11",
+        "kind": "chart",
+        "bbox": [
+          70,
+          1533,
+          540,
+          1998
+        ],
+        "text": "Người từ 18 tuổi trở lên",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r12",
+        "kind": "chart",
+        "bbox": [
+          731,
+          1598,
+          1078,
+          1959
+        ],
+        "text": "Trẻ từ 12-17 tuổi",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r13",
+        "kind": "figure",
+        "bbox": [
+          74,
+          1756,
+          544,
+          1983
+        ],
+        "text": "",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r14",
+        "kind": "figure",
+        "bbox": [
+          728,
+          1756,
+          1078,
+          1983
+        ],
+        "text": "",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r15",
+        "kind": "title",
+        "bbox": [
+          44,
+          2035,
+          468,
+          2081
+        ],
+        "text": "Người từ 18 tuổi trở lên",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r16",
+        "kind": "text",
+        "bbox": [
+          46,
+          2035,
+          468,
+          2188
+        ],
+        "text": "Người từ 18 tuổi trở lên",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r17",
+        "kind": "title",
+        "bbox": [
+          766,
+          2035,
+          1078,
+          2081
+        ],
+        "text": "Trẻ từ 12-17 tuổi",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r18",
+        "kind": "text",
+        "bbox": [
+          766,
+          2035,
+          1073,
+          2074
+        ],
+        "text": "Trẻ từ 12-17 tuổi",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r19",
+        "kind": "table",
+        "bbox": [
+          44,
+          2084,
+          1138,
+          2922
+        ],
+        "text": "183.467.186 | Tổng liều tiêm | 17.049.043\n70.914.086 | Mũi 1 | 8.750.408\n67.825.981 | Mũi 2 | 8.298.635\n1.493.227 | Mũi 3 |\n14.542.915 | Mũi bổ sung |\n28.690.977 | Mũi nhắc lại |",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r20",
+        "kind": "text",
+        "bbox": [
+          540,
+          2132,
+          656,
+          2178
+        ],
+        "text": "Tổng",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r21",
+        "kind": "text",
+        "bbox": [
+          102,
+          2136,
+          468,
+          2188
+        ],
+        "text": "183.467.186",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r22",
+        "kind": "text",
+        "bbox": [
+          766,
+          2136,
+          1080,
+          2188
+        ],
+        "text": "17.049.043",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r23",
+        "kind": "text",
+        "bbox": [
+          24,
+          2968,
+          210,
+          2998
+        ],
+        "text": "Nguồn: Bộ Y tế",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r24",
+        "kind": "other",
+        "bbox": [
+          964,
+          2987,
+          1174,
+          3046
+        ],
+        "text": "© TTXVN\nVietnam News Agency",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15167_r25",
+        "kind": "text",
+        "bbox": [
+          24,
+          3031,
+          286,
+          3059
+        ],
+        "text": "https://infographics.vn",
+        "origin": "vlm"
+      }
+    ],
+    "model": "Qwen/Qwen3-VL-4B-Instruct",
+    "prompt_version": "perc_v1"
+  },
+  {
+    "image_id": "vig_15187",
+    "source": {
+      "type": "image",
+      "path": "https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/15187.jpg",
+      "page": null,
+      "dpi": null
+    },
+    "width": 1200,
+    "height": 2666,
+    "summary": "Infographic showing COVID-19 vaccine doses administered in Vietnam up to April 19, 2022, with a total of 210,107,957 doses and 291,030 doses administered on April 19, 2022. A bar chart displays daily vaccine doses over time. Infographic showing vaccine doses administered from 21/10/2021 to 19/4/2022, with peaks in doses, and age groups targeted: 18+ years, 12-17 years, and 5-11 years. Infographic showing COVID-19 vaccination statistics in Vietnam as of April 19, 2022, by age group (18+, 12-17, 5-11). Includes total doses, doses per shot (1st, 2nd, 3rd), booster doses, and revaccination doses. Source: Ministry of Health.",
+    "regions": [
+      {
+        "region_id": "vig_15187_r01",
+        "kind": "title",
+        "bbox": [
+          18,
+          48,
+          1182,
+          102
+        ],
+        "text": "VACCINE PHÒNG COVID-19 ĐƯỢC TIÊM TẠI VIỆT NAM",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15187_r02",
+        "kind": "text",
+        "bbox": [
+          56,
+          181,
+          1088,
+          312
+        ],
+        "text": "Tổng đến 19/4/2022 210.107.957 liều vaccine",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15187_r03",
+        "kind": "text",
+        "bbox": [
+          56,
+          350,
+          1088,
+          481
+        ],
+        "text": "Trong ngày 19/4/2022 – 291.030",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15187_r04",
+        "kind": "figure",
+        "bbox": [
+          276,
+          441,
+          692,
+          703
+        ],
+        "text": "",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15187_r05",
+        "kind": "chart",
+        "bbox": [
+          56,
+          559,
+          1182,
+          1307
+        ],
+        "text": "Liều tiêm vaccine",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15187_r06",
+        "kind": "chart",
+        "bbox": [
+          0,
+          1356,
+          1200,
+          1614
+        ],
+        "text": "0 200.000 400.000 21/10 27/10 28/10 29/10 30/10 31/10 1/11 2/11 3/11 4/11 5/11 6/11 7/11 8/11 9/11 10/11 11/11 12/11 13/11 14/11 15/11 16/11 17/11 18/11 19/11 20/11 21/11 22/11 23/11 24/11 25/11 26/11 27/11 28/11 29/11 30/11 1/12 2/12 3/12 4/12 5/12 6/12 7/12 8/12 9/12 10/12 11/12 12/12 13/12 14/12 15/12 16/12 17/12 18/12 19/12 20/12 21/12 22/12 23/12 24/12 25/12 26/12 27/12 28/12 29/12 30/12 31/12 1/1/22 2/1/22 3/1/22 4/1/22 5/1/22 6/1/22 7/1/22 8/1/22 9/1/22 10/1/22 11/1/22 12/1/22 13/1/22 14/1/22 15/1/22 16/1/22 17/1/22 18/1/22 19/1/22",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15187_r07",
+        "kind": "text",
+        "bbox": [
+          120,
+          1786,
+          300,
+          1837
+        ],
+        "text": "Đến",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15187_r08",
+        "kind": "text",
+        "bbox": [
+          78,
+          1837,
+          300,
+          1884
+        ],
+        "text": "19/4/2022",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15187_r09",
+        "kind": "table",
+        "bbox": [
+          60,
+          1903,
+          1164,
+          1988
+        ],
+        "text": "Độ tuổi tiêm | 18 tuổi trở lên | 12 - 17 tuổi | 5 - 11 tuổi",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15187_r10",
+        "kind": "table",
+        "bbox": [
+          52,
+          1906,
+          1164,
+          2421
+        ],
+        "text": "Độ tuổi tiêm | 18 tuổi trở lên | 12 - 17 tuổi | 5 - 11 tuổi\nTổng số mũi tiêm | 192.760.088 | 17.259.049 | 88.820\nMũi 1 | 71.415.924 | 8.836.829 | 88.820\nMũi 2 | 68.553.334 | 8.422.220 |\nMũi 3 | 1.505.660 |\nMũi bổ sung | 15.086.305 |\nMũi nhắc lại | 36.198.865 |",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15187_r11",
+        "kind": "text",
+        "bbox": [
+          24,
+          2552,
+          204,
+          2583
+        ],
+        "text": "Nguồn: Bộ Y tế",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15187_r12",
+        "kind": "other",
+        "bbox": [
+          960,
+          2587,
+          1164,
+          2649
+        ],
+        "text": "© TTXVN\nVietnam News Agency",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_15187_r13",
+        "kind": "text",
+        "bbox": [
+          24,
+          2631,
+          286,
+          2657
+        ],
+        "text": "https://infographics.vn",
+        "origin": "vlm"
+      }
+    ],
+    "model": "Qwen/Qwen3-VL-4B-Instruct",
+    "prompt_version": "perc_v1"
+  },
+  {
+    "image_id": "vig_12252",
+    "source": {
+      "type": "image",
+      "path": "https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/12252.jpg",
+      "page": null,
+      "dpi": null
+    },
+    "width": 2250,
+    "height": 5051,
+    "summary": "Infographic showing the global distribution of the H1N1 influenza virus as of 16:30 on day 24/2, with 34 countries and regions affected, including Thụy Điển (Sweden). Infographic showing COVID-19 cases in Vietnam as of February 24, 2020, with a total of 833 confirmed cases. It highlights regions with confirmed cases: Hong Kong (74), Macau (10), Taiwan (28), Sweden (1), and Finland (1). Map showing selected countries with numerical labels, including Canada (10), USA (35), Italy (155), Israel (2), Lebanon (1), Turkey (1), Germany (16), UK (13), France (12), Spain (2), and Denmark (1). A map of Asia and Europe with labeled countries and numbers indicating counts or values. Key countries include China (77.345), Japan (146), Vietnam (16), and Russia (2). Other labeled countries include Germany (16), Israel (2), and Australia (22). Infographic showing global COVID-19 statistics with 79,442 cases and 2,620 deaths, alongside information about the Diamond Princess cruise ship with 691 infected passengers, and mentions of UAE and Ai Cập (Egypt) in relation to Arab countries. The infographic displays a world map highlighting top tourist destinations with numbers indicating their ranking or count. Key regions shown include Sri Lanka (1), Nepal (1), Thailand (35), Cambodia (1), Singapore (86), Malaysia (22), Australia (22), and the Philippines (3). The total number of tourists is shown as 24.952 million, with a partial number 624 visible. The text \"Cấp 1\" and \"tâu du lịch\" are also visible, likely referring to tourism categories or rankings. Infographic showing 79,442 confirmed cases and 2,620 deaths globally, with a list of countries reporting cases (Philippines, Hong Kong, Japan, France, Laos, South Korea, Iran) and mention of the Diamond Princess cruise ship. A section titled 'TẠI VIỆT NAM' (In Vietnam) is partially visible. Infographic showing global COVID-19 statistics: 24,952 confirmed cases and 2,624 deaths. Breakdown by country includes China (2,592), Hong Kong (2), Taiwan (1), Iran (12), Italy (4), and Diamond Princess (3). A section for Vietnam is partially visible at the bottom. Infographic showing 16 confirmed cases of COVID-19 in Vietnam, with 13 Vietnamese (12 recovered) and 2 Chinese (both recovered). Source: Ministry of Health, TTXVN. Infographic showing two cases of COVID-19 in Vietnam: 1 case from the U.S. (recovered) and 2 cases from China (recovered).",
+    "regions": [
+      {
+        "region_id": "vig_12252_r01",
+        "kind": "title",
+        "bbox": [
+          996,
+          0,
+          2247,
+          150
+        ],
+        "text": "ĐỒNG HỒ HẤP CẤP COVID-19",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r02",
+        "kind": "title",
+        "bbox": [
+          129,
+          46,
+          1251,
+          154
+        ],
+        "text": "DỊCH BỆNH VIÊM DƯỠNG H",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r03",
+        "kind": "title",
+        "bbox": [
+          996,
+          150,
+          1920,
+          251
+        ],
+        "text": "ÂY 24/2/2020 (GIỜ VIỆT NAM)",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r04",
+        "kind": "title",
+        "bbox": [
+          325,
+          173,
+          1251,
+          247
+        ],
+        "text": "TÍNH ĐẾN 16H30 NGÀY 24/2",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r05",
+        "kind": "title",
+        "bbox": [
+          996,
+          251,
+          1824,
+          376
+        ],
+        "text": "CÓ TỚI 833 CA MẮC",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r06",
+        "kind": "title",
+        "bbox": [
+          424,
+          280,
+          1251,
+          385
+        ],
+        "text": "HÀN QUỐC CÓ TỐI",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r07",
+        "kind": "title",
+        "bbox": [
+          996,
+          502,
+          2021,
+          614
+        ],
+        "text": "LÃNH THỔ CÓ NGƯỜI MẮC BỆNH",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r08",
+        "kind": "title",
+        "bbox": [
+          226,
+          537,
+          1251,
+          612
+        ],
+        "text": "34 QUỐC GIA VÀ VÙNG LÃNH TH",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r09",
+        "kind": "figure",
+        "bbox": [
+          996,
+          690,
+          2247,
+          1251
+        ],
+        "text": "Hong Kong (Trung Quốc) 74\nMacau (Trung Quốc) 10\nĐài Loan (Trung Quốc) 28\nhụy Điển 1\nPhần Lan 1",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r10",
+        "kind": "figure",
+        "bbox": [
+          0,
+          734,
+          1254,
+          1254
+        ],
+        "text": "",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r11",
+        "kind": "text",
+        "bbox": [
+          996,
+          949,
+          2250,
+          2203
+        ],
+        "text": "Hà Nội 28\nHàn Quốc 833\nTrung Quốc 77.345\nNhật Bản 146\nViệt Nam 16\nPhilippines 3\nAustralia 22\nNga 2\nĐức 16\nPhần Lan 1\nHụy Điển 1\nKuwait 3\nLebanon 1\nIran 47\nẤn Độ 3\nBahrain UAE 13\nSri Lanka 1\nNepal 1\nThái Lan 35",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r12",
+        "kind": "text",
+        "bbox": [
+          959,
+          1125,
+          1183,
+          1175
+        ],
+        "text": "Thụy Điển",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r13",
+        "kind": "text",
+        "bbox": [
+          959,
+          1125,
+          1251,
+          1200
+        ],
+        "text": "Thụy Điển P 1",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r14",
+        "kind": "text",
+        "bbox": [
+          1219,
+          1137,
+          1253,
+          1175
+        ],
+        "text": "P",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r15",
+        "kind": "text",
+        "bbox": [
+          1053,
+          1183,
+          1078,
+          1216
+        ],
+        "text": "1",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r16",
+        "kind": "text",
+        "bbox": [
+          711,
+          1343,
+          796,
+          1428
+        ],
+        "text": "Anh 13",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r17",
+        "kind": "text",
+        "bbox": [
+          1068,
+          1367,
+          1150,
+          1413
+        ],
+        "text": "Đức 16",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r18",
+        "kind": "text",
+        "bbox": [
+          166,
+          1397,
+          331,
+          1482
+        ],
+        "text": "Canada 10",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r19",
+        "kind": "text",
+        "bbox": [
+          736,
+          1441,
+          777,
+          1522
+        ],
+        "text": "Bí 1",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r20",
+        "kind": "text",
+        "bbox": [
+          702,
+          1542,
+          815,
+          1629
+        ],
+        "text": "Pháp 12",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r21",
+        "kind": "text",
+        "bbox": [
+          217,
+          1580,
+          278,
+          1668
+        ],
+        "text": "Mỹ 35",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r22",
+        "kind": "text",
+        "bbox": [
+          1146,
+          1629,
+          1253,
+          1673
+        ],
+        "text": "Leba 1",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r23",
+        "kind": "text",
+        "bbox": [
+          622,
+          1642,
+          894,
+          1730
+        ],
+        "text": "Tây Ban Nha 2",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r24",
+        "kind": "text",
+        "bbox": [
+          1219,
+          1691,
+          1253,
+          1723
+        ],
+        "text": "1",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r25",
+        "kind": "text",
+        "bbox": [
+          709,
+          1755,
+          806,
+          1842
+        ],
+        "text": "Italy 155",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r26",
+        "kind": "text",
+        "bbox": [
+          1109,
+          1856,
+          1231,
+          1930
+        ],
+        "text": "Israel 2",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r27",
+        "kind": "figure",
+        "bbox": [
+          996,
+          1898,
+          2250,
+          2813
+        ],
+        "text": "",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r28",
+        "kind": "text",
+        "bbox": [
+          1154,
+          1898,
+          1176,
+          1936
+        ],
+        "text": "2",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r29",
+        "kind": "text",
+        "bbox": [
+          1432,
+          1898,
+          1548,
+          1939
+        ],
+        "text": "Sri Lanka",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r30",
+        "kind": "text",
+        "bbox": [
+          1972,
+          1898,
+          2231,
+          1939
+        ],
+        "text": "Philippines",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r31",
+        "kind": "text",
+        "bbox": [
+          2175,
+          1898,
+          2212,
+          1939
+        ],
+        "text": "3",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r32",
+        "kind": "text",
+        "bbox": [
+          1432,
+          1939,
+          1457,
+          1977
+        ],
+        "text": "1",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r33",
+        "kind": "text",
+        "bbox": [
+          1382,
+          2008,
+          1516,
+          2050
+        ],
+        "text": "Nepal",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r34",
+        "kind": "text",
+        "bbox": [
+          1445,
+          2050,
+          1479,
+          2090
+        ],
+        "text": "1",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r35",
+        "kind": "text",
+        "bbox": [
+          1353,
+          2120,
+          1541,
+          2161
+        ],
+        "text": "Thái Lan",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r36",
+        "kind": "text",
+        "bbox": [
+          1947,
+          2120,
+          2143,
+          2161
+        ],
+        "text": "Australia",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r37",
+        "kind": "text",
+        "bbox": [
+          1420,
+          2161,
+          1473,
+          2203
+        ],
+        "text": "35",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r38",
+        "kind": "text",
+        "bbox": [
+          2018,
+          2161,
+          2072,
+          2203
+        ],
+        "text": "22",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r39",
+        "kind": "text",
+        "bbox": [
+          996,
+          2240,
+          1071,
+          2328
+        ],
+        "text": "Cấp 1",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r40",
+        "kind": "text",
+        "bbox": [
+          1326,
+          2240,
+          1573,
+          2282
+        ],
+        "text": "Campuchia",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r41",
+        "kind": "text",
+        "bbox": [
+          938,
+          2243,
+          1075,
+          2291
+        ],
+        "text": "Ai Cập",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r42",
+        "kind": "text",
+        "bbox": [
+          1432,
+          2282,
+          1466,
+          2322
+        ],
+        "text": "1",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r43",
+        "kind": "text",
+        "bbox": [
+          996,
+          2291,
+          1025,
+          2327
+        ],
+        "text": "1",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r44",
+        "kind": "text",
+        "bbox": [
+          29,
+          2309,
+          474,
+          2402
+        ],
+        "text": "UAE: Các Tiểu vương quốc Arab thông nhất",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r45",
+        "kind": "text",
+        "bbox": [
+          1335,
+          2368,
+          1560,
+          2410
+        ],
+        "text": "Singapore",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r46",
+        "kind": "text",
+        "bbox": [
+          1410,
+          2410,
+          1466,
+          2451
+        ],
+        "text": "86",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r47",
+        "kind": "text",
+        "bbox": [
+          996,
+          2446,
+          1228,
+          2556
+        ],
+        "text": "tâu du lịch",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r48",
+        "kind": "text",
+        "bbox": [
+          577,
+          2447,
+          1223,
+          2617
+        ],
+        "text": "Số bệnh nhân trên tàu du lịch Diamond Princess 691",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r49",
+        "kind": "text",
+        "bbox": [
+          1353,
+          2494,
+          1548,
+          2535
+        ],
+        "text": "Malaysia",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r50",
+        "kind": "text",
+        "bbox": [
+          996,
+          2515,
+          1103,
+          2556
+        ],
+        "text": "cess",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r51",
+        "kind": "text",
+        "bbox": [
+          1420,
+          2535,
+          1473,
+          2576
+        ],
+        "text": "22",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r52",
+        "kind": "text",
+        "bbox": [
+          996,
+          2663,
+          1372,
+          2776
+        ],
+        "text": "N THẾ GIỚI",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r53",
+        "kind": "text",
+        "bbox": [
+          878,
+          2701,
+          1223,
+          2772
+        ],
+        "text": "TRÊN THẾ G",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r54",
+        "kind": "text",
+        "bbox": [
+          1466,
+          2975,
+          2200,
+          3152
+        ],
+        "text": "24.952",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r55",
+        "kind": "title",
+        "bbox": [
+          60,
+          2976,
+          777,
+          3162
+        ],
+        "text": "79.442",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r56",
+        "kind": "text",
+        "bbox": [
+          60,
+          2980,
+          784,
+          3152
+        ],
+        "text": "79.442",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r57",
+        "kind": "title",
+        "bbox": [
+          996,
+          2995,
+          2200,
+          3162
+        ],
+        "text": "2.624 24.952",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r58",
+        "kind": "text",
+        "bbox": [
+          996,
+          3002,
+          1360,
+          3152
+        ],
+        "text": ".624",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r59",
+        "kind": "title",
+        "bbox": [
+          909,
+          3017,
+          1251,
+          3158
+        ],
+        "text": "2.62",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r60",
+        "kind": "text",
+        "bbox": [
+          909,
+          3017,
+          1251,
+          3152
+        ],
+        "text": "2.62",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r61",
+        "kind": "text",
+        "bbox": [
+          60,
+          3199,
+          777,
+          3268
+        ],
+        "text": "TRƯỜNG HỢP MẮC BỆNH",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r62",
+        "kind": "text",
+        "bbox": [
+          949,
+          3199,
+          1251,
+          3268
+        ],
+        "text": "CA TỬ VONG",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r63",
+        "kind": "title",
+        "bbox": [
+          996,
+          3209,
+          1310,
+          3262
+        ],
+        "text": "A TỬ VONG",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r64",
+        "kind": "title",
+        "bbox": [
+          1761,
+          3209,
+          2150,
+          3262
+        ],
+        "text": "CA PHỤC HỒI",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r65",
+        "kind": "text",
+        "bbox": [
+          762,
+          3287,
+          1251,
+          3350
+        ],
+        "text": "(Lúc địa Trung Qu",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r66",
+        "kind": "text",
+        "bbox": [
+          996,
+          3287,
+          1708,
+          3683
+        ],
+        "text": "Trung Quốc: 2.592,\nHong Kong (Trung Quốc): 2,\n: 1, Đài Loan (Trung Quốc): 1,\n: 7, Iran: 12, Italy: 4,\nDiamond Princess: 3)",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r67",
+        "kind": "text",
+        "bbox": [
+          548,
+          3371,
+          1251,
+          3440
+        ],
+        "text": "Phillippines: 1, Hong Kong",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r68",
+        "kind": "text",
+        "bbox": [
+          497,
+          3450,
+          1251,
+          3519
+        ],
+        "text": "Nhật Bản: 1, Pháp: 1, Đài Lo",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r69",
+        "kind": "text",
+        "bbox": [
+          734,
+          3531,
+          1251,
+          3599
+        ],
+        "text": "Hàn Quốc: 7, Iran: 1",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r70",
+        "kind": "text",
+        "bbox": [
+          693,
+          3613,
+          1251,
+          3682
+        ],
+        "text": "Tàu du lịch Diamond",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r71",
+        "kind": "title",
+        "bbox": [
+          996,
+          3797,
+          1644,
+          3995
+        ],
+        "text": "VIỆT NAM",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r72",
+        "kind": "title",
+        "bbox": [
+          909,
+          3876,
+          1251,
+          3952
+        ],
+        "text": "TẠI VIỆT N",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r73",
+        "kind": "title",
+        "bbox": [
+          996,
+          3876,
+          1338,
+          3945
+        ],
+        "text": "I VIỆT NAM",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r74",
+        "kind": "title",
+        "bbox": [
+          905,
+          3879,
+          1251,
+          3960
+        ],
+        "text": "TẠI VIỆT NAM",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r75",
+        "kind": "title",
+        "bbox": [
+          996,
+          4014,
+          1496,
+          4246
+        ],
+        "text": "TRƯỜNG HỢP MẮC BỆNH",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r76",
+        "kind": "title",
+        "bbox": [
+          996,
+          4064,
+          1456,
+          4102
+        ],
+        "text": "TRƯỜNG HỢP",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r77",
+        "kind": "text",
+        "bbox": [
+          1001,
+          4075,
+          1251,
+          4142
+        ],
+        "text": "TRƯỜNG",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r78",
+        "kind": "text",
+        "bbox": [
+          762,
+          4083,
+          963,
+          4236
+        ],
+        "text": "16",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r79",
+        "kind": "text",
+        "bbox": [
+          1053,
+          4158,
+          1251,
+          4227
+        ],
+        "text": "MẮC B",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r80",
+        "kind": "figure",
+        "bbox": [
+          996,
+          4296,
+          1849,
+          4480
+        ],
+        "text": "",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r81",
+        "kind": "text",
+        "bbox": [
+          253,
+          4478,
+          401,
+          4593
+        ],
+        "text": "13",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r82",
+        "kind": "text",
+        "bbox": [
+          1078,
+          4478,
+          1156,
+          4593
+        ],
+        "text": "2",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r83",
+        "kind": "text",
+        "bbox": [
+          996,
+          4480,
+          1410,
+          4784
+        ],
+        "text": "2\ni Trung Quốc\n(đã khỏi)",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r84",
+        "kind": "text",
+        "bbox": [
+          1758,
+          4480,
+          2024,
+          4784
+        ],
+        "text": "1\nngười Mỹ\n(đã khỏi)",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r85",
+        "kind": "text",
+        "bbox": [
+          90,
+          4633,
+          562,
+          4696
+        ],
+        "text": "người Việt Nam",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r86",
+        "kind": "text",
+        "bbox": [
+          843,
+          4633,
+          1251,
+          4696
+        ],
+        "text": "người Trung Q",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r87",
+        "kind": "text",
+        "bbox": [
+          65,
+          4706,
+          587,
+          4769
+        ],
+        "text": "(12 người đã khỏi)",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r88",
+        "kind": "text",
+        "bbox": [
+          878,
+          4706,
+          1251,
+          4769
+        ],
+        "text": "(đã khỏi)",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r89",
+        "kind": "text",
+        "bbox": [
+          59,
+          4904,
+          529,
+          4947
+        ],
+        "text": "Nguồn: Bộ Y tế; TTXVN",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r90",
+        "kind": "other",
+        "bbox": [
+          1811,
+          4907,
+          2200,
+          5005
+        ],
+        "text": "© TTXVN\nVietnam News Agency",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_12252_r91",
+        "kind": "text",
+        "bbox": [
+          59,
+          4982,
+          564,
+          5035
+        ],
+        "text": "https://infographics.vn",
+        "origin": "vlm"
+      }
+    ],
+    "model": "Qwen/Qwen3-VL-4B-Instruct",
+    "prompt_version": "perc_v1"
+  },
+  {
+    "image_id": "vig_13451",
+    "source": {
+      "type": "image",
+      "path": "https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/13451.jpg",
+      "page": null,
+      "dpi": null
+    },
+    "width": 730,
+    "height": 1983,
+    "summary": "Infographic detailing Thủ tướng Phạm Minh Chính's directives for COVID-19 control, emphasizing '5K + Vaccines + Technology'. Key tasks include adopting a 'fighting like fighting a war' mindset, mobilizing all legal resources, strengthening inspections, and controlling border and trade permits. Infographic outlining comprehensive strategies to combat COVID-19, including mental health support, mobilizing resources, strengthening inspections, enforcing quarantine, implementing economic and social policies, and public awareness campaigns.",
+    "regions": [
+      {
+        "region_id": "vig_13451_r01",
+        "kind": "title",
+        "bbox": [
+          13,
+          41,
+          721,
+          114
+        ],
+        "text": "THỦ TƯỚNG PHẠM MINH CHÍNH CHỈ ĐẠO KIỂM CHẾ, ĐẨY LÙI, TIẾN TỚI ĐẬP TẤT DỊCH COVID-19",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13451_r02",
+        "kind": "text",
+        "bbox": [
+          34,
+          124,
+          706,
+          190
+        ],
+        "text": "Ngày 29/5/2021, Thủ tướng Phạm Minh Chính đã chủ trì hội nghị trực tuyến toàn quốc về tình hình, giải pháp cấp bách phòng, chống dịch COVID-19.",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13451_r03",
+        "kind": "title",
+        "bbox": [
+          210,
+          222,
+          520,
+          288
+        ],
+        "text": "THỦ TƯỚNG CHỈ ĐẠO chống dịch theo phương châm",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13451_r04",
+        "kind": "title",
+        "bbox": [
+          73,
+          302,
+          656,
+          394
+        ],
+        "text": "5K + VẮC XIN + CÔNG NGHỆ",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13451_r05",
+        "kind": "title",
+        "bbox": [
+          210,
+          467,
+          502,
+          501
+        ],
+        "text": "NHIỆM VỤ TRƯỚC MẶT",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13451_r06",
+        "kind": "title",
+        "bbox": [
+          364,
+          564,
+          567,
+          640
+        ],
+        "text": "Quản trị tinh thần \"chống dịch như chống giặc\"",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13451_r07",
+        "kind": "text",
+        "bbox": [
+          365,
+          568,
+          575,
+          638
+        ],
+        "text": "Quan triet tinh than \"chống dịch như chống giac\"",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13451_r08",
+        "kind": "text",
+        "bbox": [
+          202,
+          720,
+          611,
+          815
+        ],
+        "text": "Tổng tiền công toàn diện, thân tóc, mạnh mẽ hơn, với quyết tâm cao hơn, nỗ lực lớn hơn, hành động quyết liệt hơn, tập trung cao hơn, có trọng tâm, trong điểm để phòng, chống dịch nhanh và hiệu quả hơn nữa",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13451_r09",
+        "kind": "text",
+        "bbox": [
+          210,
+          726,
+          694,
+          828
+        ],
+        "text": "Tổng tiền công toàn diện, thân tóc, mạnh mẽ hơn, với quyết tâm cao hơn, nỗ lực lớn hơn, hành động quyết liệt hơn, tập trung cao hơn, có trong tâm, trong điểm để phòng, chống dịch nhanh và hiệu quả hơn nữa",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13451_r10",
+        "kind": "text",
+        "bbox": [
+          219,
+          905,
+          548,
+          978
+        ],
+        "text": "Huy động mọi nguồn lực hợp pháp, chung sức chống dịch, nhất là trong thực hiện \"chiến lược vắc xin\" và tại các điểm \"nóng\" của dịch bệnh",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13451_r11",
+        "kind": "text",
+        "bbox": [
+          224,
+          907,
+          567,
+          986
+        ],
+        "text": "Huy động mọi nguồn lực hợp pháp, chung sức phòng, chống dịch, nhất là trong những \"chien luong vac xin\" và tại các điểm \"nóng\" của dịch bệnh",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13451_r12",
+        "kind": "text",
+        "bbox": [
+          202,
+          1073,
+          611,
+          1176
+        ],
+        "text": "Tăng cường kiểm tra, giám sát, siết chặt kỷ luật, kỷ cương, song xuyên kích phát huy tinh thần, trách nhiệm cá nhân, nâng động, sáng tạo trong phòng, chống dịch",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13451_r13",
+        "kind": "text",
+        "bbox": [
+          210,
+          1080,
+          575,
+          1178
+        ],
+        "text": "Tăng cường kiểm tra, giám sát, siết chặt kỷ luật, kỷ cương, song khuyên kích phát huy tinh thần, trách nhiệm cá nhân, năng động, sáng tạo trong phòng, chống dịch",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13451_r14",
+        "kind": "text",
+        "bbox": [
+          283,
+          1282,
+          567,
+          1333
+        ],
+        "text": "Kiểm soát chặt chẽ xuất nhập cảnh, cự trù trái phép",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13451_r15",
+        "kind": "text",
+        "bbox": [
+          283,
+          1285,
+          575,
+          1332
+        ],
+        "text": "Kiểm soát chặt chẽ xuất nhập cảnh, cư trú trái phép",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13451_r16",
+        "kind": "text",
+        "bbox": [
+          210,
+          1416,
+          456,
+          1453
+        ],
+        "text": "Tiếp tục hoàn thiện chính sách",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13451_r17",
+        "kind": "text",
+        "bbox": [
+          202,
+          1453,
+          567,
+          1506
+        ],
+        "text": "Tiếp tục hoàn thiện chính sách, tổ chức hỗ trợ người dân, doanh nghiệp bị ảnh hưởng bởi dịch COVID-19",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13451_r18",
+        "kind": "text",
+        "bbox": [
+          224,
+          1637,
+          567,
+          1690
+        ],
+        "text": "Tổ chức sản xuất, kinh doanh an toàn, nhất là tại các doanh nghiệp",
+        "origin": "vlm"
+      },
+      {
+        "region_id": "vig_13451_r19",
+        "kind": "text",
+        "bbox": [
+          202,
+          1808,
+          567,
+          1888
+        ],
+        "text": "Tuyên truyền cho người dân hiểu để cùng tham gia phòng, chống dịch, vừa là bảo vệ chính mình, vừa góp phần bảo vệ cộng đồng, bảo vệ lợi ích quốc gia dân tộc...",
+        "origin": "vlm"
+      }
+    ],
+    "model": "Qwen/Qwen3-VL-4B-Instruct",
+    "prompt_version": "perc_v1"
+  }
+]
+  </script>
+  <script>
+    "use strict";
+
+    const evidence = JSON.parse(document.getElementById("evidence-data").textContent);
+    const byId = id => document.getElementById(id);
+    const imageSelect = byId("image-select");
+    const previousImage = byId("previous");
+    const nextImage = byId("next");
+    const stage = byId("stage");
+    const stageContent = byId("stage-content");
+    const sheet = byId("sheet");
+    const image = byId("image");
+    const overlays = byId("overlays");
+    const zoom = byId("scale");
+    const showBoxes = byId("show-boxes");
+    const regionFilter = byId("region-filter");
+    const regionList = byId("region-list");
+    const noResults = byId("no-results");
+    const imageMessage = byId("image-message");
+    let currentIndex = 0;
+    let selectedRegion = null;
+    let regionItems = [];
+
+    function resizeImage() {
+      const record = evidence[currentIndex];
+      const styles = getComputedStyle(stageContent);
+      const paddingX = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
+      const paddingY = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
+      const availableWidth = Math.max(1, stage.clientWidth - paddingX);
+      const availableHeight = Math.max(1, stage.clientHeight - paddingY);
+      let width = record.width;
+      if (zoom.value === "width") {
+        width = Math.min(width, availableWidth);
+      } else if (zoom.value === "page") {
+        width = Math.min(width, availableWidth, availableHeight * record.width / record.height);
+      }
+      sheet.style.width = width + "px";
+      sheet.style.height = width * record.height / record.width + "px";
+    }
+
+    function centerOnBox(box) {
+      const rect = box.getBoundingClientRect();
+      const viewport = stage.getBoundingClientRect();
+      const left = rect.left - viewport.left + stage.scrollLeft;
+      const top = rect.top - viewport.top + stage.scrollTop;
+      stage.scrollTo({
+        left: left + rect.width / 2 - stage.clientWidth / 2,
+        top: top + rect.height / 2 - stage.clientHeight / 2,
+      });
+    }
+
+    function selectRegion(id, action) {
+      selectedRegion = id;
+      for (const item of regionItems) {
+        const active = item.region.region_id === id;
+        item.row.classList.toggle("is-selected", active);
+        item.row.setAttribute("aria-pressed", String(active));
+        item.box.classList.toggle("is-selected", active);
+        if (active && action === "show-box" && showBoxes.checked) centerOnBox(item.box);
+        if (active && action === "show-text") item.row.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+    }
+
+    function filterRegions() {
+      const query = regionFilter.value.trim().toLocaleLowerCase();
+      let visible = 0;
+      let selectedIsVisible = false;
+      for (const item of regionItems) {
+        const matches = item.search.includes(query);
+        item.row.hidden = !matches;
+        item.box.hidden = !matches;
+        if (matches) {
+          visible += 1;
+          selectedIsVisible ||= item.region.region_id === selectedRegion;
+        }
+      }
+      if (!selectedIsVisible) selectRegion(null);
+      const total = regionItems.length;
+      byId("region-count").textContent = query ? visible + " of " + total : String(total);
+      noResults.hidden = visible !== 0;
+      noResults.textContent = total ? "No matching regions." : "This image has no extracted regions.";
+    }
+
+    function addRegion(region, record) {
+      const [x0, y0, x1, y1] = region.bbox;
+      const shortId = region.region_id.split("_").at(-1);
+      const box = document.createElement("button");
+      box.type = "button";
+      box.tabIndex = -1;
+      box.className = "bbox";
+      box.setAttribute("aria-label", region.region_id + " " + region.kind);
+      box.style.left = x0 / record.width * 100 + "%";
+      box.style.top = y0 / record.height * 100 + "%";
+      box.style.width = (x1 - x0) / record.width * 100 + "%";
+      box.style.height = (y1 - y0) / record.height * 100 + "%";
+      const label = document.createElement("span");
+      label.className = "bbox-label";
+      label.textContent = shortId;
+      box.append(label);
+      box.addEventListener("click", () => selectRegion(region.region_id, "show-text"));
+      overlays.append(box);
+
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "region-row";
+      row.setAttribute("aria-pressed", "false");
+      const heading = document.createElement("span");
+      heading.className = "row-label";
+      const id = document.createElement("span");
+      id.className = "region-id";
+      id.textContent = shortId;
+      const kind = document.createElement("span");
+      kind.className = "region-kind";
+      kind.textContent = region.kind;
+      heading.append(id, kind);
+      const text = document.createElement("span");
+      text.className = "region-text";
+      text.dir = "auto";
+      text.textContent = region.text || "No transcribed text";
+      const coordinates = document.createElement("span");
+      coordinates.className = "box-coordinates";
+      coordinates.textContent = "[" + region.bbox.join(", ") + "] px";
+      row.append(heading, text, coordinates);
+      row.addEventListener("click", () => selectRegion(region.region_id, "show-box"));
+      regionList.append(row);
+      return {
+        region,
+        row,
+        box,
+        search: [region.region_id, region.kind, region.text].join(" ").toLocaleLowerCase(),
+      };
+    }
+
+    function loadImage(index) {
+      currentIndex = index;
+      selectedRegion = null;
+      const record = evidence[index];
+      imageSelect.value = String(index);
+      previousImage.disabled = index === 0;
+      nextImage.disabled = index === evidence.length - 1;
+      const name = new URL(record.source.path).pathname.split("/").at(-1);
+      byId("image-name").textContent = decodeURIComponent(name);
+      byId("image-dimensions").textContent = record.width + " × " + record.height + " px";
+      byId("original").href = record.source.path;
+      byId("summary-text").textContent = record.summary;
+      byId("summary-text").scrollTop = 0;
+      regionFilter.value = "";
+      overlays.replaceChildren();
+      regionList.replaceChildren(noResults);
+      regionItems = record.regions.map(region => addRegion(region, record));
+      filterRegions();
+
+      stage.dataset.imageState = "loading";
+      stageContent.hidden = false;
+      imageMessage.hidden = false;
+      imageMessage.textContent = "Loading original image…";
+      image.alt = "Original infographic " + record.image_id;
+      image.onload = () => {
+        if (image.naturalWidth !== record.width || image.naturalHeight !== record.height) {
+          stage.dataset.imageState = "mismatch";
+          imageMessage.textContent = "Image dimensions differ from the evidence. Check the original image.";
+          return;
+        }
+        stage.dataset.imageState = "ready";
+        imageMessage.hidden = true;
+      };
+      image.onerror = () => {
+        stage.dataset.imageState = "error";
+        stageContent.hidden = true;
+        imageMessage.textContent = "Couldn’t load the original image. Check your Internet connection or open the original link.";
+      };
+      image.src = record.source.path;
+      resizeImage();
+      stage.scrollTo(0, 0);
+      regionList.scrollTop = 0;
+    }
+
+    for (const [index, record] of evidence.entries()) {
+      const option = document.createElement("option");
+      option.value = String(index);
+      option.textContent = record.image_id;
+      imageSelect.append(option);
+    }
+
+    byId("image-count").textContent = evidence.length + " sample images";
+    imageSelect.addEventListener("change", () => loadImage(Number(imageSelect.value)));
+    previousImage.addEventListener("click", () => loadImage(currentIndex - 1));
+    nextImage.addEventListener("click", () => loadImage(currentIndex + 1));
+    regionFilter.addEventListener("input", filterRegions);
+    showBoxes.addEventListener("change", () => { overlays.hidden = !showBoxes.checked; });
+    zoom.addEventListener("change", () => {
+      resizeImage();
+      const current = regionItems.find(item => item.region.region_id === selectedRegion);
+      if (current && showBoxes.checked) centerOnBox(current.box);
+    });
+    new ResizeObserver(resizeImage).observe(stage);
+    loadImage(0);
+  </script>
+</body>
+</html>
