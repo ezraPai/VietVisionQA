@@ -52,3 +52,20 @@ open `row["image"]` when needed. [Hugging Face streaming guide](https://huggingf
 Import the [T-010 notebook](notebooks/t010_perception.ipynb) in Kaggle and select GPU T4 x2. Attach the Qwen checkpoint from T-003 and the prepared `vietvisionqa-t010-code.zip` source bundle. The bundle contains `src/__init__.py`, `src/ids.py`, `src/perception/evidence.py`, `src/perception/tiling.py`, `prompts/perc_v1.txt`, `schemas/evidence.schema.json`, and `data/splits/t010_images.json` at their repository-relative paths.
 
 With Internet enabled, the notebook reads the sample images directly from the pinned Hub release. For an offline session, attach the images listed in the [sample manifest](data/splits/t010_images.json) and set `IMAGE_DIR` in the first cell. Review the first overlay to check localization. Large, tall, and wide images are processed as overlapping views. After running the full sample, download the ten validated JSON files from `/kaggle/working/t010_adaptive/cache/evidence/perc_v1/`.
+
+## T-011 evidence cache
+
+The runner uses the [single-image test manifest](data/splits/single_test_images.json) and stores one evidence file per image in `cache/evidence/perc_v1/`. Check coverage from the repository root:
+
+```powershell
+python -m src.perception.build_evidence_cache --check-cache
+```
+
+To regenerate missing evidence, install CUDA-enabled PyTorch and torchvision for your GPU. [PyTorch installation selector](https://pytorch.org/get-started/locally/).
+
+```powershell
+python -m pip install -r requirements-evidence-cache.txt
+python -m src.perception.build_evidence_cache --limit 25
+```
+
+Rerunning skips valid cache files. Use `--model-dir` and `--image-dir` for a local checkpoint and JPEGs. Failed attempts are recorded in `cache/evidence/evidence_cache_failures.jsonl`.
