@@ -9,7 +9,7 @@ from unicodedata import normalize
 from jsonschema import Draft202012Validator, ValidationError
 
 from src.ids import region_id
-from src.perception.tiling import merge_regions, tile_windows
+from src.perception.tiling import merge_regions, split_window, tile_windows
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -78,7 +78,7 @@ def parse_evidence(
     return evidence
 
 
-def _read_cache(path: Path, image_id: str, source_path: str) -> dict | None:
+def read_cached_evidence(path: Path, image_id: str, source_path: str) -> dict | None:
     try:
         evidence = json.loads(path.read_text(encoding="utf-8"))
         _validate(evidence)
@@ -141,49 +141,65 @@ def perceive(
     generate,
     cache_root: Path,
     retries: int = 2,
+    split_failed_views: bool = False,
 ) -> dict:
     """Load one image on demand and cache a validated reply.
 
     load_image() supplies an image with a (width, height) size. generate(image, prompt)
     supplies the decoded Qwen reply. On a cache hit, neither callback runs.
+    split_failed_views enables one overlapping split after a view exhausts its retries.
     """
     if not image_id or "/" in image_id or "\\" in image_id:
         raise ValueError("image_id must be a non-empty filename stem.")
     if retries < 0:
         raise ValueError("retries must be non-negative.")
     cache_path = cache_root / PROMPT_VERSION / f"{image_id}.json"
-    cached = _read_cache(cache_path, image_id, source_path)
+    cached = read_cached_evidence(cache_path, image_id, source_path)
     if cached is not None:
         return cached
 
     image = load_image()
-    windows = tile_windows(*image.size)
+    width, height = image.size
+    full_image = (0, 0, width, height)
+    windows = tile_windows(width, height)
     prompt = PROMPT_PATH.read_text(encoding="utf-8")
-    view_options = {
-        "image_id": image_id, "source_path": source_path, "generate": generate, "retries": retries,
-    }
-    if len(windows) == 1:
-        evidence = _perceive_view(image, prompt, **view_options)
-    else:
-        crop_prompt = prompt + (
-            "\nThis is a crop of a larger image. Use the full visible crop as the 0-1000 grid "
-            "and report only regions visible inside this crop."
-        )
-        views = []
-        summaries = []
-        for window in windows:
-            try:
-                evidence = _perceive_view(image.crop(window), crop_prompt, **view_options)
-            except ValueError as error:
-                raise ValueError(f"{image_id} failed on source tile {window}. {error}") from error
-            views.append((window, evidence["regions"]))
-            if evidence["summary"]:
-                summaries.append(evidence["summary"])
+    crop_prompt = prompt + (
+        "\nThis is a crop of a larger image. Use the full visible crop as the 0-1000 grid "
+        "and report only regions visible inside this crop."
+    )
 
-        regions = merge_regions(views, image.size)
+    def read_view(window):
+        full = window == full_image
+        view = image if full else image.crop(window)
+        try:
+            return _perceive_view(
+                view, prompt if full else crop_prompt,
+                image_id=image_id, source_path=source_path, generate=generate, retries=retries,
+            )
+        except ValueError as error:
+            if full:
+                raise
+            raise ValueError(f"{image_id} failed on source tile {window}. {error}") from error
+
+    views = []
+    for window in windows:
+        try:
+            view = read_view(window)
+        except ValueError:
+            halves = split_window(window) if split_failed_views else []
+            if not halves:
+                raise
+            for half in halves:
+                views.append((half, read_view(half)))
+        else:
+            views.append((window, view))
+
+    evidence = views[0][1]
+    if views[0][0] != full_image:
+        regions = merge_regions([(window, view["regions"]) for window, view in views], image.size)
+        summaries = [view["summary"] for _, view in views if view["summary"]]
         for index, region in enumerate(regions, start=1):
             region["region_id"] = region_id(image_id, index)
-        width, height = image.size
         evidence.update(
             width=width,
             height=height,

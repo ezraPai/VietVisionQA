@@ -87,5 +87,33 @@ class TiledEvidenceTests(unittest.TestCase):
             self.assertEqual(len(list((cache_root / PROMPT_VERSION).iterdir())), 1)
 
 
+    def test_malformed_view_is_split_and_mapped_back_when_recovery_is_enabled(self):
+        image_size = (240, 160)
+        image = SimpleNamespace(
+            size=image_size,
+            crop=lambda window: SimpleNamespace(
+                size=(window[2] - window[0], window[3] - window[1]),
+                window=window,
+            ),
+        )
+
+        def reply(view, prompt):
+            if view.size == image_size:
+                return '{"summary": "unterminated'
+            regions = []
+            if view.window[0] > 0:
+                regions = [{"kind": "text", "text": "123", "bbox_2d": [500, 100, 900, 300]}]
+            return json.dumps({"summary": "Test crop", "regions": regions})
+
+        generate = Mock(side_effect=reply)
+        with TemporaryDirectory(prefix="vietvisionqa-split-view-test-") as temp:
+            evidence = perceive(
+                image_id="vig_recovery", source_path="fixture.jpg", load_image=lambda: image,
+                generate=generate, cache_root=Path(temp), retries=0, split_failed_views=True,
+            )
+        self.assertEqual(generate.call_count, 3)
+        self.assertEqual((evidence["width"], evidence["height"]), image_size)
+        self.assertEqual([region["bbox"] for region in evidence["regions"]], [[168, 16, 226, 48]])
+
 if __name__ == "__main__":
     unittest.main()

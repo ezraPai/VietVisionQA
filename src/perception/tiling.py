@@ -37,6 +37,19 @@ def tile_windows(width: int, height: int) -> list[Box]:
     ]
 
 
+def split_window(window: Box) -> list[Box]:
+    """Return two smaller views with overlap along the longer axis."""
+    left, top, right, bottom = window
+    width, height = right - left, bottom - top
+    length = max(width, height)
+    if length < 2:
+        return []
+    span = min(length - 1, (length + length // 5 + 1) // 2)
+    if width >= height:
+        return [(left, top, left + span, bottom), (right - span, top, right, bottom)]
+    return [(left, top, right, top + span), (left, bottom - span, right, bottom)]
+
+
 def _clearance(box: list[int], window: Box, image_size: tuple[int, int]) -> int:
     x0, y0, x1, y1 = box
     left, top, right, bottom = window
