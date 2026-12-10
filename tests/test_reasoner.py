@@ -1,0 +1,254 @@
+"""C6 reasoner with a scripted fake client. No network."""
+
+import copy
+import json
+import re
+import tempfile
+import unittest
+from pathlib import Path
+
+from src.agent.api_schema import ROOT, full_validator, load_schemas
+from src.agent.llm import BudgetExceeded, CallResult
+from src.agent.reasoner import (EvidenceError, annotate_numbers, crop_unavailable, load_evidence, match_targets,
+                                parse_final, reason, render_evidence)
+from src.tools.calculate import calculate_tool
+
+SCHEMAS, REGISTRY = load_schemas()
+TOOL_CALL = full_validator(SCHEMAS["tools.schema.json"], REGISTRY)
+
+
+def spec_evidence() -> dict:
+    spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+    section = spec.split("## 3. Interfaces", 1)[1].split("\n## 4.", 1)[0]
+    return json.loads(re.findall(r"```json\n(.*?)\n```", section, re.S)[0])
+
+
+EV = spec_evidence()
+PLAN = {"type": "numeric_aggregation", "images_needed": ["vig_123"], "targets": ["số ca", "Hà Nội", "TP.HCM"],
+        "operations": ["lookup", "lookup", "sum"], "answer_type": "number", "unit": "ca", "answerable": True}
+
+
+def tool_reply(*calls, content=""):
+    tcs = [{"id": f"call_{i}", "type": "function", "function": {"name": n, "arguments": a if isinstance(a, str) else json.dumps(a)}}
+           for i, (n, a) in enumerate(calls)]
+    return CallResult(http=200, message={"role": "assistant", "content": content, "tool_calls": tcs},
+                      tokens_in=10, tokens_out=5, cost_usd=0.001)
+
+
+def text_reply(content):
+    return CallResult(http=200, message={"role": "assistant", "content": content}, tokens_in=10, tokens_out=5,
+                      cost_usd=0.001)
+
+
+class FakeClient:
+    def __init__(self, replies):
+        self.replies, self.requests = list(replies), []
+
+    def chat(self, messages, **kw):
+        self.requests.append({"messages": copy.deepcopy(messages), **kw})
+        item = self.replies.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+
+def run(replies, plan=PLAN, tools=None, **kw):
+    client = FakeClient(replies)
+    return reason("Tổng số ca của Hà Nội và TP.HCM?", plan, EV, client, tools, **kw), client
+
+
+class ReasonerTests(unittest.TestCase):
+    def test_calculate_call(self):
+        r, client = run([tool_reply(("calculate", {"expression": "1234 + 2567"})),
+                         text_reply("3.801\ncited_regions: [vig_123_r03]")])
+        self.assertEqual(r.pred_raw, "3.801")
+        self.assertEqual(r.cited_regions, ["vig_123_r03"])
+        self.assertEqual(r.tool_calls, [{"tool": "calculate", "args": {"expression": "1234 + 2567"},
+                                         "result": {"value": 3801}}])
+        self.assertEqual((r.n_rounds, r.abstained, r.error, r.usage.n_calls), (1, False, None, 2))
+        tool_msg = client.requests[1]["messages"][-1]
+        self.assertEqual((tool_msg["role"], json.loads(tool_msg["content"])), ("tool", {"value": 3801}))
+        self.assertEqual(client.requests[0]["tool_choice"], "auto")
+        self.assertEqual({d["function"]["name"] for d in client.requests[0]["tools"]}, {"calculate", "crop_and_ask"})
+        for call in r.tool_calls:
+            self.assertEqual(list(TOOL_CALL.iter_errors(call)), [])
+        self.assertEqual(r.trace["stage"], "reason")
+        self.assertEqual(r.trace["messages"][-1]["content"], "3.801\ncited_regions: [vig_123_r03]")
+
+    def test_evidence_in_system_message_with_plain_values(self):
+        _, client = run([text_reply("x\ncited_regions: []")])
+        system = client.requests[0]["messages"][0]["content"]
+        self.assertIn("1.234 (=1234)", system)
+        self.assertIn("2.567 (=2567)", system)
+        self.assertIn("[vig_123_r03] table", system)
+        self.assertIn("matches:", system)
+
+    def test_invalid_argument_logged_as_error(self):
+        r, client = run([tool_reply(("calculate", {"expression": ""})),
+                         text_reply("?\ncited_regions: []")])
+        call = r.tool_calls[0]
+        self.assertEqual(call["args"], {"expression": ""})
+        self.assertIn("invalid arguments", call["result"]["error"])
+        self.assertEqual(json.loads(client.requests[1]["messages"][-1]["content"]), call["result"])
+        self.assertEqual(list(TOOL_CALL.iter_errors(call)), [])
+
+    def test_unparsable_arguments_logged(self):
+        r, _ = run([tool_reply(("calculate", "{not json")), text_reply("a\ncited_regions: []")])
+        self.assertEqual(r.tool_calls[0]["args"], {"_unparsed": "{not json"})
+        self.assertIn("error", r.tool_calls[0]["result"])
+
+    def test_extra_property_rejected_and_args_kept(self):
+        r, _ = run([tool_reply(("calculate", {"expression": "1+1", "x": 1})), text_reply("a\ncited_regions: []")])
+        self.assertEqual(r.tool_calls[0]["args"], {"expression": "1+1", "x": 1})
+        self.assertIn("error", r.tool_calls[0]["result"])
+
+    def test_rejected_expression_logged(self):
+        r, _ = run([tool_reply(("calculate", {"expression": "__import__('os')"})), text_reply("a\ncited_regions: []")])
+        self.assertIn("error", r.tool_calls[0]["result"])
+
+    def test_max_rounds_cutoff(self):
+        loop = [tool_reply(("calculate", {"expression": "1+1"}))] * 3
+        r, client = run(loop + [text_reply("2\ncited_regions: []")])
+        self.assertEqual(r.n_rounds, 3)
+        self.assertEqual(len(r.tool_calls), 3)
+        self.assertEqual([q["tool_choice"] for q in client.requests], ["auto", "auto", "auto", "none"])
+        self.assertEqual((r.pred_raw, r.error), ("2", None))
+
+    def test_max_rounds_param(self):
+        r, client = run([tool_reply(("calculate", {"expression": "1+1"})), text_reply("2")], max_rounds=1)
+        self.assertEqual([q["tool_choice"] for q in client.requests], ["auto", "none"])
+
+    def test_tool_call_after_none_is_error(self):
+        r, _ = run([tool_reply(("calculate", {"expression": "1+1"}))] * 4)
+        self.assertIsNotNone(r.error)
+        self.assertEqual(r.n_rounds, 3)
+
+    def test_unanswerable_plan_skips_llm(self):
+        client = FakeClient([])
+        r = reason("q", dict(PLAN, answerable=False), EV, client)
+        self.assertEqual((r.pred_raw, r.abstained, r.error), ("<ABSTAIN>", True, None))
+        self.assertEqual(client.requests, [])
+
+    def test_model_abstains(self):
+        r, _ = run([text_reply("<ABSTAIN>\ncited_regions: []")])
+        self.assertEqual((r.pred_raw, r.abstained, r.cited_regions), ("<ABSTAIN>", True, []))
+
+    def test_unknown_citation_dropped(self):
+        r, _ = run([text_reply("3.801\ncited_regions: [vig_123_r03, vig_123_r99, vig_123_c01]")])
+        self.assertEqual(r.cited_regions, ["vig_123_r03"])
+        self.assertEqual(r.dropped_citations, ["vig_123_r99", "vig_123_c01"])
+
+    def test_stub_crop_error(self):
+        args = {"image_id": "vig_123", "bbox": [112, 1180, 1540, 1310], "question": "Số ca của TP.HCM?"}
+        r, _ = run([tool_reply(("crop_and_ask", args)), text_reply("a\ncited_regions: [vig_123_c01]")])
+        self.assertEqual(r.tool_calls, [{"tool": "crop_and_ask", "args": args,
+                                         "result": {"error": "crop_and_ask is not available yet"}}])
+        self.assertEqual(r.cited_regions, [])  # a failed crop creates no region
+        self.assertEqual(r.dropped_citations, ["vig_123_c01"])
+        self.assertEqual(list(TOOL_CALL.iter_errors(r.tool_calls[0])), [])
+
+    def test_pluggable_crop_and_numbering(self):
+        seen = []
+
+        def crop(args, region_id=None):
+            seen.append(region_id)
+            return {"region_id": region_id, "kind": "table", "bbox": args["bbox"], "text": "TP.HCM | 2.567",
+                    "origin": "crop"}
+
+        args = {"image_id": "vig_123", "bbox": [112, 1180, 1540, 1310], "question": "q"}
+        r, _ = run([tool_reply(("crop_and_ask", args), ("crop_and_ask", args)),
+                    text_reply("2567\ncited_regions: [vig_123_c02, vig_123_r03]")],
+                   tools={"calculate": calculate_tool, "crop_and_ask": crop})
+        self.assertEqual(seen, ["vig_123_c01", "vig_123_c02"])
+        self.assertEqual(r.cited_regions, ["vig_123_c02", "vig_123_r03"])
+        for call in r.tool_calls:
+            self.assertEqual(list(TOOL_CALL.iter_errors(call)), [])
+
+    def test_crop_unknown_image_and_bad_bbox(self):
+        bad_image = {"image_id": "vig_999", "bbox": [0, 0, 1, 1], "question": "q"}
+        bad_bbox = {"image_id": "vig_123", "bbox": [0, 0, 1], "question": "q"}
+        r, _ = run([tool_reply(("crop_and_ask", bad_image), ("crop_and_ask", bad_bbox)), text_reply("a")])
+        self.assertTrue(all("error" in c["result"] for c in r.tool_calls))
+        self.assertIn("unknown image_id", r.tool_calls[0]["result"]["error"])
+
+    def test_tool_ablation_hides_definition(self):
+        _, client = run([text_reply("a")], tools={"calculate": calculate_tool})
+        self.assertEqual([d["function"]["name"] for d in client.requests[0]["tools"]], ["calculate"])
+
+    def test_tool_exception_becomes_error(self):
+        def boom(args, region_id=None):
+            raise RuntimeError("kaboom")
+
+        args = {"image_id": "vig_123", "bbox": [0, 0, 1, 1], "question": "q"}
+        r, _ = run([tool_reply(("crop_and_ask", args)), text_reply("a")],
+                   tools={"calculate": calculate_tool, "crop_and_ask": boom})
+        self.assertIn("kaboom", r.tool_calls[0]["result"]["error"])
+
+    def test_pred_raw_not_formatted(self):
+        r, _ = run([text_reply("**3.801 ca**\ncited_regions: ['vig_123_r03']")])
+        self.assertEqual(r.pred_raw, "**3.801 ca**")
+        self.assertEqual(r.cited_regions, ["vig_123_r03"])
+
+    def test_no_content_reports_finish_reason(self):
+        cut = CallResult(http=200, message={"role": "assistant", "content": None}, finish_reason="length")
+        r, _ = run([cut])
+        self.assertEqual(r.error, "no final answer (finish_reason=length)")
+        self.assertIsNone(r.pred_raw)
+
+    def test_http_error_and_budget(self):
+        r, _ = run([CallResult(http=500, error="boom")])
+        self.assertIn("500", r.error)
+        self.assertIsNone(r.pred_raw)
+        with self.assertRaises(BudgetExceeded):
+            run([BudgetExceeded("stop")])
+
+    def test_reasoning_details_passed_back(self):
+        first = tool_reply(("calculate", {"expression": "1+1"}))
+        first.message["reasoning_details"] = [{"type": "reasoning.text", "text": "t"}]
+        _, client = run([first, text_reply("2")])
+        self.assertEqual(client.requests[1]["messages"][-2]["reasoning_details"], [{"type": "reasoning.text", "text": "t"}])
+
+
+class EvidenceTests(unittest.TestCase):
+    def test_load_and_prompt_version_param(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp) / "perc_v2"
+            d.mkdir()
+            (d / "vig_123.json").write_text(json.dumps(EV, ensure_ascii=False), encoding="utf-8")
+            self.assertEqual(load_evidence(["vig_123"], "perc_v2", Path(tmp))["vig_123"]["summary"], EV["summary"])
+            with self.assertRaises(EvidenceError) as ctx:
+                load_evidence(["vig_123"], "perc_v1", Path(tmp))
+            self.assertIn("perc_v1", str(ctx.exception))
+            self.assertIn("not found", str(ctx.exception))
+
+    def test_invalid_and_mismatched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp) / "perc_v1"
+            d.mkdir()
+            (d / "vig_123.json").write_text('{"image_id": "vig_123"}', encoding="utf-8")
+            (d / "vig_124.json").write_text(json.dumps(EV), encoding="utf-8")
+            (d / "vig_125.json").write_text("{broken", encoding="utf-8")
+            for image_id in ("vig_123", "vig_124", "vig_125"):
+                with self.assertRaises(EvidenceError):
+                    load_evidence([image_id], "perc_v1", Path(tmp))
+
+    def test_annotate_numbers(self):
+        self.assertEqual(annotate_numbers("Hà Nội | 1.234"), "Hà Nội | 1.234 (=1234)")
+        self.assertEqual(annotate_numbers("36,15 tỷ"), "36,15 (=36.15) tỷ")
+        self.assertEqual(annotate_numbers("46.7 và 845 và 2023"), "46.7 và 845 và 2023")
+        self.assertEqual(annotate_numbers("29.01.2023"), "29.01.2023")
+        self.assertEqual(annotate_numbers("1.234,5"), "1.234,5 (=1234.5)")
+
+    def test_match_targets_ignores_diacritics(self):
+        found = match_targets(EV["regions"], ["ha noi", "Bình Dương"])
+        self.assertEqual(found, {"vig_123_r03": ["ha noi"]})
+        self.assertIn("matches: ha noi", render_evidence({"vig_123": EV}, ["ha noi"]))
+
+    def test_parse_final(self):
+        self.assertEqual(parse_final("42\ncited_regions: [a_r01, \"b_r02\"]"), ("42", ["a_r01", "b_r02"]))
+        self.assertEqual(parse_final("only answer"), ("only answer", []))
+        self.assertEqual(crop_unavailable({}), {"error": "crop_and_ask is not available yet"})
+
+
+if __name__ == "__main__":
+    unittest.main()

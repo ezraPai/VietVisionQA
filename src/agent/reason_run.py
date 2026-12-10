@@ -1,0 +1,332 @@
+"""T-016 real run: planner (C5) then reasoner (C6) on cached evidence, with summary.
+
+    python -m src.agent.reason_run --n 20 --prompt reason_v1 --budget 0.13
+    python -m src.agent.reason_run --prompt reason_v2 --plans-from results/T-016/answers_<ts>.jsonl --budget 0.10
+    python -m src.agent.reason_run --summarize results/T-016/answers_<v1>.jsonl [results/T-016/answers_<v2>.jsonl]
+
+The summary is generated from the answers files; hand-classified errors live in
+``results/T-016/error_analysis.md`` and are appended as is. Exact match here is rough (no
+formatting, no ANLS): the real metrics are T-019/T-020.
+"""
+
+import argparse
+import json
+import re
+import statistics
+import time
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+
+from src.agent.api_schema import ROOT
+from src.agent.llm import Budget, BudgetExceeded, OpenRouterClient, load_env
+from src.agent.planner import _pct, load_course_questions, plan as make_plan
+from src.agent.reasoner import EvidenceError, default_tools, load_evidence, reason
+from src.ids import ABSTAIN
+from src.nlp.numbers import extract_numbers
+from src.nlp.text import nfc
+
+OUT_DIR = ROOT / "results" / "T-016"
+ERROR_NOTES = OUT_DIR / "error_analysis.md"
+USAGE_KEYS = ("latency_s", "tokens_in", "tokens_out", "reasoning_tokens", "cost_usd", "n_calls")
+
+
+# --------------------------------------------------------------------------- selection
+
+def select_questions(n: int, prompt_version: str) -> tuple[list[dict], list[str]]:
+    """First ``n`` questions of course_300 (file order) whose image has valid evidence.
+
+    Returns (questions, skipped_qids)."""
+    questions, skipped = [], []
+    for q in load_course_questions(300, with_gold=True):
+        try:
+            load_evidence(q["image_ids"], prompt_version)
+        except EvidenceError:
+            skipped.append(q["qid"])
+            continue
+        questions.append(q)
+        if len(questions) == n:
+            break
+    return questions, skipped
+
+
+def questions_from_answers(path: Path) -> list[dict]:
+    """Questions and plans of an earlier run, so a prompt change is the only variable."""
+    rows = [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [{"qid": r["qid"], "question": r["question"], "gold": r["gold"], "image_ids": r["image_ids"],
+             "plan": r["plan"], "plan_error": r.get("plan_error"), "plan_usage": r["usage"]["plan"]}
+            for r in rows]
+
+
+# --------------------------------------------------------------------------- rough match
+
+def _norm(text: str) -> str:
+    text = re.sub(r"\s+", " ", nfc(text or "")).strip().casefold()
+    return text.strip(" .,;:!?\"'")
+
+
+def rough_match(pred: str | None, golds: list[str]) -> dict:
+    """``exact``: equal after NFC, case, whitespace, edge punctuation. ``contains``: a gold answer
+    sits inside the prediction (diacritics kept). ``number``: both hold the same single number.
+    Only a rough signal; T-019 (ANLS) and T-020 (formatter) replace it."""
+    pred_n = _norm(pred or "")
+    golds_n = [_norm(g) for g in golds]
+    exact = pred_n in golds_n
+    contains = any(g and g in pred_n for g in golds_n)
+    number = False
+    pred_nums = extract_numbers(pred or "")
+    for g in golds:
+        gold_nums = extract_numbers(g)
+        if len(gold_nums) == 1 and gold_nums[0] in pred_nums:
+            number = True
+    return {"exact": exact, "contains": contains, "number": number}
+
+
+# --------------------------------------------------------------------------- run
+
+def _usage_dict(usage) -> dict:
+    d = {k: getattr(usage, k) for k in USAGE_KEYS}
+    d["providers"] = [p for p in usage.providers if p]
+    return d
+
+
+def _sum_usage(a: dict, b: dict) -> dict:
+    out = {k: round(a[k] + b[k], 6) if isinstance(a[k], float) or isinstance(b[k], float) else a[k] + b[k]
+           for k in USAGE_KEYS}
+    out["providers"] = a["providers"] + b["providers"]
+    return out
+
+
+EMPTY_USAGE = {**{k: 0 for k in USAGE_KEYS}, "providers": []}
+
+
+def run_question(q: dict, client, prompt: str, prompt_version: str) -> tuple[dict, dict]:
+    """Return (answers record, traces record). Never raises, except BudgetExceeded."""
+    wall = time.perf_counter()
+    traces = []
+    if q.get("plan") is not None or q.get("plan_error"):  # reused plan
+        plan, plan_error, plan_usage = q.get("plan"), q.get("plan_error"), EMPTY_USAGE
+    else:
+        p = make_plan(q["question"], q["image_ids"], client, temperature=0.0)
+        plan, plan_error, plan_usage = p.plan, p.error, _usage_dict(p.usage)
+        traces.append(p.trace)
+    record = {"qid": q["qid"], "question": q["question"], "gold": q["gold"], "image_ids": q["image_ids"],
+              "prompt_versions": {"plan": "plan_v1", "reason": prompt, "perception": prompt_version},
+              "params": {"temperature": 0.0, "max_tokens": getattr(client, "max_tokens", None)},
+              "plan": plan, "plan_error": plan_error, "pred_raw": None, "cited_regions": [],
+              "dropped_citations": [], "tool_calls": [], "n_rounds": 0, "abstained": False, "error": None}
+    reason_usage = EMPTY_USAGE
+    if plan is None:
+        record["error"] = f"plan failed: {plan_error}"
+    else:
+        try:
+            evidence = load_evidence(plan["images_needed"], prompt_version)
+        except EvidenceError as exc:
+            record["error"] = str(exc)
+        else:
+            r = reason(q["question"], plan, evidence, client, default_tools(), prompt=prompt, temperature=0.0)
+            record.update(pred_raw=r.pred_raw, cited_regions=r.cited_regions, dropped_citations=r.dropped_citations,
+                          tool_calls=r.tool_calls, n_rounds=r.n_rounds, abstained=r.abstained, error=r.error)
+            reason_usage = _usage_dict(r.usage)
+            traces.append(r.trace)
+    record["usage"] = {"plan": plan_usage, "reason": reason_usage, "total": _sum_usage(plan_usage, reason_usage)}
+    record["latency_s"] = record["usage"]["total"]["latency_s"]  # time spent in API calls
+    record["wall_s"] = round(time.perf_counter() - wall, 3)
+    return record, {"qid": q["qid"], "calls": traces}
+
+
+def run(questions: list[dict], client, prompt: str, prompt_version: str, path: Path) -> list[dict]:
+    traces_path = path.with_suffix(".traces.jsonl")
+    records = []
+    for q in questions:
+        record, tr = run_question(q, client, prompt, prompt_version)  # BudgetExceeded propagates
+        records.append(record)
+        with path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        with traces_path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(tr, ensure_ascii=False) + "\n")
+        print(f"{q['qid']:>7s} rounds={record['n_rounds']} tools={len(record['tool_calls'])} "
+              f"cited={len(record['cited_regions'])} err={record['error']} "
+              f"cost=${record['usage']['total']['cost_usd']:.5f} pred={str(record['pred_raw'])[:60]!r}")
+    return records
+
+
+# --------------------------------------------------------------------------- summary
+
+def stats(records: list[dict]) -> dict:
+    n = len(records)
+    abstained = [r for r in records if r["abstained"]]
+    errored = [r for r in records if r["error"]]
+    answered = [r for r in records if r["pred_raw"] and not r["abstained"] and not r["error"]]
+    calls = [c for r in records for c in r["tool_calls"]]
+    by_tool = Counter(c["tool"] for c in calls)
+    err_by_tool = Counter(c["tool"] for c in calls if "error" in c["result"])
+    lat = [r["latency_s"] for r in records]
+    cost = [r["usage"]["total"]["cost_usd"] for r in records]
+    matches = [rough_match(r["pred_raw"], r["gold"]) for r in records]
+    return {
+        "n": n, "answered": len(answered), "abstained": len(abstained), "errored": len(errored),
+        "cited_nonempty": sum(bool(r["cited_regions"]) for r in records if not r["abstained"]),
+        "non_abstained": n - len(abstained),
+        "answered_cited": sum(bool(r["cited_regions"]) for r in answered),
+        "dropped_ids": sum(len(r["dropped_citations"]) for r in records),
+        "dropped_questions": sum(bool(r["dropped_citations"]) for r in records),
+        "tool_calls": dict(by_tool), "tool_errors": dict(err_by_tool),
+        "crop_asked": sum(1 for r in records if any(c["tool"] == "crop_and_ask" for c in r["tool_calls"])),
+        "rounds": dict(sorted(Counter(r["n_rounds"] for r in records).items())),
+        "cost_total": sum(cost), "cost_mean": statistics.mean(cost) if cost else 0.0,
+        "reason_cost": sum(r["usage"]["reason"]["cost_usd"] for r in records),
+        "lat_p50": _pct(lat, .5) if lat else 0.0, "lat_p90": _pct(lat, .9) if lat else 0.0,
+        "lat_max": max(lat) if lat else 0.0,
+        "tokens_in": statistics.mean(r["usage"]["total"]["tokens_in"] for r in records) if records else 0,
+        "tokens_out": statistics.mean(r["usage"]["total"]["tokens_out"] for r in records) if records else 0,
+        "exact": sum(m["exact"] for m in matches), "contains": sum(m["contains"] for m in matches),
+        "number": sum(m["number"] for m in matches),
+        "either": sum(m["exact"] or m["contains"] or m["number"] for m in matches),
+        "providers": dict(Counter(str(p) for r in records for k in ("plan", "reason")
+                                  for p in r["usage"][k]["providers"])),
+    }
+
+
+def _cell(text, width=60) -> str:
+    text = str(text).replace("|", "\\|").replace("\n", " ⏎ ")
+    return text if len(text) <= width else text[:width - 1] + "…"
+
+
+def summarize(runs: list[tuple[str, str, list[dict]]], plan_summary: str | None = None) -> str:
+    """``runs`` = [(label, answers file name, records)]; the first is the base, others are compared."""
+    s = [(label, name, records, stats(records)) for label, name, records in runs]
+    base = s[0][2]
+    types = Counter((r["plan"] or {}).get("type", "plan failed") for r in base)
+    images = Counter(r["image_ids"][0] for r in base)
+    n_number = sum((r["plan"] or {}).get("answer_type") == "number" for r in base)
+    lines = ["# T-016 reasoner summary (C6, real evidence)", "",
+             "Generated by `python -m src.agent.reason_run --summarize ...`. Numbers come from the answers files; "
+             "the error list at the end is hand-classified.", "",
+             "Model `nvidia/nemotron-3-ultra-550b-a55b`, temperature 0, `max_rounds = 3`, evidence `perc_v1`, "
+             "planner `plan_v1`, `calculate` real, `crop_and_ask` **stub** (T-017 not landed: it returns "
+             "`{\"error\": \"crop_and_ask is not available yet\"}`).", "",
+             "Dev set (not for the T-021 gate): the first 20 `course_300` questions with valid evidence, "
+             f"qids: {', '.join(r['qid'] for r in base)}.", "",
+             f"Skew: {len(images)} distinct images ({', '.join(f'{k} ×{v}' for k, v in images.most_common())}); "
+             f"plan types {dict(types.most_common())}; {n_number} of {len(base)} plans have `answer_type: number`. "
+             "A set this small and this extractive exercises arithmetic and `crop_and_ask` only a little.", ""]
+    heads = ["Metric"] + [f"{label}" for label, *_ in s]
+    lines += ["## Results", "", "| " + " | ".join(heads) + " |", "|" + "---|" * len(heads)]
+
+    def row(name, fn):
+        lines.append(f"| {name} | " + " | ".join(fn(st) for *_, st in s) + " |")
+
+    row("Questions", lambda t: str(t["n"]))
+    row("Answered / abstained / errored", lambda t: f"{t['answered']} / {t['abstained']} / {t['errored']}")
+    row("Non-abstained with non-empty `cited_regions`", lambda t: f"{t['cited_nonempty']}/{t['non_abstained']}")
+    row("Cited IDs dropped (not in evidence or crops)",
+        lambda t: f"{t['dropped_ids']} IDs in {t['dropped_questions']} questions")
+    row("Tool calls", lambda t: str(t["tool_calls"] or "{}"))
+    row("Tool call errors", lambda t: str(t["tool_errors"] or "{}"))
+    row("Questions where the model asked for `crop_and_ask`", lambda t: f"{t['crop_asked']}/{t['n']}")
+    row("`n_rounds` (rounds → questions)", lambda t: str(t["rounds"]))
+    row("Cost total / mean per question",
+        lambda t: f"${t['cost_total']:.5f} / ${t['cost_mean']:.5f} (reasoner only: ${t['reason_cost']:.5f})")
+    row("API latency per question, s (p50 / p90 / max)",
+        lambda t: f"{t['lat_p50']:.2f} / {t['lat_p90']:.2f} / {t['lat_max']:.2f}")
+    row("Tokens in / out per question (mean)", lambda t: f"{t['tokens_in']:.0f} / {t['tokens_out']:.0f}")
+    row("Rough exact match vs gold", lambda t: f"{t['exact']}/{t['n']}")
+    row("Gold inside prediction", lambda t: f"{t['contains']}/{t['n']}")
+    row("Same number as gold", lambda t: f"{t['number']}/{t['n']}")
+    row("Any of the three", lambda t: f"{t['either']}/{t['n']}")
+    row("Providers", lambda t: str(t["providers"]))
+    lines += ["", "Rough match: exact = equal after NFC, case folding, whitespace and edge punctuation; "
+              "no formatting, no ANLS (T-019, T-020). Latency is time inside API calls; the planner is "
+              "included only for runs that called it. Runs: " +
+              "; ".join(f"{label} = `{name}`" for label, name, *_ in s) + ".", ""]
+    if plan_summary:
+        lines += [f"Plans are those of `{plan_summary}` (planner not rerun).", ""]
+
+    lines += ["## Per question", ""]
+    head = "| qid | gold | " + " | ".join(f"{label} pred | {label} ok | {label} cited | {label} tools" for label, *_ in s) + " |"
+    lines += [head, "|" + "---|" * (2 + 4 * len(s))]
+    by_label = [{r["qid"]: r for r in records} for _, _, records, _ in s]
+    for r in base:
+        cells = [r["qid"], _cell("; ".join(r["gold"]), 40)]
+        for recs in by_label:
+            x = recs.get(r["qid"])
+            if x is None:
+                cells += ["—"] * 4
+                continue
+            m = rough_match(x["pred_raw"], x["gold"])
+            ok = "exact" if m["exact"] else "contains" if m["contains"] else "number" if m["number"] else "no"
+            tools = ",".join(c["tool"] + ("!" if "error" in c["result"] else "") for c in x["tool_calls"]) or "—"
+            cells += [_cell(x["pred_raw"] if not x["error"] else f"ERROR {x['error']}", 60), ok,
+                      str(len(x["cited_regions"])), tools]
+        lines.append("| " + " | ".join(cells) + " |")
+    lines.append("")
+    if ERROR_NOTES.exists():
+        lines += [ERROR_NOTES.read_text(encoding="utf-8").rstrip(), ""]
+    return "\n".join(lines)
+
+
+def read_answers(path: Path) -> list[dict]:
+    return [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="T-016 real run (planner + reasoner) and summary")
+    parser.add_argument("--n", type=int, default=20)
+    parser.add_argument("--prompt", default="reason_v1")
+    parser.add_argument("--evidence", default="perc_v1", help="evidence prompt version under cache/evidence/")
+    parser.add_argument("--budget", type=float, help="hard cap in USD for this run")
+    parser.add_argument("--plans-from", type=Path, help="answers file whose questions and plans are reused")
+    parser.add_argument("--qids", nargs="+", help="run only these qids (a follow-up run, written to its own file)")
+    parser.add_argument("--override", type=Path, help="with --summarize: answers file whose records replace the "
+                        "same qids of the last run (a documented follow-up, e.g. a higher max_tokens)")
+    parser.add_argument("--resume", type=Path, help="answers file to continue: skip its qids, append to it")
+    parser.add_argument("--max-tokens", type=int, default=4096)
+    parser.add_argument("--model", default=None)
+    parser.add_argument("--summarize", nargs="+", type=Path, metavar="ANSWERS",
+                        help="write summary.md from answers files (first = base, others compared)")
+    parser.add_argument("--labels", nargs="+", help="column labels for --summarize (default v1, v2, ...)")
+    args = parser.parse_args()
+
+    if args.summarize:
+        labels = args.labels or [f"v{i + 1}" for i in range(len(args.summarize))]
+        runs = [(lab, p.name, read_answers(p)) for lab, p in zip(labels, args.summarize)]
+        if args.override:
+            lab, name, records = runs[-1]
+            patch = {r["qid"]: r for r in read_answers(args.override)}
+            records = [patch.get(r["qid"], r) for r in records]
+            runs[-1] = (lab, f"{name} (+ {args.override.name} for qid {', '.join(patch)})", records)
+        (OUT_DIR / "summary.md").write_text(summarize(runs), encoding="utf-8")
+        print(f"wrote {OUT_DIR / 'summary.md'}")
+        return
+    if args.budget is None:
+        parser.error("--budget is required for a real run")
+
+    import os
+    model = args.model or os.environ.get("ULTRA_MODEL") or "nvidia/nemotron-3-ultra-550b-a55b"
+    if args.plans_from:
+        questions = questions_from_answers(args.plans_from)[:args.n]
+        skipped = []
+    else:
+        questions, skipped = select_questions(args.n, args.evidence)
+    if args.qids:
+        questions = [q for q in questions if q["qid"] in args.qids]
+    if args.resume:
+        done = {r["qid"] for r in read_answers(args.resume)}
+        questions = [q for q in questions if q["qid"] not in done]
+    print(f"{len(questions)} questions to run; skipped (no valid evidence): {skipped}")
+    budget = Budget(args.budget)
+    client = OpenRouterClient(load_env(), model=model, temperature=0.0, max_tokens=args.max_tokens, budget=budget)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    path = args.resume or OUT_DIR / f"answers_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.jsonl"
+    try:
+        run(questions, client, args.prompt, args.evidence, path)
+    except BudgetExceeded as exc:
+        print(f"STOP: {exc}")
+    finally:
+        client.close()
+    print(f"spent ${budget.spent:.5f} of ${budget.limit:.2f}; wrote {path}")
+
+
+if __name__ == "__main__":
+    main()

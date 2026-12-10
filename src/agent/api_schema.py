@@ -169,8 +169,9 @@ def plan_response_format(drop_keywords: Iterable[str] = (), strict: bool = True)
 
 
 TOOL_DESCRIPTIONS = {
-    "calculate": "Evaluate an arithmetic expression over numbers (+, -, *, /, parentheses) and return its value. "
-                 "Use it for every computation; do not compute in your head.",
+    "calculate": "Evaluate an arithmetic expression and return its value. Allowed: numbers, + - * / // % **, "
+                 "parentheses, round(x, n), abs, min, max. Write plain numbers with '.' as the decimal point and no "
+                 "thousands separators (1234.5, not 1.234,5). Use it for every computation; do not compute in your head.",
     "crop_and_ask": "Ask the vision model to look again at one region of an image. bbox is "
                     "[x0, y0, x1, y1] in absolute pixels of that image. Returns a new region with its text.",
 }
