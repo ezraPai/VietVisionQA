@@ -94,3 +94,15 @@ python -m src.eval.direct_answer --model-dir /path/to/qwen-checkpoint
 The first command checks the question mappings without using a GPU. The second runs a three-question smoke batch. The full command resumes from the same checkpoint. Kaggle can use `--results-dir /kaggle/working/results` and the attached Qwen folder for `--model-dir`. Use Internet to stream the metadata and original images, or pass `--image-dir` to read the JPEGs from an attachment while streaming only metadata.
 
 Once all 300 questions finish, save `results/E-01/<config_hash>.jsonl` and `results/E-01/<config_hash>.traces.jsonl`. An interrupted run can resume from the matching database under `results/.checkpoints/E-01/`. The YAML config, prompt and split contents determine the run hash.
+
+## T-017 crop tool
+
+The B3 runner can send a specific region of the source image or PDF page back to local Qwen. Image crops are enlarged within a pixel budget. PDF clips are re-rendered at 400 DPI using the original page number and DPI stored in the evidence. The tool trace records the answer and its bounding box in the original evidence coordinates.
+
+For a one-question GPU check, install the packages from both requirements files. Run the command below from the repo root with the local Qwen checkpoint and an OpenRouter key. This reuses the plan for question 11093 from the T-016 run. Add `--crop-image-dir` if you have attached the original benchmark JPEGs.
+
+```sh
+python -m src.agent.reason_run --prompt reason_v2 --plans-from results/T-016/answers_20261210_100716.jsonl --qids 11093 --max-tokens 8192 --budget 0.10 --crop --crop-model-dir /path/to/qwen-checkpoint
+```
+
+Check the saved answers and traces for a successful `crop_and_ask` result with `origin: crop`. A final answer that uses the new region can cite its `_cNN` ID.

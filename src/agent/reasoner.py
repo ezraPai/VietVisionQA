@@ -101,12 +101,13 @@ def render_evidence(evidence_by_id: dict[str, dict], targets: list[str]) -> str:
 # --------------------------------------------------------------------------- tools
 
 def crop_unavailable(args: dict, region_id: str | None = None) -> dict:
-    """Default ``crop_and_ask`` until T-017 plugs the real one in. Same interface."""
+    """Fallback for runs without a configured crop model."""
     return {"error": "crop_and_ask is not available yet"}
 
 
-def default_tools() -> dict:
-    return {"calculate": calculate_tool, "crop_and_ask": crop_unavailable}
+def default_tools(crop_tool=None) -> dict:
+    return {"calculate": calculate_tool,
+            "crop_and_ask": crop_unavailable if crop_tool is None else crop_tool}
 
 
 @dataclass

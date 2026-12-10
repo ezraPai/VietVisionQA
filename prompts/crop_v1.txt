@@ -1,0 +1,5 @@
+Answer the question using only this crop. Preserve the visible Vietnamese diacritics, names, symbols, numbers, and units. For a question about a visual mark or icon, describe the visible feature briefly.
+
+Return one JSON object with a "kind" and a "text" string. For "kind", choose "title", "text", "table", "chart", "figure", or "other" to describe the region. Put the short answer in "text". If the answer is not visible, put an empty string in "text".
+
+Question: {question}

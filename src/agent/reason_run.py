@@ -25,6 +25,7 @@ from src.agent.reasoner import EvidenceError, default_tools, load_evidence, reas
 from src.ids import ABSTAIN
 from src.nlp.numbers import extract_numbers
 from src.nlp.text import nfc
+from src.tools.crop_and_ask import CROP_PROMPT_VERSION, make_crop_tool, qwen_crop_generator
 
 OUT_DIR = ROOT / "results" / "T-016"
 ERROR_NOTES = OUT_DIR / "error_analysis.md"
@@ -100,7 +101,8 @@ def _sum_usage(a: dict, b: dict) -> dict:
 EMPTY_USAGE = {**{k: 0 for k in USAGE_KEYS}, "providers": []}
 
 
-def run_question(q: dict, client, prompt: str, prompt_version: str) -> tuple[dict, dict]:
+def run_question(q: dict, client, prompt: str, prompt_version: str, *,
+                 crop_generate=None, crop_image_dir: Path | None = None) -> tuple[dict, dict]:
     """Return (answers record, traces record). Never raises, except BudgetExceeded."""
     wall = time.perf_counter()
     traces = []
@@ -115,6 +117,8 @@ def run_question(q: dict, client, prompt: str, prompt_version: str) -> tuple[dic
               "params": {"temperature": 0.0, "max_tokens": getattr(client, "max_tokens", None)},
               "plan": plan, "plan_error": plan_error, "pred_raw": None, "cited_regions": [],
               "dropped_citations": [], "tool_calls": [], "n_rounds": 0, "abstained": False, "error": None}
+    if crop_generate is not None:
+        record["prompt_versions"]["crop"] = CROP_PROMPT_VERSION
     reason_usage = EMPTY_USAGE
     if plan is None:
         record["error"] = f"plan failed: {plan_error}"
@@ -124,7 +128,10 @@ def run_question(q: dict, client, prompt: str, prompt_version: str) -> tuple[dic
         except EvidenceError as exc:
             record["error"] = str(exc)
         else:
-            r = reason(q["question"], plan, evidence, client, default_tools(), prompt=prompt, temperature=0.0)
+            crop_tool = None
+            if crop_generate is not None:
+                crop_tool = make_crop_tool(evidence, crop_generate, image_dir=crop_image_dir)
+            r = reason(q["question"], plan, evidence, client, default_tools(crop_tool), prompt=prompt, temperature=0.0)
             record.update(pred_raw=r.pred_raw, cited_regions=r.cited_regions, dropped_citations=r.dropped_citations,
                           tool_calls=r.tool_calls, n_rounds=r.n_rounds, abstained=r.abstained, error=r.error)
             reason_usage = _usage_dict(r.usage)
@@ -135,11 +142,15 @@ def run_question(q: dict, client, prompt: str, prompt_version: str) -> tuple[dic
     return record, {"qid": q["qid"], "calls": traces}
 
 
-def run(questions: list[dict], client, prompt: str, prompt_version: str, path: Path) -> list[dict]:
+def run(questions: list[dict], client, prompt: str, prompt_version: str, path: Path, *,
+        crop_generate=None, crop_image_dir: Path | None = None) -> list[dict]:
     traces_path = path.with_suffix(".traces.jsonl")
     records = []
     for q in questions:
-        record, tr = run_question(q, client, prompt, prompt_version)  # BudgetExceeded propagates
+        record, tr = run_question(
+            q, client, prompt, prompt_version,
+            crop_generate=crop_generate, crop_image_dir=crop_image_dir,
+        )
         records.append(record)
         with path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
@@ -283,6 +294,10 @@ def main() -> None:
     parser.add_argument("--resume", type=Path, help="answers file to continue: skip its qids, append to it")
     parser.add_argument("--max-tokens", type=int, default=4096)
     parser.add_argument("--model", default=None)
+    parser.add_argument("--crop", action="store_true", help="Enable local Qwen crop_and_ask.")
+    parser.add_argument("--crop-model-dir", type=Path, help="Local Qwen3-VL-4B-Instruct checkpoint.")
+    parser.add_argument("--crop-image-dir", type=Path, help="Read benchmark JPEGs from this folder.")
+    parser.add_argument("--crop-gpu", type=int, default=0, help="CUDA device index for Qwen.")
     parser.add_argument("--summarize", nargs="+", type=Path, metavar="ANSWERS",
                         help="write summary.md from answers files (first = base, others compared)")
     parser.add_argument("--labels", nargs="+", help="column labels for --summarize (default v1, v2, ...)")
@@ -301,6 +316,9 @@ def main() -> None:
         return
     if args.budget is None:
         parser.error("--budget is required for a real run")
+    if args.crop_gpu < 0:
+        parser.error("--crop-gpu must be non-negative")
+    crop_enabled = args.crop or args.crop_model_dir is not None
 
     import os
     model = args.model or os.environ.get("ULTRA_MODEL") or "nvidia/nemotron-3-ultra-550b-a55b"
@@ -312,15 +330,23 @@ def main() -> None:
     if args.qids:
         questions = [q for q in questions if q["qid"] in args.qids]
     if args.resume:
-        done = {r["qid"] for r in read_answers(args.resume)}
+        previous = read_answers(args.resume)
+        crop_version = CROP_PROMPT_VERSION if crop_enabled else None
+        if any(row["prompt_versions"].get("crop") != crop_version for row in previous):
+            parser.error("Resume requires the same crop setting. Use --plans-from to start a new run.")
+        done = {row["qid"] for row in previous}
         questions = [q for q in questions if q["qid"] not in done]
     print(f"{len(questions)} questions to run; skipped (no valid evidence): {skipped}")
     budget = Budget(args.budget)
     client = OpenRouterClient(load_env(), model=model, temperature=0.0, max_tokens=args.max_tokens, budget=budget)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = args.resume or OUT_DIR / f"answers_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.jsonl"
+    crop_generate = None
+    if crop_enabled:
+        crop_generate = qwen_crop_generator(model_dir=args.crop_model_dir, gpu=args.crop_gpu)
     try:
-        run(questions, client, args.prompt, args.evidence, path)
+        run(questions, client, args.prompt, args.evidence, path,
+            crop_generate=crop_generate, crop_image_dir=args.crop_image_dir)
     except BudgetExceeded as exc:
         print(f"STOP: {exc}")
     finally:
