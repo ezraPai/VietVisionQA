@@ -79,3 +79,18 @@ python -m src.perception.build_evidence_cache --prompt-version perc_v2 --review-
 ```
 
 The v2 files are saved to `cache/evidence/perc_v2/`. Compare the summaries for `vig_12051` (Vietnamese abbreviation), `vig_1018` (reading order), `vig_12522` (both charts and series values), and `vig_12252` (topic and case counts) against the original images.
+
+
+## E-01 direct-answer baseline
+
+Run the baseline on a CUDA GPU from the repository root. It streams the pinned ViInfographicVQA test metadata, selects the 300 IDs in `course_300.txt`, and gives Qwen3-VL-4B each original image and question. Install the packages from `requirements.txt` and `requirements-evidence-cache.txt` if the environment needs them.
+
+```sh
+python -m src.eval.direct_answer --check-inputs
+python -m src.eval.direct_answer --model-dir /path/to/qwen-checkpoint --limit 3
+python -m src.eval.direct_answer --model-dir /path/to/qwen-checkpoint
+```
+
+The first command checks the question mappings without using a GPU. The second runs a three-question smoke batch. The full command resumes from the same checkpoint. Kaggle can use `--results-dir /kaggle/working/results` and the attached Qwen folder for `--model-dir`. Use Internet to stream the metadata and original images, or pass `--image-dir` to read the JPEGs from an attachment while streaming only metadata.
+
+Once all 300 questions finish, save `results/E-01/<config_hash>.jsonl` and `results/E-01/<config_hash>.traces.jsonl`. An interrupted run can resume from the matching database under `results/.checkpoints/E-01/`. The YAML config, prompt and split contents determine the run hash.

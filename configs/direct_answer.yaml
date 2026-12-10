@@ -1,0 +1,18 @@
+exp_id: E-01
+system: B1
+dataset:
+  id: VLAI-AIVN/ViInfographicVQA
+  revision: 587be24db1adaeef8e090f0699522cd99af147f8
+  split: single_test
+  questions: data/splits/course_300.txt
+  count: 300
+model:
+  id: Qwen/Qwen3-VL-4B-Instruct
+  revision: ebb281ec70b05090aa6165b016eac8ec08e71b17
+  dtype: float16
+  attention: sdpa
+  min_pixels: 65536
+  max_pixels: 1572864
+  max_new_tokens: 128
+  do_sample: false
+prompt: prompts/direct_answer_v1.txt

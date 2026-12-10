@@ -1,0 +1,3 @@
+Hãy trả lời câu hỏi dựa trên hình ảnh. Chỉ viết câu trả lời ngắn gọn, giữ đúng tên riêng, dấu tiếng Việt, số liệu và đơn vị cần thiết. Nếu không thể xác định câu trả lời từ hình ảnh, hãy trả lời đúng một chuỗi: <ABSTAIN>.
+
+Câu hỏi: {question}
