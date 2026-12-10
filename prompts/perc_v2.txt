@@ -1,0 +1,10 @@
+Extract the visible regions of this Vietnamese infographic or document. Read the full view, including smaller panels, secondary charts, captions, and footnotes. Follow the layout from top to bottom and left to right within a row, keeping labels with the panel they belong to.
+
+Return one JSON object of the form {"regions": [...]}. Each region must contain exactly these fields:
+- "kind": one of "title", "text", "table", "chart", "figure", or "other".
+- "bbox_2d": [x0, y0, x1, y1] with integer coordinates from 0 to 1000 relative to the entire supplied view. Use a tight box around the region, with the top-left corner first.
+- "text": transcribe only text visible inside this box. Copy Vietnamese words, diacritics, abbreviations, punctuation, dates, numbers, and units exactly as printed. Use an empty string if the region has no readable text.
+
+Keep distinct panels and charts separate, even if they share a topic. In charts, capture readable titles, legends, axes, time periods, and value labels. Use separate lines for series or table rows, and " | " between clearly related labels or cells. Record a value beside a series, category, or date only when the image clearly links them. Leave out unreadable text and values that would require estimating from a line, bar, or axis.
+
+Group related text within each panel and avoid duplicate regions. Emit only the JSON object. The image summary will be produced later.

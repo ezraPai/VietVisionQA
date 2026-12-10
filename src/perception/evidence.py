@@ -15,7 +15,9 @@ from src.perception.tiling import merge_regions, split_window, tile_windows
 ROOT = Path(__file__).resolve().parents[2]
 MODEL_ID = "Qwen/Qwen3-VL-4B-Instruct"
 PROMPT_VERSION = "perc_v1"
-PROMPT_PATH = ROOT / "prompts" / f"{PROMPT_VERSION}.txt"
+TWO_PASS_PROMPT_VERSION = "perc_v2"
+PROMPT_VERSIONS = (PROMPT_VERSION, TWO_PASS_PROMPT_VERSION)
+PROMPTS = ROOT / "prompts"
 SCHEMA_PATH = ROOT / "schemas" / "evidence.schema.json"
 _VALIDATOR = Draft202012Validator(json.loads(SCHEMA_PATH.read_text(encoding="utf-8")))
 _FENCED_JSON = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.IGNORECASE | re.DOTALL)
@@ -40,15 +42,24 @@ def _validate(evidence: dict) -> None:
             raise ValueError(f"Invalid pixel box for {region['region_id']}: {region['bbox']}.")
 
 
-def parse_evidence(
-    reply: str, *, image_id: str, source_path: str, width: int, height: int
-) -> dict:
-    """Convert a raw model reply into the frozen evidence record."""
+def _json_object(reply: str) -> dict:
     reply = reply.strip()
     fence = _FENCED_JSON.fullmatch(reply)
     payload = json.loads(fence.group(1) if fence else reply)
-    if not isinstance(payload, dict) or not isinstance(payload.get("summary"), str):
-        raise ValueError("Expected a JSON object with a string summary.")
+    if not isinstance(payload, dict):
+        raise ValueError("Expected a JSON object.")
+    return payload
+
+
+def parse_evidence(
+    reply: str, *, image_id: str, source_path: str, width: int, height: int,
+    prompt_version: str = PROMPT_VERSION,
+) -> dict:
+    """Convert a view reply into an evidence record."""
+    payload = _json_object(reply)
+    summary = "" if prompt_version == TWO_PASS_PROMPT_VERSION else payload.get("summary")
+    if not isinstance(summary, str):
+        raise ValueError("Expected a string summary.")
     if not isinstance(payload.get("regions"), list):
         raise ValueError("Expected a regions array.")
 
@@ -69,16 +80,18 @@ def parse_evidence(
         "source": {"type": "image", "path": source_path, "page": None, "dpi": None},
         "width": width,
         "height": height,
-        "summary": normalize("NFC", payload["summary"]),
+        "summary": normalize("NFC", summary),
         "regions": regions,
         "model": MODEL_ID,
-        "prompt_version": PROMPT_VERSION,
+        "prompt_version": prompt_version,
     }
     _validate(evidence)
     return evidence
 
 
-def read_cached_evidence(path: Path, image_id: str, source_path: str) -> dict | None:
+def read_cached_evidence(
+    path: Path, image_id: str, source_path: str, *, prompt_version: str = PROMPT_VERSION
+) -> dict | None:
     try:
         evidence = json.loads(path.read_text(encoding="utf-8"))
         _validate(evidence)
@@ -90,7 +103,7 @@ def read_cached_evidence(path: Path, image_id: str, source_path: str) -> dict | 
         and evidence["source"]["type"] == "image"
         and evidence["source"]["path"] == source_path
         and evidence["model"] == MODEL_ID
-        and evidence["prompt_version"] == PROMPT_VERSION
+        and evidence["prompt_version"] == prompt_version
     ):
         return evidence
     return None
@@ -112,25 +125,44 @@ def _write_cache(path: Path, evidence: dict) -> None:
             temp_path.unlink(missing_ok=True)
 
 
-def _perceive_view(image, prompt, *, image_id: str, source_path: str, generate, retries: int) -> dict:
-    width, height = image.size
+def _generate_validated(image, prompt, *, generate, parse, retries: int, description: str):
     follow_up = ""
     for attempt in range(retries + 1):
         reply = generate(image, prompt + follow_up)
         try:
-            return parse_evidence(
-                reply, image_id=image_id, source_path=source_path, width=width, height=height
-            )
+            return parse(reply)
         except (ValidationError, ValueError) as error:
             detail = error.message if isinstance(error, ValidationError) else str(error)
             if attempt == retries:
                 raise ValueError(
-                    f"{image_id} produced invalid evidence after {attempt + 1} attempts. {detail}"
+                    f"{description} after {attempt + 1} attempts. {detail}"
                 ) from error
             follow_up = (
                 "\n\nThe previous output failed validation. "
                 f"Return a complete corrected JSON object. Error: {detail}"
             )
+
+
+def _parse_summary(reply: str) -> str:
+    summary = _json_object(reply).get("summary")
+    if not isinstance(summary, str):
+        raise ValueError("Expected a string summary.")
+    return normalize("NFC", summary.strip())
+
+
+def _summarize_regions(evidence: dict, *, generate, retries: int) -> str:
+    regions = evidence["regions"]
+    if not any(region["text"].strip() for region in regions):
+        return ""
+
+    ordered_regions = sorted(regions, key=lambda region: (region["bbox"][1], region["bbox"][0]))
+    region_data = json.dumps(ordered_regions, ensure_ascii=False)
+    prompt = (PROMPTS / f"{TWO_PASS_PROMPT_VERSION}_summary.txt").read_text(encoding="utf-8")
+    return _generate_validated(
+        None, f"{prompt}\n\nRegion records:\n{region_data}",
+        generate=generate, parse=_parse_summary, retries=retries,
+        description=f"{evidence['image_id']} produced an invalid summary",
+    )
 
 
 def perceive(
@@ -142,19 +174,23 @@ def perceive(
     cache_root: Path,
     retries: int = 2,
     split_failed_views: bool = False,
+    prompt_version: str = PROMPT_VERSION,
 ) -> dict:
     """Load one image on demand and cache a validated reply.
 
     load_image() supplies an image with a (width, height) size. generate(image, prompt)
-    supplies the decoded Qwen reply. On a cache hit, neither callback runs.
+    supplies the decoded Qwen reply. For perc_v2, generate(None, prompt) supplies
+    a final text-only summary. On a cache hit, neither callback runs.
     split_failed_views enables one overlapping split after a view exhausts its retries.
     """
     if not image_id or "/" in image_id or "\\" in image_id:
         raise ValueError("image_id must be a non-empty filename stem.")
     if retries < 0:
         raise ValueError("retries must be non-negative.")
-    cache_path = cache_root / PROMPT_VERSION / f"{image_id}.json"
-    cached = read_cached_evidence(cache_path, image_id, source_path)
+    if prompt_version not in PROMPT_VERSIONS:
+        raise ValueError(f"Unknown perception prompt version: {prompt_version}")
+    cache_path = cache_root / prompt_version / f"{image_id}.json"
+    cached = read_cached_evidence(cache_path, image_id, source_path, prompt_version=prompt_version)
     if cached is not None:
         return cached
 
@@ -162,7 +198,7 @@ def perceive(
     width, height = image.size
     full_image = (0, 0, width, height)
     windows = tile_windows(width, height)
-    prompt = PROMPT_PATH.read_text(encoding="utf-8")
+    prompt = (PROMPTS / f"{prompt_version}.txt").read_text(encoding="utf-8")
     crop_prompt = prompt + (
         "\nThis is a crop of a larger image. Use the full visible crop as the 0-1000 grid "
         "and report only regions visible inside this crop."
@@ -171,10 +207,19 @@ def perceive(
     def read_view(window):
         full = window == full_image
         view = image if full else image.crop(window)
+        view_width, view_height = view.size
+
+        def parse_view(reply: str) -> dict:
+            return parse_evidence(
+                reply, image_id=image_id, source_path=source_path,
+                width=view_width, height=view_height, prompt_version=prompt_version,
+            )
+
         try:
-            return _perceive_view(
+            return _generate_validated(
                 view, prompt if full else crop_prompt,
-                image_id=image_id, source_path=source_path, generate=generate, retries=retries,
+                generate=generate, parse=parse_view, retries=retries,
+                description=f"{image_id} produced invalid evidence",
             )
         except ValueError as error:
             if full:
@@ -206,7 +251,9 @@ def perceive(
             summary=" ".join(dict.fromkeys(summaries)),
             regions=regions,
         )
-        _validate(evidence)
+    if prompt_version == TWO_PASS_PROMPT_VERSION:
+        evidence["summary"] = _summarize_regions(evidence, generate=generate, retries=retries)
 
+    _validate(evidence)
     _write_cache(cache_path, evidence)
     return evidence

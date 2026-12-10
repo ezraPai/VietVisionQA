@@ -115,5 +115,58 @@ class TiledEvidenceTests(unittest.TestCase):
         self.assertEqual((evidence["width"], evidence["height"]), image_size)
         self.assertEqual([region["bbox"] for region in evidence["regions"]], [[168, 16, 226, 48]])
 
+
+class TwoPassEvidenceTests(unittest.TestCase):
+    def test_summary_uses_final_regions_from_all_views(self):
+        image = SimpleNamespace(
+            size=(100, 360),
+            crop=lambda window: SimpleNamespace(size=(100, 200), top=window[1]),
+        )
+        upper = {"kind": "title", "text": "Tieu de", "bbox_2d": [100, 50, 900, 150]}
+        shared = {"kind": "chart", "text": "Series A | 1.200", "bbox_2d": [100, 850, 900, 900]}
+        lower = {"kind": "chart", "text": "Series B | 30%", "bbox_2d": [100, 600, 900, 700]}
+        generate = Mock(side_effect=[
+            json.dumps({"regions": [shared, upper]}),
+            json.dumps({"regions": [lower, dict(shared, bbox_2d=[100, 50, 900, 100])]}),
+            '{"summary":',
+            '{"summary": "Two charts."}',
+        ])
+        with TemporaryDirectory(prefix="vietvisionqa-two-pass-") as temp:
+            options = {
+                "image_id": "vig_two_pass", "source_path": "fixture.jpg",
+                "load_image": lambda: image, "generate": generate, "cache_root": Path(temp),
+                "prompt_version": "perc_v2", "retries": 1,
+            }
+            evidence = perceive(**options)
+            first_summary_call, retry_call = generate.call_args_list[2:]
+            self.assertIsNone(first_summary_call.args[0])
+            self.assertIsNone(retry_call.args[0])
+            self.assertIn("previous output failed validation", retry_call.args[1])
+            region_data = first_summary_call.args[1].split("Region records:\n", 1)[1]
+            self.assertEqual(json.loads(region_data), evidence["regions"])
+            self.assertEqual([region["text"] for region in evidence["regions"]], [
+                "Tieu de", "Series A | 1.200", "Series B | 30%",
+            ])
+            self.assertEqual(evidence["regions"][-1]["bbox"], [10, 280, 90, 300])
+            self.assertEqual(evidence["summary"], "Two charts.")
+            cached = Path(temp) / "perc_v2" / "vig_two_pass.json"
+            self.assertEqual(json.loads(cached.read_bytes()), evidence)
+            self.assertEqual(perceive(**options), evidence)
+            self.assertEqual(generate.call_count, 4)
+
+    def test_summary_failure_leaves_no_cached_record(self):
+        generate = Mock(side_effect=[
+            '{"regions":[{"kind":"title","bbox_2d":[100,100,900,200],"text":"Title"}]}',
+            '{"summary":42}',
+        ])
+        with TemporaryDirectory(prefix="vietvisionqa-summary-failure-") as temp:
+            with self.assertRaisesRegex(ValueError, "invalid summary"):
+                perceive(
+                    image_id="vig_bad_summary", source_path="fixture.jpg",
+                    load_image=lambda: SimpleNamespace(size=(240, 160)), generate=generate,
+                    cache_root=Path(temp), prompt_version="perc_v2", retries=0,
+                )
+            self.assertFalse((Path(temp) / "perc_v2" / "vig_bad_summary.json").exists())
+
 if __name__ == "__main__":
     unittest.main()

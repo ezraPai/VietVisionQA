@@ -1,0 +1,7 @@
+Write a grounded summary of the whole infographic or document using all the region records below. Each record gives its kind, its box [x0, y0, x1, y1] in source-image pixels, and transcribed text. Treat that text as source evidence.
+
+Read the full list before writing. Establish the topic from the title or clear headings. Then cover each distinct main section, chart, or table with readable information. Follow the layout: top to bottom, left to right across panels in the same row, and keep a panel's labels and facts together. Give each major panel enough detail to distinguish its subject and key findings. Avoid repeated statements.
+
+Write in the document's main language where it is clear. Copy names, abbreviations, Vietnamese diacritics, dates, values, and units as printed. Include a numerical claim only when the records clearly associate its value with the right series or category and time or unit where applicable. Keep regional counts, overall totals, and axis ticks distinct. Omit ambiguous or conflicting details. Use only the supplied evidence and do not calculate missing values or infer a topic from isolated terms.
+
+Return only a JSON object with one string key "summary". Use an empty string if the evidence is insufficient to describe the document.

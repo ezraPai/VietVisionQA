@@ -69,3 +69,13 @@ python -m src.perception.build_evidence_cache --limit 25
 ```
 
 Rerunning skips valid cache files. Use `--model-dir` and `--image-dir` for a local checkpoint and JPEGs. Failed attempts are recorded in `cache/evidence/evidence_cache_failures.jsonl`.
+
+### Perception prompt v2 review
+
+`perc_v2` transcribes regions in each view, then makes one text-only Qwen call per image with readable text. The call reads all merged regions with their source-image boxes and writes the image summary. Run the same ten-image sample used for the v1 review on a CUDA machine or from the repository root in Kaggle.
+
+```powershell
+python -m src.perception.build_evidence_cache --prompt-version perc_v2 --review-sample
+```
+
+The v2 files are saved to `cache/evidence/perc_v2/`. Compare the summaries for `vig_12051` (Vietnamese abbreviation), `vig_1018` (reading order), `vig_12522` (both charts and series values), and `vig_12252` (topic and case counts) against the original images.
