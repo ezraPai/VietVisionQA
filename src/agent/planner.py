@@ -90,8 +90,10 @@ def plan(question: str, image_ids: list[str], client, *, prompt: str = "plan_v1"
 
 # --------------------------------------------------------------------------- real run (T-014)
 
-def load_course_questions(n: int = 20) -> list[dict]:
-    """First ``n`` qids of course_300 (file order), text only, from the pinned dataset revision."""
+def load_course_questions(n: int = 20, with_gold: bool = False) -> list[dict]:
+    """First ``n`` qids of course_300 (file order), text only, from the pinned dataset revision.
+
+    ``with_gold`` adds ``gold`` (the dataset ``answer`` wrapped in a list, SPEC 3.4)."""
     from datasets import load_dataset
 
     from src.eval.course_split import COLUMNS, DATASET_ID, DATASET_REVISION, SPLIT
@@ -100,12 +102,14 @@ def load_course_questions(n: int = 20) -> list[dict]:
     wanted = SPLIT_PATH.read_text(encoding="utf-8").split()[:n]
     rows = {}
     stream = load_dataset(DATASET_ID, revision=DATASET_REVISION, split=SPLIT, streaming=True,
-                          columns=sorted(set(COLUMNS) | {"question"}))
+                          columns=sorted(set(COLUMNS) | {"question"} | ({"answer"} if with_gold else set())))
     for row in stream:
         if row["question_id"] in wanted:
             rows[row["question_id"]] = {
                 "qid": row["question_id"], "question": unicodedata.normalize("NFC", row["question"]),
                 "image_ids": [dataset_image_id(row["images_paths"][0])]}
+            if with_gold:
+                rows[row["question_id"]]["gold"] = [unicodedata.normalize("NFC", str(row["answer"]))]
         if len(rows) == len(wanted):
             break
     return [rows[q] for q in wanted if q in rows]

@@ -186,7 +186,7 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
         valid_citations = {r["region_id"] for ev in evidence.values() for r in ev["regions"]}
         crops: dict[str, int] = {}
         crop_ids: set[str] = set()
-        final = None
+        final, finish = None, None
         for step in range(max_rounds + 1):
             last = step == max_rounds
             extra = dict(base)
@@ -197,7 +197,7 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
             if not call.ok:
                 result.error = f"HTTP {call.http}: {call.error}"
                 break
-            msg = call.message
+            msg, finish = call.message, call.finish_reason
             tcs = msg.get("tool_calls") or []
             if not tcs:
                 final = msg.get("content")
@@ -225,9 +225,9 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
             result.dropped_citations = list(dict.fromkeys(i for i in ids if i not in allowed))
             result.abstained = pred == ABSTAIN
             if not pred:
-                result.error = "empty final answer"
+                result.error = f"empty final answer (finish_reason={finish})"
         elif result.error is None:
-            result.error = "no final answer"
+            result.error = f"no final answer (finish_reason={finish})"
     except BudgetExceeded:
         raise
     except Exception as exc:

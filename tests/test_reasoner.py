@@ -189,6 +189,12 @@ class ReasonerTests(unittest.TestCase):
         self.assertEqual(r.pred_raw, "**3.801 ca**")
         self.assertEqual(r.cited_regions, ["vig_123_r03"])
 
+    def test_no_content_reports_finish_reason(self):
+        cut = CallResult(http=200, message={"role": "assistant", "content": None}, finish_reason="length")
+        r, _ = run([cut])
+        self.assertEqual(r.error, "no final answer (finish_reason=length)")
+        self.assertIsNone(r.pred_raw)
+
     def test_http_error_and_budget(self):
         r, _ = run([CallResult(http=500, error="boom")])
         self.assertIn("500", r.error)
