@@ -39,7 +39,7 @@ Fill in names here: A = ______, B = ______.
 | T-013 | NLP utils: NFC, Vietnamese number parse, diacritic-insensitive fuzzy match (C4) | B | — | Wed 9 | done | Unit tests pass ("1.234,5" → 1234.5; "Ha Noi" matches "Hà Nội") |
 | T-014 | Planner `plan_v1` with structured output + validation (C5) | B | T-002, T-004 | Wed 9 | done | Valid plans for 20 sample questions |
 | T-015 | `calculate` safe AST evaluator (C7) | B | — | Wed 9 | done | Unit tests pass; rejects non-arithmetic input |
-| T-016 | Reasoner tool loop over cached evidence, `max_rounds = 3`, cites regions (C6) | B | T-013, T-014, T-015 | Thu 10 | doing | Answers + `cited_regions` for 20 questions |
+| T-016 | Reasoner tool loop over cached evidence, `max_rounds = 3`, cites regions (C6) | B | T-013, T-014, T-015 | Thu 10 | done | 20 answers on real `perc_v1` evidence: 18 answered, 2 `<ABSTAIN>`, all 18 with valid `cited_regions`. `reason_v2` is the better prompt (shorter answers, no error after a failed crop). `crop_and_ask` was a stub (T-017 pending): the model asked for a crop on 5 of 20 questions. Needs `max_tokens` 8192 (one question hit the 4096 cap). [Summary](results/T-016/summary.md). |
 | T-017 | `crop_and_ask` for images and PDFs (C7) | A | T-010 | Thu 10 | todo | Returns a `crop` region for a given bbox; PDF path re-renders at 400 dpi |
 | T-018 | `load_pdf` + text-layer merge + garbled-text fallback (C1, C3) | A | T-010 | Thu 10 | todo | Evidence for 1 digital + 1 scanned PDF |
 | T-019 | Eval harness: configs, `config_hash`, result writer, ANLS (C9) | A | T-002 | Thu 10 | todo | Re-running a config reproduces the same file path; ANLS matches a hand check on 5 items |
