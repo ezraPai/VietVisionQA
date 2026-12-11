@@ -19,16 +19,18 @@ ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_PATH = ROOT / "data" / "splits" / "course_300.txt"
 
 
-def sample_questions(groups: dict[str, list[str]]) -> tuple[list[str], dict[str, int]]:
+def sample_questions(
+    groups: dict[str, list[str]], *, sample_size: int = SAMPLE_SIZE,
+) -> tuple[list[str], dict[str, int]]:
     """Allocate proportional quotas and sample without replacement."""
     population = sum(len(ids) for ids in groups.values())
     labels = sorted(groups)
     allocations = {
-        label: divmod(len(groups[label]) * SAMPLE_SIZE, population)
+        label: divmod(len(groups[label]) * sample_size, population)
         for label in labels
     }
     quotas = {label: allocations[label][0] for label in labels}
-    remaining = SAMPLE_SIZE - sum(quotas.values())
+    remaining = sample_size - sum(quotas.values())
     by_remainder = sorted(labels, key=lambda label: (-allocations[label][1], label))
     for label in by_remainder[:remaining]:
         quotas[label] += 1

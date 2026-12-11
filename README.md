@@ -136,3 +136,19 @@ For a live B3 run, use the E-03 config and a spend cap. The example processes on
 ```sh
 python -m src.eval.reasoned_answer --config configs/reasoned_answer.yaml --budget 0.10 --limit 1 --crop-model-dir /path/to/qwen-checkpoint
 ```
+
+## T-021 paired gate
+
+The gate uses 50 fixed questions from `course_300`. Sampling uses seed 42 and proportional quotas by `answer_source` after excluding images used in the T-010, T-016 and T-017 review runs. The question IDs and labels are under `data/splits/`. The B1 scores come from the existing E-01 run.
+
+```sh
+python -m src.eval.compare_gate --baseline-only
+```
+
+Run E-03 with `configs/reasoned_answer_gate.yaml` on a CUDA GPU, using your OpenRouter key and a spend cap. Once both result files are saved under `results/E-03/`, generate the paired table.
+
+```sh
+python -m src.eval.compare_gate --output results/T-021/summary.md
+```
+
+The comparison validates the exact question IDs, question text, gold answers, and result/trace pairs before scoring.

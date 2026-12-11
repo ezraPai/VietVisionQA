@@ -29,7 +29,7 @@ Fill in names here: A = ______, B = ______.
 | T-004 | OpenRouter key; test Ultra with tool calling + structured output; measure latency | B | — | Tue 8 | done | Script returns a valid plan JSON and one tool call; latency noted in SPEC §9 |
 | T-005 | Stream ViInfographicVQA, inspect fields, build `course_300` stratified split (seed 42) | A | T-001 | Wed 9 | done | `data/splits/course_300.txt` committed; label question answered in SPEC §9 |
 
-## M1 — Core pipeline · Wed 2026-12-09 → Thu 2026-12-10 `[course]`
+## M1 — Core pipeline · Wed 2026-12-09 → Fri 2026-12-11 `[course]`
 
 | ID | Task | Owner | Depends | Due | Status | Done when |
 |---|---|---|---|---|---|---|
@@ -43,16 +43,22 @@ Fill in names here: A = ______, B = ______.
 | T-017 | `crop_and_ask` for images and PDFs (C7) | A | T-010 | Thu 10 | done | Returns a `crop` region for a given bbox; PDF path re-renders at 400 dpi. Kaggle run on the 5 archived T-016 crop requests: 3 returned a valid `origin: crop` region (1 correct, 1 cut short by the bbox, 1 misread column). In the other 2, Ultra's bbox missed the answer and the tool returned an error instead of inventing text. PDF fixture re-rendered at 400 DPI and read correctly. B3 replay of the same 6 plans with the real tool: rough match 0/6 → 2/6 (101552, 109934, both citing their `_c01` crop), $0.071. Of the 4 remaining failures, 3 are wrong bboxes chosen by Ultra and 1 is a misread column; 11093 hit `max_tokens` 8192 after a failed crop. [Summary](results/T-017/summary.md). |
 | T-018 | `load_pdf` + text-layer merge + garbled-text fallback (C1, C3) | A | T-010 | Thu 10 | done | Digital and scanned invoice evidence validated. Both totals were 1.250.000 VND and both 400 DPI crop checks passed. [Checks](results/T-018/checks.json). |
 | T-019 | Eval harness: configs, `config_hash`, result writer, ANLS (C9) | A | T-002 | Thu 10 | done | Stable output paths and resume verified for B1 and B3. Five hand-calculated ANLS scores matched. Saved E-01 run verified at 61.16% mean ANLS. |
-| T-020 | Formatter by `answer_type` / `unit` (C8) | B | T-016 | Thu 10 | todo | Numeric answers match benchmark style on 20 samples |
-| T-021 | **Gate:** B3 vs B1 on 50 QA | A + B | T-012, T-016, T-019 | Thu 10 (evening) | todo | Numbers in a table. If B3 does not beat B1: log a decision and pivot the story to error-source analysis |
+| T-020 | Formatter by `answer_type` / `unit` (C8) | B | T-016 | Thu 10 | todo | Check 20 development samples for benchmark answer style, including plain counts, explicit units, Vietnamese number separators, ranges and lists. Preserve the raw answer in the trace. |
+| T-021 | **Gate:** B3 vs B1 on 50 QA | A + B | T-012, T-016, T-019 | Thu 10 (evening) | done | On the same 50 questions, B3 scored 48.41% mean ANLS and B1 scored 61.86%. The course analysis will focus on error sources (SPEC D-12). [Gate summary](results/T-021/summary.md) · [B3 improvement plan](results/T-021/b3_improvement_plan.md). |
 | T-022 | Crop bbox recovery (from T-017): pad the requested bbox by 10–20%, or, when the crop returns "not visible", retry once on the matching half of the image | A | T-017 | Fri 11 | todo | Rerun of the 6 T-017 questions; the summary reports the change for 109934, 11093, 10618 and 106764 |
 | T-023 | Stop rule after a failed crop (from T-017): the reasoner answers from the existing evidence or returns `<ABSTAIN>`, so it does not run out of tokens as in 11093 | A | T-017 | Fri 11 | todo | 11093 ends with an answer or `<ABSTAIN>` within `max_tokens` 8192; no question in the 6-question rerun ends with `finish_reason=length` |
+| T-024 | B3 finalization for first-call truncation and unexpected tool requests at the final step | B | T-016, T-021, T-023 | Fri 11 | todo | Replay the seven T-021 errors. A bounded answer-only step produces a grounded answer or explicit abstention for every case. Report recovered answers, error causes, tokens, and cost. |
+| T-025 | Select evidence by plan targets and expected answer scope | B | T-014, T-021, T-028 | Fri 11 | todo | Development replay compares full and selected evidence for long prompts, missing target matches, and multi-region answers. Preserve adjacent labels, table headers, chart legends, and citation IDs; record token use and answer coverage. |
+| T-026 | Verify full-panel coverage, requested spans, and arithmetic operands before answering | A + B | T-015, T-022, T-025 | Fri 11 | todo | Development cases cover the eight-icon count, complete lists and ranges, and chart arithmetic. Show cited support for each item or operand. Report when incomplete evidence leads to abstention. |
+| T-027 | Compare `perc_v1` and `perc_v2` evidence on difficult development images | A | T-011, T-021, T-028 | Fri 11 | todo | Review the same images for answer-bearing text, correct label–value pairs, and visual coverage. Document which evidence version to evaluate and verify its cache coverage on the fresh set. |
+| T-028 | Freeze a fresh paired validation set before B3 tuning | A | T-021 | Fri 11 | todo | Save 50 stratified IDs from the remaining `course_300` questions with matching B1 outputs. Use seed 42 and exclude images from the original gate and all development and review sets. |
+| T-029 | Validate the revised B3 against B1 before the full M2 evaluation | A + B | T-020, T-022–T-028 | Fri 11 | todo | Publish a regression replay on the original 50 and a separate paired result on the fresh 50 with one frozen B3 configuration. Compare ANLS, evidence support, errors, abstentions, latency, and cost. Record the decision for M2. |
 
 ## M2 — Evaluation and demo · Fri 2026-12-11 → Sat 2026-12-12 `[course]`
 
 | ID | Task | Owner | Depends | Due | Status | Done when |
 |---|---|---|---|---|---|---|
-| T-030 | Run E-02 (B2) and E-03 (B3) on `course_300`, concurrency ~8 | A | T-021 | Fri 11 | todo | Two result files with 300 lines each |
+| T-030 | Run E-02 (B2) and E-03 (B3) on `course_300`, concurrency ~8 | A | T-029 | Fri 11 | todo | Two result files with 300 lines each |
 | T-031 | E-04 evidence support rate | A | T-030 | Fri 11 | todo | Metric in results table |
 | T-032 | E-05 evidence masking on 50 questions | A | T-030 | Fri 11 | todo | Flip rate in results table |
 | T-033 | Write D6 (20 unanswerable questions); run E-06 on B1 and B3 | B | T-016 | Fri 11 | todo | Abstention rates in results table |
