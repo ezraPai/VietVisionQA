@@ -45,6 +45,8 @@ Fill in names here: A = ______, B = ______.
 | T-019 | Eval harness: configs, `config_hash`, result writer, ANLS (C9) | A | T-002 | Thu 10 | todo | Re-running a config reproduces the same file path; ANLS matches a hand check on 5 items |
 | T-020 | Formatter by `answer_type` / `unit` (C8) | B | T-016 | Thu 10 | todo | Numeric answers match benchmark style on 20 samples |
 | T-021 | **Gate:** B3 vs B1 on 50 QA | A + B | T-012, T-016, T-019 | Thu 10 (evening) | todo | Numbers in a table. If B3 does not beat B1: log a decision and pivot the story to error-source analysis |
+| T-022 | Crop bbox recovery (from T-017): pad the requested bbox by 10–20%, or, when the crop returns "not visible", retry once on the matching half of the image | A | T-017 | Fri 11 | todo | Rerun of the 6 T-017 questions; the summary reports the change for 109934, 11093, 10618 and 106764 |
+| T-023 | Stop rule after a failed crop (from T-017): the reasoner answers from the existing evidence or returns `<ABSTAIN>`, so it does not run out of tokens as in 11093 | A | T-017 | Fri 11 | todo | 11093 ends with an answer or `<ABSTAIN>` within `max_tokens` 8192; no question in the 6-question rerun ends with `finish_reason=length` |
 
 ## M2 — Evaluation and demo · Fri 2026-12-11 → Sat 2026-12-12 `[course]`
 
