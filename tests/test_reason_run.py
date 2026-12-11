@@ -52,6 +52,7 @@ class RunTests(unittest.TestCase):
                    text_reply("3801\ncited_regions: [vig_123_r03, nope]")]
         (rec, tr), client = self.run_one(replies, question())
         self.assertEqual(rec["pred_raw"], "3801")
+        self.assertEqual(rec["pred"], "3801")
         self.assertEqual(rec["cited_regions"], ["vig_123_r03"])
         self.assertEqual(rec["dropped_citations"], ["nope"])
         self.assertEqual(rec["tool_calls"][0]["result"], {"value": 3801})
@@ -63,6 +64,25 @@ class RunTests(unittest.TestCase):
         self.assertEqual(rec["latency_s"], total["latency_s"])
         self.assertEqual(client.requests[0]["temperature"], 0.0)
 
+    def test_pred_is_the_formatted_pred_raw(self):
+        # PLAN is a sum with unit "ca": the formatter drops the unit and the plain-value hint.
+        (rec, _), _ = self.run_one([text_reply("3.801 ca (=3801)\ncited_regions: [vig_123_r03]")], question(plan=PLAN))
+        self.assertEqual(rec["pred_raw"], "3.801 ca (=3801)")
+        self.assertEqual(rec["pred"], "3801")
+
+    def test_pred_of_old_records_is_formatted_on_the_fly(self):
+        old = {"pred_raw": "59422 tấn", "plan": {**PLAN, "unit": "tấn"}}
+        self.assertEqual(reason_run.pred_of(old), "59422")
+        self.assertEqual(reason_run.pred_of({"pred_raw": "x", "pred": "kept", "plan": PLAN}), "kept")
+        self.assertIsNone(reason_run.pred_of({"pred_raw": None, "plan": PLAN}))
+        self.assertEqual(reason_run.pred_of({"pred_raw": "<ABSTAIN>", "plan": None}), "<ABSTAIN>")
+
+    def test_rough_match_uses_the_formatted_answer(self):
+        rec = {"pred_raw": "59422 tấn", "plan": {**PLAN, "unit": "tấn"}, "gold": ["59422"], "abstained": False,
+               "error": None, "tool_calls": [], "cited_regions": [], "dropped_citations": [], "n_rounds": 0,
+               "latency_s": 0.0, "usage": {k: reason_run.EMPTY_USAGE for k in ("plan", "reason", "total")}}
+        self.assertEqual(reason_run.stats([rec])["exact"], 1)
+
     def test_reused_plan_skips_planner(self):
         (rec, tr), client = self.run_one([text_reply("3801\ncited_regions: [vig_123_r03]")], question(plan=PLAN))
         self.assertEqual(len(client.requests), 1)
@@ -73,6 +93,7 @@ class RunTests(unittest.TestCase):
         (rec, _), client = self.run_one([], question(plan={**PLAN, "answerable": False}))
         self.assertTrue(rec["abstained"])
         self.assertEqual(rec["pred_raw"], "<ABSTAIN>")
+        self.assertEqual(rec["pred"], "<ABSTAIN>")
         self.assertEqual(client.requests, [])
 
     def test_plan_failure_is_an_error_record(self):
@@ -80,6 +101,7 @@ class RunTests(unittest.TestCase):
         (rec, _), _ = self.run_one([bad], question())
         self.assertIn("plan failed", rec["error"])
         self.assertIsNone(rec["pred_raw"])
+        self.assertIsNone(rec["pred"])
 
     def test_missing_evidence_is_an_error_record(self):
         client = FakeClient([])

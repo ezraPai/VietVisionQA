@@ -1,0 +1,333 @@
+{
+ "split": "single_train",
+ "sources": {
+  "multi-span": 3087,
+  "non-extractive": 3058,
+  "question-span": 3123,
+  "image-span": 3253
+ },
+ "full": {
+  "casing": {
+   "lowercase": 12521
+  },
+  "trailing_period": {
+   "false": 12151,
+   "true": 370
+  },
+  "tilde_by_source": {
+   "image-span": 8,
+   "multi-span": 20,
+   "non-extractive": 0,
+   "question-span": 6
+  },
+  "list_sep": {
+   "comma_space": 3040,
+   "none": 45,
+   "va": 2
+  },
+  "numeric_shape": {
+   "bare|image-span": 343,
+   "bare|multi-span": 9,
+   "bare|non-extractive": 3028,
+   "bare|question-span": 177,
+   "unit|image-span": 376,
+   "unit|multi-span": 20,
+   "unit|question-span": 184
+  },
+  "thousands": {
+   "bare|image-span": 424,
+   "bare|multi-span": 599,
+   "bare|non-extractive": 238,
+   "bare|question-span": 145,
+   "dot_grouped|image-span": 234,
+   "dot_grouped|multi-span": 483,
+   "dot_grouped|non-extractive": 91,
+   "dot_grouped|question-span": 54
+  },
+  "thousands_no_years": {
+   "bare|computed": 186,
+   "bare|extractive": 42,
+   "dot_grouped|computed": 91,
+   "dot_grouped|extractive": 771
+  },
+  "date": {
+   "d/m/y|unpadded": 372,
+   "d/m/y|zero_padded": 12,
+   "d/m|unpadded": 200,
+   "d/m|zero_padded": 17,
+   "m/yyyy|unpadded": 71,
+   "with_word_ngay": 166
+  },
+  "extractive_unit_vs_question": {
+   "bare|bao_nhieu_noun|no_pct": 71,
+   "bare|bao_nhieu_noun|pct_q": 2,
+   "bare|other|no_pct": 420,
+   "bare|other|pct_q": 27,
+   "unit|bao_nhieu_noun|no_pct": 123,
+   "unit|bao_nhieu_noun|pct_q": 38,
+   "unit|other|no_pct": 350,
+   "unit|other|pct_q": 49
+  },
+  "unit_kept_vs_question": {
+   "unit_in_q=False|image-span": 188,
+   "unit_in_q=False|multi-span": 10,
+   "unit_in_q=False|question-span": 17,
+   "unit_in_q=True|image-span": 130,
+   "unit_in_q=True|multi-span": 9,
+   "unit_in_q=True|question-span": 125
+  },
+  "numeric_list_shape": {
+   "labelled": 207,
+   "number_plus_unit": 90,
+   "numbers_only": 312
+  },
+  "date_shape": {
+   "bare_d/m(/y)": 98,
+   "long_form": 3,
+   "ngày_d/m(/y)": 22
+  },
+  "decimal_mark": {
+   "comma|image-span": 231,
+   "comma|multi-span": 332,
+   "comma|non-extractive": 216,
+   "comma|question-span": 86,
+   "dot|image-span": 9,
+   "dot|multi-span": 34,
+   "dot|non-extractive": 82,
+   "dot|question-span": 6
+  },
+  "computed_decimal_digits": {
+   "1": 193,
+   "16": 1,
+   "2": 91,
+   "3": 64,
+   "5": 1,
+   "6": 1
+  },
+  "percent_q": {
+   "%|image-span": 47,
+   "%|question-span": 42,
+   "bare|image-span": 21,
+   "bare|multi-span": 1,
+   "bare|non-extractive": 209,
+   "bare|question-span": 17,
+   "other_unit|image-span": 1,
+   "other_unit|question-span": 3
+  },
+  "yes_no_first_word": {
+   "19": 1,
+   "23h,": 1,
+   "289.000.000": 1,
+   "5t": 1,
+   "bao": 1,
+   "bien": 1,
+   "bieu": 2,
+   "canh": 1,
+   "chan": 1,
+   "chien": 1,
+   "chu": 2,
+   "chuyen": 1,
+   "doanh": 1,
+   "don": 1,
+   "dong": 1,
+   "dung": 4,
+   "gia": 1,
+   "giai": 1,
+   "hinh": 1,
+   "hoi": 1,
+   "it": 1,
+   "ket": 1,
+   "khach": 1,
+   "khong": 1,
+   "khuyen": 1,
+   "ky": 1,
+   "le": 1,
+   "lich": 2,
+   "mot": 6,
+   "muc": 1,
+   "neu": 1,
+   "nhac": 1,
+   "nhung": 2,
+   "phong": 1,
+   "quoc": 2,
+   "so": 1,
+   "tang": 1,
+   "the": 1,
+   "tho": 1,
+   "thoi": 1,
+   "thu": 1,
+   "tich": 3,
+   "tieu": 2,
+   "tim": 1,
+   "tin": 2,
+   "tp": 1,
+   "ty": 2,
+   "uoc": 1,
+   "ven": 1,
+   "vut": 1
+  },
+  "tilde": {
+   "tilde_other": 1,
+   "tilde_space": 4,
+   "tilde_tight": 29
+  },
+  "bare_yes_no_answer": {
+   "dung": 4,
+   "khong phai": 1
+  },
+  "unit_named_in_q": {
+   "dropped|image-span": 288,
+   "dropped|multi-span": 5,
+   "dropped|non-extractive": 1858,
+   "dropped|question-span": 139,
+   "kept|image-span": 88,
+   "kept|multi-span": 4,
+   "kept|question-span": 89,
+   "other_word|image-span": 159,
+   "other_word|multi-span": 7,
+   "other_word|question-span": 60
+  },
+  "top_unit_words": {
+   "trieu": 51,
+   "ty": 47,
+   "nguoi": 38,
+   "°c": 36,
+   "ca": 31,
+   "dong/lit": 19,
+   "km": 17,
+   "tuoi": 12,
+   "nam": 12,
+   "ngay": 11,
+   "km/h": 11,
+   "°": 11,
+   "lieu": 7,
+   "phut": 7,
+   "kg": 6,
+   "°bac": 6,
+   "mb": 6,
+   "lan": 5,
+   "quoc": 5,
+   "vu": 5,
+   "km²": 5,
+   "nghin": 4,
+   "thang": 4,
+   "h": 4,
+   "ha": 4,
+   "m": 4,
+   "°dong": 4,
+   "bn": 4,
+   "giay": 3,
+   "dong": 3
+  },
+  "n": 12521,
+  "n_single_number": 4137
+ },
+ "sample": {
+  "casing": {
+   "lowercase": 400
+  },
+  "trailing_period": {
+   "false": 382,
+   "true": 18
+  },
+  "tilde_by_source": {
+   "image-span": 0,
+   "multi-span": 1,
+   "non-extractive": 0,
+   "question-span": 0
+  },
+  "decimal_mark": {
+   "comma|image-span": 6,
+   "comma|multi-span": 7,
+   "comma|non-extractive": 7,
+   "comma|question-span": 3,
+   "dot|non-extractive": 3
+  },
+  "numeric_shape": {
+   "bare|image-span": 11,
+   "bare|non-extractive": 100,
+   "bare|question-span": 4,
+   "unit|image-span": 9,
+   "unit|question-span": 11
+  },
+  "extractive_unit_vs_question": {
+   "bare|bao_nhieu_noun|no_pct": 2,
+   "bare|other|no_pct": 13,
+   "unit|bao_nhieu_noun|no_pct": 2,
+   "unit|bao_nhieu_noun|pct_q": 1,
+   "unit|other|no_pct": 15,
+   "unit|other|pct_q": 2
+  },
+  "unit_kept_vs_question": {
+   "unit_in_q=False|image-span": 5,
+   "unit_in_q=False|question-span": 2,
+   "unit_in_q=True|image-span": 3,
+   "unit_in_q=True|question-span": 6
+  },
+  "thousands": {
+   "bare|image-span": 14,
+   "bare|multi-span": 13,
+   "bare|non-extractive": 12,
+   "bare|question-span": 2,
+   "dot_grouped|image-span": 9,
+   "dot_grouped|multi-span": 13,
+   "dot_grouped|non-extractive": 5,
+   "dot_grouped|question-span": 2
+  },
+  "thousands_no_years": {
+   "bare|computed": 9,
+   "bare|extractive": 1,
+   "dot_grouped|computed": 5,
+   "dot_grouped|extractive": 24
+  },
+  "date": {
+   "d/m/y|unpadded": 9,
+   "d/m/y|zero_padded": 1,
+   "d/m|unpadded": 3,
+   "m/yyyy|unpadded": 2,
+   "with_word_ngay": 6
+  },
+  "date_shape": {
+   "bare_d/m(/y)": 2,
+   "ngày_d/m(/y)": 1
+  },
+  "list_sep": {
+   "comma_space": 99,
+   "none": 1
+  },
+  "numeric_list_shape": {
+   "labelled": 11,
+   "number_plus_unit": 1,
+   "numbers_only": 8
+  },
+  "tilde": {
+   "tilde_tight": 1
+  },
+  "computed_decimal_digits": {
+   "1": 6,
+   "2": 4,
+   "3": 1
+  },
+  "percent_q": {
+   "%|question-span": 3,
+   "bare|non-extractive": 8
+  },
+  "top_unit_words": {
+   "°bac": 2,
+   "ca": 2,
+   "tuoi": 2,
+   "nam": 1,
+   "°": 1,
+   "lieu": 1,
+   "kg": 1,
+   "trieu": 1,
+   "ty": 1,
+   "°c": 1,
+   "anh": 1,
+   "h": 1,
+   "nuoc": 1
+  },
+  "n": 400,
+  "n_single_number": 135
+ }
+}

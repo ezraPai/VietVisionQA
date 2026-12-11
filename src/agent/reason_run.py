@@ -6,7 +6,7 @@
 
 The summary is generated from the answers files; hand-classified errors live in
 ``results/T-016/error_analysis.md`` and are appended as is. Exact match here is rough (no
-formatting, no ANLS): the real metrics are T-019/T-020.
+ANLS) and runs on ``pred``, the formatted answer (T-020); ``pred_raw`` is kept as the model wrote it.
 """
 
 import argparse
@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from src.agent.api_schema import ROOT
+from src.agent.formatter import format_answer
 from src.agent.llm import Budget, BudgetExceeded, OpenRouterClient, load_env
 from src.agent.planner import _pct, load_course_questions, plan as make_plan
 from src.agent.reasoner import EvidenceError, default_tools, load_evidence, reason
@@ -83,6 +84,14 @@ def rough_match(pred: str | None, golds: list[str]) -> dict:
     return {"exact": exact, "contains": contains, "number": number}
 
 
+def pred_of(record: dict) -> str | None:
+    """The formatted answer of a record; files written before T-020 have no ``pred``, so format on the fly."""
+    if "pred" in record:
+        return record["pred"]
+    raw = record.get("pred_raw")
+    return None if raw is None else format_answer(raw, record.get("plan") or {})
+
+
 # --------------------------------------------------------------------------- run
 
 def _usage_dict(usage) -> dict:
@@ -121,7 +130,7 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
     record = {"qid": q["qid"], "question": q["question"], "gold": q["gold"], "image_ids": q["image_ids"],
               "prompt_versions": {"plan": plan_prompt, "reason": prompt, "perception": prompt_version},
               "params": {"temperature": temperature, "max_tokens": getattr(client, "max_tokens", None)},
-              "plan": plan, "plan_error": plan_error, "pred_raw": None, "cited_regions": [],
+              "plan": plan, "plan_error": plan_error, "pred_raw": None, "pred": None, "cited_regions": [],
               "dropped_citations": [], "tool_calls": [], "n_rounds": 0, "abstained": False, "error": None}
     if crop_generate is not None:
         record["prompt_versions"]["crop"] = CROP_PROMPT_VERSION
@@ -146,6 +155,8 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
             )
             record.update(pred_raw=r.pred_raw, cited_regions=r.cited_regions, dropped_citations=r.dropped_citations,
                           tool_calls=r.tool_calls, n_rounds=r.n_rounds, abstained=r.abstained, error=r.error)
+            if r.pred_raw is not None:
+                record["pred"] = format_answer(r.pred_raw, plan)
             reason_usage = _usage_dict(r.usage)
             traces.append(r.trace)
     record["usage"] = {"plan": plan_usage, "reason": reason_usage, "total": _sum_usage(plan_usage, reason_usage)}
@@ -170,7 +181,7 @@ def run(questions: list[dict], client, prompt: str, prompt_version: str, path: P
             f.write(json.dumps(tr, ensure_ascii=False) + "\n")
         print(f"{q['qid']:>7s} rounds={record['n_rounds']} tools={len(record['tool_calls'])} "
               f"cited={len(record['cited_regions'])} err={record['error']} "
-              f"cost=${record['usage']['total']['cost_usd']:.5f} pred={str(record['pred_raw'])[:60]!r}")
+              f"cost=${record['usage']['total']['cost_usd']:.5f} pred={str(record['pred'])[:60]!r}")
     return records
 
 
@@ -186,7 +197,7 @@ def stats(records: list[dict]) -> dict:
     err_by_tool = Counter(c["tool"] for c in calls if "error" in c["result"])
     lat = [r["latency_s"] for r in records]
     cost = [r["usage"]["total"]["cost_usd"] for r in records]
-    matches = [rough_match(r["pred_raw"], r["gold"]) for r in records]
+    matches = [rough_match(pred_of(r), r["gold"]) for r in records]
     return {
         "n": n, "answered": len(answered), "abstained": len(abstained), "errored": len(errored),
         "cited_nonempty": sum(bool(r["cited_regions"]) for r in records if not r["abstained"]),
@@ -259,8 +270,8 @@ def summarize(runs: list[tuple[str, str, list[dict]]], plan_summary: str | None 
     row("Same number as gold", lambda t: f"{t['number']}/{t['n']}")
     row("Any of the three", lambda t: f"{t['either']}/{t['n']}")
     row("Providers", lambda t: str(t["providers"]))
-    lines += ["", "Rough match: exact = equal after NFC, case folding, whitespace and edge punctuation; "
-              "no formatting, no ANLS (T-019, T-020). Latency is time inside API calls; the planner is "
+    lines += ["", "Rough match on `pred` (the T-020 formatter output): exact = equal after NFC, case folding, whitespace and edge punctuation; "
+              "no ANLS (T-019). Latency is time inside API calls; the planner is "
               "included only for runs that called it. Runs: " +
               "; ".join(f"{label} = `{name}`" for label, name, *_ in s) + ".", ""]
     if plan_summary:
@@ -277,10 +288,10 @@ def summarize(runs: list[tuple[str, str, list[dict]]], plan_summary: str | None 
             if x is None:
                 cells += ["—"] * 4
                 continue
-            m = rough_match(x["pred_raw"], x["gold"])
+            m = rough_match(pred_of(x), x["gold"])
             ok = "exact" if m["exact"] else "contains" if m["contains"] else "number" if m["number"] else "no"
             tools = ",".join(c["tool"] + ("!" if "error" in c["result"] else "") for c in x["tool_calls"]) or "—"
-            cells += [_cell(x["pred_raw"] if not x["error"] else f"ERROR {x['error']}", 60), ok,
+            cells += [_cell(pred_of(x) if not x["error"] else f"ERROR {x['error']}", 60), ok,
                       str(len(x["cited_regions"])), tools]
         lines.append("| " + " | ".join(cells) + " |")
     lines.append("")
