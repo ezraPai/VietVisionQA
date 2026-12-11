@@ -1,0 +1,143 @@
+"""Regression checks for benchmark scores and reproducible evaluation runs."""
+
+from contextlib import closing
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import Mock, patch
+
+import yaml
+from PIL import Image
+
+from src.eval import direct_answer, reasoned_answer
+from src.eval.metrics import anls
+from src.eval.questions import Question
+from src.eval.run_config import ROOT, load_run
+from src.eval.run_output import RunOutput, open_checkpoint, read_jsonl, result_validator
+from src.ids import ABSTAIN
+
+
+class AnlsHandChecks(unittest.TestCase):
+    def test_five_hand_calculated_scores(self):
+        cases = [
+            ("exact", "4.200 VND", ["4.200 VND"], 1.0),
+            ("near", "abcd", ["abcx"], 0.75),  # Three common characters out of four.
+            ("below threshold", "abcd", ["axyz"], 0.0),  # Raw similarity 0.25.
+            ("multiple gold answers", "Hue", ["Saigon", "Hue"], 1.0),
+            ("abstention", ABSTAIN, [ABSTAIN], 1.0),
+        ]
+        for label, prediction, gold, expected in cases:
+            with self.subTest(case=label):
+                self.assertAlmostEqual(anls(prediction, gold), expected)
+
+
+class HarnessTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.work = Path(temp.name)
+        self.results = self.work / "results"
+        stdout = patch("sys.stdout", new_callable=StringIO)
+        stdout.start()
+        self.addCleanup(stdout.stop)
+
+    def small_config(self, original, ids):
+        settings = load_run(original).settings
+        manifest = self.work / "ids.txt"
+        manifest.write_text("\n".join(ids) + "\n", encoding="utf-8")
+        settings["dataset"] = dict(settings["dataset"], questions=str(manifest), count=len(ids))
+        path = self.work / "run.yaml"
+        path.write_text(yaml.safe_dump(settings), encoding="utf-8")
+        return path
+
+    def test_resolved_config_keeps_existing_b1_hash_and_changes_for_settings(self):
+        existing = load_run(direct_answer.DEFAULT_CONFIG)
+        self.assertEqual(existing.config_hash, "abc0e4da")
+        config_path = self.small_config(direct_answer.DEFAULT_CONFIG, ["test"])
+        run = load_run(config_path)
+        original = RunOutput(run, self.results)
+        config_path.write_text(yaml.safe_dump(run.settings, sort_keys=False), encoding="utf-8")
+        self.assertEqual(RunOutput(load_run(config_path), self.results).output, original.output)
+
+        changed = run.settings
+        changed["model"]["max_new_tokens"] += 1
+        config_path.write_text(yaml.safe_dump(changed), encoding="utf-8")
+        self.assertNotEqual(RunOutput(load_run(config_path), self.results).output, original.output)
+
+    def test_editing_prompt_text_changes_the_run_hash(self):
+        path = self.small_config(direct_answer.DEFAULT_CONFIG, ["test"])
+        settings = load_run(path).settings
+        prompt = self.work / "prompt.txt"
+        prompt.write_text("First prompt", encoding="utf-8")
+        settings["prompt"] = str(prompt)
+        path.write_text(yaml.safe_dump(settings), encoding="utf-8")
+        first = load_run(path).config_hash
+        prompt.write_text("Revised prompt", encoding="utf-8")
+        self.assertNotEqual(load_run(path).config_hash, first)
+
+    def test_b1_limit_resumes_and_reuses_completed_run(self):
+        path = self.small_config(direct_answer.DEFAULT_CONFIG, ["2", "1"])
+        rows = {qid: Question(qid, "1018.jpg", f"Question {qid}.", "answer") for qid in ("2", "1")}
+        generate = Mock(return_value=("answer", 8, 1))
+        args = ["--config", str(path), "--results-dir", str(self.results)]
+        output = RunOutput(load_run(path), self.results)
+        with (
+            patch.object(direct_answer, "_load_questions", return_value=rows),
+            patch.object(direct_answer, "_load_generator", return_value=generate),
+            patch.object(direct_answer, "_load_image", side_effect=lambda *_: Image.new("RGB", (4, 4))),
+        ):
+            self.assertEqual(direct_answer.main([*args, "--limit", "1"]), 0)
+            self.assertFalse(output.output.exists())
+            with closing(open_checkpoint(output.checkpoint)) as database:
+                self.assertEqual(output.pending(database), ["1"])
+            self.assertEqual(direct_answer.main(args), 0)
+            initial = output.output.read_bytes()
+            self.assertEqual(direct_answer.main(args), 0)
+            self.assertEqual(output.output.read_bytes(), initial)
+        self.assertEqual(generate.call_count, 2)
+        self.assertEqual([row["qid"] for row in output.read_complete()], ["2", "1"])
+
+        # An existing trace must match the manifest in the same order.
+        lines = output.traces.read_bytes().splitlines()
+        output.traces.write_bytes(b"\n".join(reversed(lines)) + b"\n")
+        with self.assertRaisesRegex(ValueError, "question manifest"):
+            output.read_complete()
+
+    def test_b3_runner_writes_the_same_schema_and_preserves_tool_logs(self):
+        archived = ROOT / "results/T-017/answers_20261211_084557.jsonl"
+        results = read_jsonl(archived)[:2]
+        traces = read_jsonl(archived.with_suffix(".traces.jsonl"))[:2]
+        ids = [row["qid"] for row in results]
+        path = self.small_config(reasoned_answer.DEFAULT_CONFIG, ids)
+        questions = {
+            row["qid"]: Question(row["qid"], "1018.jpg", row["question"], row["gold"][0])
+            for row in results
+        }
+        args = ["--config", str(path), "--results-dir", str(self.results)]
+        client = Mock()
+        with (
+            patch.object(reasoned_answer, "load_questions", return_value=questions),
+            patch.object(reasoned_answer, "load_evidence"),
+            patch.object(reasoned_answer, "load_env", return_value="test-key") as key,
+            patch.object(reasoned_answer, "qwen_crop_generator"),
+            patch.object(reasoned_answer, "OpenRouterClient", return_value=client),
+            patch.object(reasoned_answer, "run_question", side_effect=list(zip(results, traces))) as infer,
+        ):
+            self.assertEqual(reasoned_answer.main([*args, "--budget", "0.1", "--limit", "1"]), 0)
+            self.assertEqual(reasoned_answer.main([*args, "--budget", "0.1"]), 0)
+            self.assertEqual(reasoned_answer.main([*args, "--check-results"]), 0)
+        self.assertEqual(infer.call_count, 2)
+        self.assertEqual(key.call_count, 2)
+        self.assertEqual(client.close.call_count, 2)
+        self.assertEqual(infer.call_args.kwargs["max_rounds"], 3)
+        self.assertEqual(infer.call_args.kwargs["prompt_texts"], load_run(path).prompt_texts)
+        output = RunOutput(load_run(path), self.results)
+        processed = output.read_complete()
+        self.assertTrue(all(result_validator().is_valid(row) for row in processed))
+        self.assertEqual([row["tool_calls"] for row in processed], [row["tool_calls"] for row in results])
+        self.assertEqual(read_jsonl(output.traces), traces)
+
+
+if __name__ == "__main__":
+    unittest.main()

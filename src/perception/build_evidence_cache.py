@@ -100,8 +100,10 @@ def _load_generator(args: argparse.Namespace):
         if not (args.model_dir / "config.json").is_file():
             raise FileNotFoundError(f"Set --model-dir to the checkpoint folder containing config.json. Got {args.model_dir}")
         model_source = str(args.model_dir.resolve())
-    local_files_only = args.model_dir is not None
-    processor = AutoProcessor.from_pretrained(model_source, local_files_only=local_files_only)
+    options = {"local_files_only": args.model_dir is not None}
+    if args.model_dir is None and (revision := getattr(args, "revision", None)):
+        options["revision"] = revision
+    processor = AutoProcessor.from_pretrained(model_source, **options)
     processor.image_processor.size = {
         "shortest_edge": 64 * 32 * 32,
         "longest_edge": MODEL_MAX_PIXELS,
@@ -109,7 +111,7 @@ def _load_generator(args: argparse.Namespace):
     print(f"Loading {MODEL_ID} in FP16 on {torch.cuda.get_device_name(args.gpu)} ({device}).", flush=True)
     model = Qwen3VLForConditionalGeneration.from_pretrained(
         model_source,
-        local_files_only=local_files_only,
+        **options,
         use_safetensors=True,
         dtype=torch.float16,
         device_map={"": args.gpu},

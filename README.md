@@ -120,3 +120,19 @@ python -m src.perception.pdf data/demo/invoice-digital.pdf data/demo/invoice-sca
 The default is 144 DPI and `perc_v2`. Each page is saved under `cache/evidence/perc_v2/` with its zero-based page index, source path and render DPI. For another DPI use `--dpi`. Use `--doc-id` for a single PDF whose file stem has spaces or shares an ID with another PDF.
 
 Qwen supplies the layout. A region gets `origin: pdf_text_layer` when its box reliably matches readable embedded words. The `perc_v2` summary reads the merged text. Scanned pages and pages with garbled text use Qwen's transcription. The crop tool uses the same source path and page metadata to re-render a clip at 400 DPI. For the mock invoices, check the total `1.250.000 VND` and its bounding box.
+
+## T-019 evaluation harness
+
+B1 and B3 share the YAML config loader, ANLS scorer, and result writer. The config hash includes the prompt contents and question manifest. Each completed run writes one schema-validated result and one trace per question under `results/<exp_id>/`. The checkpoint lets an interrupted run resume from saved questions.
+
+Check the saved B1 baseline offline.
+
+```sh
+python -m src.eval.direct_answer --config configs/direct_answer.yaml --check-results
+```
+
+For a live B3 run, use the E-03 config and a spend cap. The example processes one pending question, using your existing OpenRouter key and optional local Qwen checkpoint. Set the budget for each invocation. To score a fixed subset as a completed experiment, put its IDs and count in the config's dataset manifest.
+
+```sh
+python -m src.eval.reasoned_answer --config configs/reasoned_answer.yaml --budget 0.10 --limit 1 --crop-model-dir /path/to/qwen-checkpoint
+```

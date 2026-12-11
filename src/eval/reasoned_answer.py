@@ -1,0 +1,148 @@
+"""Run configured E-03 B3 evaluation and publish SPEC 3.5 JSONL outputs."""
+
+import argparse
+from contextlib import closing
+from math import isfinite
+from pathlib import Path
+import sys
+
+from src.agent.llm import Budget, BudgetExceeded, OpenRouterClient, load_env
+from src.agent.reason_run import run_question
+from src.agent.reasoner import INPUT_VALIDATORS, load_evidence
+from src.eval.metrics import anls
+from src.eval.questions import load_questions
+from src.eval.run_config import ROOT, RunConfig, load_run
+from src.eval.run_output import RunOutput, open_checkpoint, print_scores
+from src.ids import ABSTAIN, dataset_image_id
+from src.tools.crop_and_ask import CROP_PROMPT_VERSION, qwen_crop_generator
+
+
+DEFAULT_CONFIG = ROOT / "configs/reasoned_answer.yaml"
+
+
+def result_from_reasoning(raw: dict, run: RunConfig) -> dict:
+    """Map the reasoner record to the frozen evaluation schema."""
+    prediction = raw["pred_raw"] or ""
+    usage = raw["usage"]["total"]
+    tool_calls = []
+    unknown = []
+    for call in raw["tool_calls"]:
+        if call["tool"] in INPUT_VALIDATORS:
+            tool_calls.append(call)
+        else:
+            unknown.append(call)
+    error = raw["error"]
+    if unknown:
+        error = {"message": error or "The reasoner requested an unknown tool.", "unknown_tool_calls": unknown}
+    return {
+        "qid": raw["qid"],
+        "exp_id": run.settings["exp_id"],
+        "system": run.settings["system"],
+        "config_hash": run.config_hash,
+        "question": raw["question"],
+        "gold": raw["gold"],
+        "pred": prediction,
+        "anls": anls(prediction, raw["gold"]),
+        "plan": raw["plan"] or {},
+        "cited_regions": raw["cited_regions"],
+        "tool_calls": tool_calls,
+        "n_rounds": raw["n_rounds"],
+        "abstained": prediction == ABSTAIN,
+        "latency_s": raw["latency_s"],
+        "tokens_in": usage["tokens_in"],
+        "tokens_out": usage["tokens_out"],
+        "cost_usd": usage["cost_usd"],
+        "error": error,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    parser.add_argument("--results-dir", type=Path, default=ROOT / "results")
+    parser.add_argument("--budget", type=float, help="OpenRouter spend cap in USD for this invocation.")
+    parser.add_argument("--limit", type=int, help="Process at most this many pending questions.")
+    parser.add_argument("--crop-model-dir", type=Path, help="Local checkpoint for the configured Qwen revision.")
+    parser.add_argument("--crop-image-dir", type=Path, help="Read crop source JPEGs from this folder.")
+    parser.add_argument("--crop-gpu", type=int, default=0)
+    parser.add_argument("--check-results", action="store_true", help="Verify saved results and traces offline.")
+    args = parser.parse_args(argv)
+    if args.limit is not None and args.limit < 1:
+        parser.error("--limit must be positive.")
+    if args.crop_gpu < 0:
+        parser.error("--crop-gpu must be non-negative.")
+
+    run = load_run(args.config)
+    config = run.settings
+    if config["system"] != "B3":
+        parser.error("Use a B3 config for the reasoned-answer runner.")
+    output = RunOutput(run, args.results_dir)
+    total = len(run.question_ids)
+    print(f"{output.exp_id} {run.config_hash}: {total} question IDs.", flush=True)
+    completed = output.read_complete()
+    if completed is not None:
+        print_scores(completed, output.output)
+        return 0
+    if args.check_results:
+        print(f"No complete result pair at {output.output}.", file=sys.stderr)
+        return 1
+    if args.budget is None or not isfinite(args.budget) or args.budget <= 0:
+        parser.error("--budget must be a finite positive amount for a live run.")
+
+    prompts = config["prompts"]
+    model = config["model"]
+    rounds = config["max_rounds"]
+    if prompts.get("crop") != CROP_PROMPT_VERSION:
+        parser.error(f"The current crop tool uses {CROP_PROMPT_VERSION}.")
+    if type(rounds) is not int or not 0 <= rounds <= 3:
+        parser.error("max_rounds must be an integer from 0 to 3.")
+    if args.crop_model_dir is not None and not (args.crop_model_dir / "config.json").is_file():
+        parser.error("--crop-model-dir must point to the checkpoint folder containing config.json.")
+    if args.crop_image_dir is not None and not args.crop_image_dir.is_dir():
+        parser.error("--crop-image-dir must be an existing directory.")
+
+    with closing(open_checkpoint(output.checkpoint)) as database:
+        pending = output.pending(database)
+        attempted = pending[:args.limit]
+        if attempted:
+            selected = load_questions(config["dataset"], attempted)
+            questions = [
+                {"qid": row.qid, "question": row.text, "gold": [row.answer],
+                 "image_ids": [dataset_image_id(row.filename)]}
+                for row in (selected[qid] for qid in attempted)
+            ]
+            evidence_ids = list(dict.fromkeys(image for question in questions for image in question["image_ids"]))
+            load_evidence(evidence_ids, config["evidence"])
+            crop_generate = qwen_crop_generator(
+                model_dir=args.crop_model_dir, gpu=args.crop_gpu, revision=config["crop_model_revision"],
+            )
+            budget = Budget(args.budget)
+            with closing(OpenRouterClient(
+                load_env(), model=model["id"], temperature=model["temperature"],
+                max_tokens=model["max_tokens"], budget=budget,
+            )) as client:
+                try:
+                    for question in questions:
+                        raw, trace = run_question(
+                            question, client, prompts["reason"], config["evidence"],
+                            crop_generate=crop_generate, crop_image_dir=args.crop_image_dir,
+                            plan_prompt=prompts["plan"], temperature=model["temperature"],
+                            max_rounds=rounds, prompt_texts=run.prompt_texts,
+                        )
+                        output.save(database, result_from_reasoning(raw, run), trace)
+                        print(f"Saved {question['qid']}. Spend this invocation: {budget.spent:.5f} USD.", flush=True)
+                except BudgetExceeded as error:
+                    print(f"Budget stop: {error}", file=sys.stderr)
+                    return 1
+
+        remaining = output.pending(database)
+        if remaining:
+            print(f"Saved {total - len(remaining)}/{total}. Rerun to continue.", flush=True)
+            return 0
+        completed = output.publish(database)
+    print_scores(completed, output.output)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

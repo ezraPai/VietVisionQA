@@ -102,19 +102,25 @@ EMPTY_USAGE = {**{k: 0 for k in USAGE_KEYS}, "providers": []}
 
 
 def run_question(q: dict, client, prompt: str, prompt_version: str, *,
-                 crop_generate=None, crop_image_dir: Path | None = None) -> tuple[dict, dict]:
+                 crop_generate=None, crop_image_dir: Path | None = None,
+                 plan_prompt: str = "plan_v1", temperature: float = 0.0,
+                 max_rounds: int = 3, prompt_texts: dict[str, str] | None = None) -> tuple[dict, dict]:
     """Return (answers record, traces record). Never raises, except BudgetExceeded."""
     wall = time.perf_counter()
+    prompt_texts = prompt_texts or {}
     traces = []
     if q.get("plan") is not None or q.get("plan_error"):  # reused plan
         plan, plan_error, plan_usage = q.get("plan"), q.get("plan_error"), EMPTY_USAGE
     else:
-        p = make_plan(q["question"], q["image_ids"], client, temperature=0.0)
+        p = make_plan(
+            q["question"], q["image_ids"], client, prompt=plan_prompt,
+            temperature=temperature, prompt_text=prompt_texts.get("plan"),
+        )
         plan, plan_error, plan_usage = p.plan, p.error, _usage_dict(p.usage)
         traces.append(p.trace)
     record = {"qid": q["qid"], "question": q["question"], "gold": q["gold"], "image_ids": q["image_ids"],
-              "prompt_versions": {"plan": "plan_v1", "reason": prompt, "perception": prompt_version},
-              "params": {"temperature": 0.0, "max_tokens": getattr(client, "max_tokens", None)},
+              "prompt_versions": {"plan": plan_prompt, "reason": prompt, "perception": prompt_version},
+              "params": {"temperature": temperature, "max_tokens": getattr(client, "max_tokens", None)},
               "plan": plan, "plan_error": plan_error, "pred_raw": None, "cited_regions": [],
               "dropped_citations": [], "tool_calls": [], "n_rounds": 0, "abstained": False, "error": None}
     if crop_generate is not None:
@@ -130,8 +136,14 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
         else:
             crop_tool = None
             if crop_generate is not None:
-                crop_tool = make_crop_tool(evidence, crop_generate, image_dir=crop_image_dir)
-            r = reason(q["question"], plan, evidence, client, default_tools(crop_tool), prompt=prompt, temperature=0.0)
+                crop_tool = make_crop_tool(
+                    evidence, crop_generate, image_dir=crop_image_dir, prompt_text=prompt_texts.get("crop"),
+                )
+            r = reason(
+                q["question"], plan, evidence, client, default_tools(crop_tool),
+                prompt=prompt, temperature=temperature, max_rounds=max_rounds,
+                prompt_text=prompt_texts.get("reason"),
+            )
             record.update(pred_raw=r.pred_raw, cited_regions=r.cited_regions, dropped_citations=r.dropped_citations,
                           tool_calls=r.tool_calls, n_rounds=r.n_rounds, abstained=r.abstained, error=r.error)
             reason_usage = _usage_dict(r.usage)

@@ -95,7 +95,8 @@ def _fit_for_model(image, *, upscale: bool):
     return padded
 
 
-def make_crop_tool(evidence: dict[str, dict], generate, *, image_dir: Path | None = None):
+def make_crop_tool(evidence: dict[str, dict], generate, *, image_dir: Path | None = None,
+                   prompt_text: str | None = None):
     """Bind the question's evidence and a reusable Qwen generator to the crop tool."""
 
     def crop_and_ask(args: dict, *, region_id: str) -> dict:
@@ -111,8 +112,8 @@ def make_crop_tool(evidence: dict[str, dict], generate, *, image_dir: Path | Non
             crop = _pdf_crop(source, bbox, size)
 
         with _fit_for_model(crop, upscale=is_image) as view:
-            prompt = CROP_PROMPT.read_text(encoding="utf-8").format(question=args["question"])
-            answer = parse_json(generate(view, prompt))
+            template = CROP_PROMPT.read_text(encoding="utf-8") if prompt_text is None else prompt_text
+            answer = parse_json(generate(view, template.format(question=args["question"])))
         if not isinstance(answer, dict) or not isinstance(answer.get("text"), str):
             raise ValueError("Qwen must return a JSON object with a text string.")
         text = nfc(answer["text"].strip())
@@ -129,12 +130,14 @@ def make_crop_tool(evidence: dict[str, dict], generate, *, image_dir: Path | Non
     return crop_and_ask
 
 
-def qwen_crop_generator(*, model_dir: Path | None = None, gpu: int = 0):
+def qwen_crop_generator(*, model_dir: Path | None = None, gpu: int = 0, revision: str | None = None):
     """Load the FP16 model on the first crop and reuse it for the rest of the run."""
 
     @cache
     def load():
-        return _load_generator(Namespace(model_dir=model_dir, gpu=gpu, max_new_tokens=CROP_MAX_NEW_TOKENS))
+        return _load_generator(Namespace(
+            model_dir=model_dir, gpu=gpu, max_new_tokens=CROP_MAX_NEW_TOKENS, revision=revision,
+        ))
 
     def generate(image, prompt: str) -> str:
         return load()(image, prompt)

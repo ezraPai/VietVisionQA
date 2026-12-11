@@ -52,9 +52,10 @@ def plan_warnings(plan: dict, repeat_warn: int = 6, run_warn: int = 4) -> list[s
 
 
 def plan(question: str, image_ids: list[str], client, *, prompt: str = "plan_v1", max_retries: int = 2,
-         temperature: float | None = None, max_tokens: int | None = None, repeat_warn: int = 6) -> PlanResult:
-    system = load_prompt(prompt)
-    messages = [{"role": "system", "content": system.text},
+         temperature: float | None = None, max_tokens: int | None = None, repeat_warn: int = 6,
+         prompt_text: str | None = None) -> PlanResult:
+    system = load_prompt(prompt).text if prompt_text is None else prompt_text.rstrip("\n")
+    messages = [{"role": "system", "content": system},
                 {"role": "user", "content": f"Image IDs: {json.dumps(image_ids)}\nQuestion: {question}"}]
     allowed = set(image_ids)
 

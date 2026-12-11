@@ -168,7 +168,7 @@ def parse_final(text: str) -> tuple[str, list[str]]:
 
 def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None = None, *,
            prompt: str = "reason_v1", max_rounds: int = 3, temperature: float | None = None,
-           max_tokens: int | None = None) -> ReasonResult:
+           max_tokens: int | None = None, prompt_text: str | None = None) -> ReasonResult:
     """``evidence`` maps image_id -> evidence (see ``load_evidence``); a single evidence dict is accepted too."""
     if plan.get("answerable") is False:
         return ReasonResult(ABSTAIN, abstained=True)
@@ -178,8 +178,8 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
     messages: list[dict] = []
     result = ReasonResult(None)
     try:
-        system = load_prompt(prompt)
-        messages = [{"role": "system", "content": system.text + "\n" + render_evidence(evidence, plan.get("targets", []))},
+        system = load_prompt(prompt).text if prompt_text is None else prompt_text.rstrip("\n")
+        messages = [{"role": "system", "content": system + "\n" + render_evidence(evidence, plan.get("targets", []))},
                     {"role": "user", "content": f"Question: {question}\nPlan: {json.dumps(plan, ensure_ascii=False)}"}]
         defs = [d for d in tool_definitions() if d["function"]["name"] in tools]
         base = {k: v for k, v in (("temperature", temperature), ("max_tokens", max_tokens)) if v is not None}
