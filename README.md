@@ -145,10 +145,13 @@ The gate uses 50 fixed questions from `course_300`. Sampling uses seed 42 and pr
 python -m src.eval.compare_gate --baseline-only
 ```
 
-Run E-03 with `configs/reasoned_answer_gate.yaml` on a CUDA GPU, using your OpenRouter key and a spend cap. Once both result files are saved under `results/E-03/`, generate the paired table.
+Run E-03 with `configs/reasoned_answer_gate.yaml` on a CUDA GPU, using your OpenRouter key and a spend cap. Once both result files are saved under `results/E-03/`, you can print each paired table. The formatter rerun uses a separate config and run hash.
 
 ```sh
-python -m src.eval.compare_gate --output results/T-021/summary.md
+python -m src.eval.compare_gate
+python -m src.eval.compare_gate --config configs/reasoned_answer_gate_t020.yaml
 ```
+
+[Combined gate summary](results/T-021/summary.md)
 
 The comparison validates the exact question IDs, question text, gold answers, and result/trace pairs before scoring.

@@ -2,6 +2,8 @@
 
 On the same 50 questions, B3 scored **48.41% mean ANLS** and B1 scored **61.86%**. B3 won 11 pairs, tied 25, and lost 14. The largest loss was on the 12 non-extractive questions, where B3 scored 12.50% and B1 scored 65.46%. The original gate remains the record of that run. [Paired results](summary.md)
 
+The live T-020 rerun scored 62.80% on the same gate, including 86.46% on non-extractive questions. Five token-limit failures remained. T-029 tracks the comparison on fresh questions. [Updated gate summary](summary.md)
+
 ## What the gate exposed
 
 | Finding | Evidence | Follow-up |

@@ -22,7 +22,8 @@ DEFAULT_CONFIG = ROOT / "configs/reasoned_answer.yaml"
 
 def result_from_reasoning(raw: dict, run: RunConfig) -> dict:
     """Map the reasoner record to the frozen evaluation schema."""
-    prediction = raw["pred_raw"] or ""
+    prediction_key = "pred" if run.settings.get("answer_formatter") == "t020" else "pred_raw"
+    prediction = raw[prediction_key] or ""
     usage = raw["usage"]["total"]
     tool_calls = []
     unknown = []
