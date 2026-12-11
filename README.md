@@ -106,3 +106,5 @@ python -m src.agent.reason_run --prompt reason_v2 --plans-from results/T-016/ans
 ```
 
 Check the saved answers and traces for a successful `crop_and_ask` result with `origin: crop`. A final answer that uses the new region can cite its `_cNN` ID.
+
+On Kaggle, use [notebooks/vietvisionqa-crop-and-ask-6q.ipynb](notebooks/vietvisionqa-crop-and-ask-6q.ipynb) with a dataset that holds `requirements-crop-and-ask.txt`, `src/`, `prompts/`, `schemas/`, the two T-016 `reason_v2` answers files and the six `perc_v1` evidence files it lists. Results and analysis are in [results/T-017/summary.md](results/T-017/summary.md).

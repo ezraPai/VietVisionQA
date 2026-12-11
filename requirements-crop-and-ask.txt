@@ -1,0 +1,7 @@
+# CUDA-enabled PyTorch is provided by the Kaggle GPU image.
+accelerate>=1.0,<2
+httpx>=0.28,<1
+jsonschema>=4.18,<5
+Pillow>=10.1
+PyMuPDF>=1.24,<2
+transformers>=4.57.1,<6

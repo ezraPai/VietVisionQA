@@ -1,0 +1,24 @@
+{
+  "args": {
+    "image_id": "crop-fixture_p000",
+    "bbox": [
+      66,
+      95,
+      330,
+      168
+    ],
+    "question": "What number is printed after TOTAL?"
+  },
+  "result": {
+    "region_id": "crop-fixture_p000_c01",
+    "kind": "text",
+    "bbox": [
+      66,
+      95,
+      330,
+      168
+    ],
+    "text": "42",
+    "origin": "crop"
+  }
+}
