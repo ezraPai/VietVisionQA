@@ -108,3 +108,15 @@ python -m src.agent.reason_run --prompt reason_v2 --plans-from results/T-016/ans
 Check the saved answers and traces for a successful `crop_and_ask` result with `origin: crop`. A final answer that uses the new region can cite its `_cNN` ID.
 
 On Kaggle, use [notebooks/vietvisionqa-crop-and-ask-6q.ipynb](notebooks/vietvisionqa-crop-and-ask-6q.ipynb) with a dataset that holds `requirements-crop-and-ask.txt`, `src/`, `prompts/`, `schemas/`, the two T-016 `reason_v2` answers files and the six `perc_v1` evidence files it lists. Results and analysis are in [results/T-017/summary.md](results/T-017/summary.md).
+
+## T-018 PDF evidence
+
+The demo folder contains a digital mock invoice and an image-only scan of the same invoice. Run both PDFs with the existing Qwen checkpoint from the repository root.
+
+```sh
+python -m src.perception.pdf data/demo/invoice-digital.pdf data/demo/invoice-scanned.pdf --model-dir /path/to/qwen-checkpoint
+```
+
+The default is 144 DPI and `perc_v2`. Each page is saved under `cache/evidence/perc_v2/` with its zero-based page index, source path and render DPI. For another DPI use `--dpi`. Use `--doc-id` for a single PDF whose file stem has spaces or shares an ID with another PDF.
+
+Qwen supplies the layout. A region gets `origin: pdf_text_layer` when its box reliably matches readable embedded words. The `perc_v2` summary reads the merged text. Scanned pages and pages with garbled text use Qwen's transcription. The crop tool uses the same source path and page metadata to re-render a clip at 400 DPI. For the mock invoices, check the total `1.250.000 VND` and its bounding box.

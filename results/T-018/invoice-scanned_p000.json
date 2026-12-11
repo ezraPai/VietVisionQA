@@ -1,0 +1,136 @@
+{
+  "image_id": "invoice-scanned_p000",
+  "source": {
+    "type": "pdf",
+    "path": "data/demo/invoice-scanned.pdf",
+    "page": 0,
+    "dpi": 144
+  },
+  "width": 900,
+  "height": 1080,
+  "summary": "This is a sample invoice titled \"HÓA ĐƠN MẪU\" (Sample Invoice), numbered VV-001, dated 11/12/2026. The seller is \"Cửa hàng Mẫu\" (Sample Store), and the buyer is \"Khách hàng Thử nghiệm\" (Test Customer). The invoice lists one item: \"Bộ tài liệu mẫu\" (Sample Document Set), with a quantity of 2 units and a total price of 1.250.000 VND. The total amount to be paid is 1.250.000 VND. The document is marked as \"Tài liệu thử nghiệm VietVisionQA. Dữ liệu giả lập.\" (VietVisionQA Test Material. Simulated Data.) and is labeled as \"Trang 1\" (Page 1).",
+  "regions": [
+    {
+      "region_id": "invoice-scanned_p000_r01",
+      "kind": "title",
+      "bbox": [
+        66,
+        90,
+        434,
+        143
+      ],
+      "text": "HÓA ĐƠN MẪU",
+      "origin": "vlm"
+    },
+    {
+      "region_id": "invoice-scanned_p000_r02",
+      "kind": "text",
+      "bbox": [
+        66,
+        170,
+        286,
+        200
+      ],
+      "text": "Số hóa đơn VV-001",
+      "origin": "vlm"
+    },
+    {
+      "region_id": "invoice-scanned_p000_r03",
+      "kind": "text",
+      "bbox": [
+        66,
+        213,
+        324,
+        243
+      ],
+      "text": "Ngày lập 11/12/2026",
+      "origin": "vlm"
+    },
+    {
+      "region_id": "invoice-scanned_p000_r04",
+      "kind": "text",
+      "bbox": [
+        66,
+        295,
+        358,
+        325
+      ],
+      "text": "Bên bán Cửa hàng Mẫu",
+      "origin": "vlm"
+    },
+    {
+      "region_id": "invoice-scanned_p000_r05",
+      "kind": "text",
+      "bbox": [
+        66,
+        338,
+        459,
+        368
+      ],
+      "text": "Bên mua Khách hàng Thử nghiệm",
+      "origin": "vlm"
+    },
+    {
+      "region_id": "invoice-scanned_p000_r06",
+      "kind": "table",
+      "bbox": [
+        66,
+        424,
+        832,
+        572
+      ],
+      "text": "Mặt hàng | Số lượng | Thành tiền\nBộ tài liệu mẫu | 2 | 1.250.000 VND",
+      "origin": "vlm"
+    },
+    {
+      "region_id": "invoice-scanned_p000_r07",
+      "kind": "text",
+      "bbox": [
+        66,
+        626,
+        331,
+        659
+      ],
+      "text": "Tổng thanh toán",
+      "origin": "vlm"
+    },
+    {
+      "region_id": "invoice-scanned_p000_r08",
+      "kind": "text",
+      "bbox": [
+        597,
+        626,
+        803,
+        659
+      ],
+      "text": "1.250.000 VND",
+      "origin": "vlm"
+    },
+    {
+      "region_id": "invoice-scanned_p000_r09",
+      "kind": "other",
+      "bbox": [
+        66,
+        877,
+        507,
+        905
+      ],
+      "text": "Tài liệu thử nghiệm VietVisionQA. Dữ liệu giả lập.",
+      "origin": "vlm"
+    },
+    {
+      "region_id": "invoice-scanned_p000_r10",
+      "kind": "other",
+      "bbox": [
+        762,
+        877,
+        832,
+        905
+      ],
+      "text": "Trang 1",
+      "origin": "vlm"
+    }
+  ],
+  "model": "Qwen/Qwen3-VL-4B-Instruct",
+  "prompt_version": "perc_v2"
+}

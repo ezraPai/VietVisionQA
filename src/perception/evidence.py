@@ -2,6 +2,7 @@
 
 import json
 import re
+from collections.abc import Callable
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from unicodedata import normalize
@@ -90,18 +91,22 @@ def parse_evidence(
 
 
 def read_cached_evidence(
-    path: Path, image_id: str, source_path: str, *, prompt_version: str = PROMPT_VERSION
+    path: Path, image_id: str, source_path: str, *, prompt_version: str = PROMPT_VERSION,
+    source: dict | None = None,
 ) -> dict | None:
+    if source is None:
+        source = {"type": "image", "path": source_path, "page": None, "dpi": None}
     try:
         evidence = json.loads(path.read_text(encoding="utf-8"))
         _validate(evidence)
+        if source["type"] == "pdf" and path.stat().st_mtime_ns < (ROOT / source_path).stat().st_mtime_ns:
+            return None
     except (FileNotFoundError, ValueError, ValidationError):
         return None
 
     if (
         evidence["image_id"] == image_id
-        and evidence["source"]["type"] == "image"
-        and evidence["source"]["path"] == source_path
+        and evidence["source"] == source
         and evidence["model"] == MODEL_ID
         and evidence["prompt_version"] == prompt_version
     ):
@@ -175,6 +180,8 @@ def perceive(
     retries: int = 2,
     split_failed_views: bool = False,
     prompt_version: str = PROMPT_VERSION,
+    source: dict | None = None,
+    refine_regions: Callable[[list[dict]], list[dict]] | None = None,
 ) -> dict:
     """Load one image on demand and cache a validated reply.
 
@@ -182,6 +189,7 @@ def perceive(
     supplies the decoded Qwen reply. For perc_v2, generate(None, prompt) supplies
     a final text-only summary. On a cache hit, neither callback runs.
     split_failed_views enables one overlapping split after a view exhausts its retries.
+    PDF callers supply source metadata and can refine regions before the summary.
     """
     if not image_id or "/" in image_id or "\\" in image_id:
         raise ValueError("image_id must be a non-empty filename stem.")
@@ -190,7 +198,11 @@ def perceive(
     if prompt_version not in PROMPT_VERSIONS:
         raise ValueError(f"Unknown perception prompt version: {prompt_version}")
     cache_path = cache_root / prompt_version / f"{image_id}.json"
-    cached = read_cached_evidence(cache_path, image_id, source_path, prompt_version=prompt_version)
+    if source is not None and source.get("path") != source_path:
+        raise ValueError("The source metadata must refer to source_path.")
+    cached = read_cached_evidence(
+        cache_path, image_id, source_path, prompt_version=prompt_version, source=source,
+    )
     if cached is not None:
         return cached
 
@@ -251,6 +263,10 @@ def perceive(
             summary=" ".join(dict.fromkeys(summaries)),
             regions=regions,
         )
+    if source is not None:
+        evidence["source"] = source
+    if refine_regions is not None:
+        evidence["regions"] = refine_regions(evidence["regions"])
     if prompt_version == TWO_PASS_PROMPT_VERSION:
         evidence["summary"] = _summarize_regions(evidence, generate=generate, retries=retries)
 

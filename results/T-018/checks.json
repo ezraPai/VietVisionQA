@@ -1,0 +1,50 @@
+{
+  "invoice-digital.pdf": {
+    "image_id": "invoice-digital_p000",
+    "expected_total": "1.250.000 VND",
+    "expected_origin": "pdf_text_layer",
+    "matching_region": {
+      "region_id": "invoice-digital_p000_r08",
+      "kind": "text",
+      "bbox": [
+        597,
+        626,
+        804,
+        659
+      ],
+      "text": "1.250.000 VND",
+      "origin": "pdf_text_layer"
+    },
+    "currency_matches": true,
+    "summary_present": true,
+    "passed": true,
+    "crop_400_dpi_size": [
+      576,
+      93
+    ]
+  },
+  "invoice-scanned.pdf": {
+    "image_id": "invoice-scanned_p000",
+    "expected_total": "1.250.000 VND",
+    "expected_origin": "vlm",
+    "matching_region": {
+      "region_id": "invoice-scanned_p000_r08",
+      "kind": "text",
+      "bbox": [
+        597,
+        626,
+        803,
+        659
+      ],
+      "text": "1.250.000 VND",
+      "origin": "vlm"
+    },
+    "currency_matches": true,
+    "summary_present": true,
+    "passed": true,
+    "crop_400_dpi_size": [
+      573,
+      93
+    ]
+  }
+}
