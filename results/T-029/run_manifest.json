@@ -1,0 +1,56 @@
+{
+  "original_gate": {
+    "B1": {
+      "hash": "abc0e4da",
+      "complete": true
+    },
+    "B3 baseline": {
+      "hash": "8153d0ea",
+      "complete": true,
+      "prompt_sha256": {
+        "plan": "30b30c7a2ecb2dffdbfeaf9fdcd8081d2ca4b68a99acb54c1b1bb37d8f0c3fb8",
+        "reason": "89d19bba33c213eaec1bfde09a892eb62accb5c30f785971021e983e5e2c1891",
+        "crop": "cb8594fe493cc7a15a1fb1fa29bf29f4b815334f539493d437643d5f8934f46a",
+        "finalize": "d1c4d07531ed1e012c3b310fa5d7572b73b6a104e8ca82ff640255d4d1d9012c"
+      }
+    },
+    "B3 with verify": {
+      "hash": "c54ac24c",
+      "complete": true,
+      "prompt_sha256": {
+        "plan": "30b30c7a2ecb2dffdbfeaf9fdcd8081d2ca4b68a99acb54c1b1bb37d8f0c3fb8",
+        "reason": "89d19bba33c213eaec1bfde09a892eb62accb5c30f785971021e983e5e2c1891",
+        "crop": "cb8594fe493cc7a15a1fb1fa29bf29f4b815334f539493d437643d5f8934f46a",
+        "finalize": "d1c4d07531ed1e012c3b310fa5d7572b73b6a104e8ca82ff640255d4d1d9012c",
+        "verify": "be7f17c99fd3991b0b7f0bcf467c93a6ce9bb50e36df07051f402e4f58aedaae"
+      }
+    }
+  },
+  "fresh_validation": {
+    "B1": {
+      "hash": "abc0e4da",
+      "complete": true
+    },
+    "B3 baseline": {
+      "hash": "3de79e9d",
+      "complete": true,
+      "prompt_sha256": {
+        "plan": "30b30c7a2ecb2dffdbfeaf9fdcd8081d2ca4b68a99acb54c1b1bb37d8f0c3fb8",
+        "reason": "89d19bba33c213eaec1bfde09a892eb62accb5c30f785971021e983e5e2c1891",
+        "crop": "cb8594fe493cc7a15a1fb1fa29bf29f4b815334f539493d437643d5f8934f46a",
+        "finalize": "d1c4d07531ed1e012c3b310fa5d7572b73b6a104e8ca82ff640255d4d1d9012c"
+      }
+    },
+    "B3 with verify": {
+      "hash": "e60c144c",
+      "complete": true,
+      "prompt_sha256": {
+        "plan": "30b30c7a2ecb2dffdbfeaf9fdcd8081d2ca4b68a99acb54c1b1bb37d8f0c3fb8",
+        "reason": "89d19bba33c213eaec1bfde09a892eb62accb5c30f785971021e983e5e2c1891",
+        "crop": "cb8594fe493cc7a15a1fb1fa29bf29f4b815334f539493d437643d5f8934f46a",
+        "finalize": "d1c4d07531ed1e012c3b310fa5d7572b73b6a104e8ca82ff640255d4d1d9012c",
+        "verify": "be7f17c99fd3991b0b7f0bcf467c93a6ce9bb50e36df07051f402e4f58aedaae"
+      }
+    }
+  }
+}

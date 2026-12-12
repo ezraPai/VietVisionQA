@@ -3,7 +3,7 @@
 import hashlib
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
@@ -18,6 +18,7 @@ class RunConfig:
     question_ids: list[str]
     prompt_texts: dict[str, str]
     config_hash: str
+    fixed_plans: dict[str, dict] = field(default_factory=dict)
 
 
 def _sha256(text: str) -> str:
@@ -53,5 +54,16 @@ def load_run(path: Path, *, root: Path = ROOT) -> RunConfig:
     resolved = {
         **settings, "prompt_sha256": prompt_digest, "question_manifest_sha256": _sha256(manifest),
     }
+    if "question_file" in settings["dataset"]:
+        source = root / settings["dataset"]["question_file"]
+        resolved["question_file_sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
+    fixed_plans = {}
+    if "fixed_plans" in settings:
+        raw_plans = (root / settings["fixed_plans"]).read_text(encoding="utf-8")
+        fixed_plans = json.loads(raw_plans)
+        if (not isinstance(fixed_plans, dict) or set(fixed_plans) != set(ids)
+                or any(not isinstance(plan, dict) for plan in fixed_plans.values())):
+            raise ValueError("Fixed plans must contain one plan object for every configured question ID.")
+        resolved["fixed_plans_sha256"] = _sha256(raw_plans)
     digest = _sha256(json.dumps(resolved, sort_keys=True, separators=(",", ":")))[:8]
-    return RunConfig(settings, ids, texts, digest)
+    return RunConfig(settings, ids, texts, digest, fixed_plans)

@@ -7,9 +7,11 @@ from pathlib import Path
 import sys
 
 from src.agent.llm import Budget, BudgetExceeded, OpenRouterClient, load_env
+from src.agent.planner import PLAN_VALIDATOR
 from src.agent.reason_run import run_question
 from src.agent.reasoner import INPUT_VALIDATORS, load_evidence
 from src.eval.metrics import anls
+from src.eval.parallel import evaluate, serial_generator
 from src.eval.questions import load_questions
 from src.eval.run_config import ROOT, RunConfig, load_run
 from src.eval.run_output import RunOutput, open_checkpoint, print_scores
@@ -62,6 +64,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--results-dir", type=Path, default=ROOT / "results")
     parser.add_argument("--budget", type=float, help="OpenRouter spend cap in USD for this invocation.")
+    parser.add_argument("--workers", type=int, default=1, help="Concurrent questions. GPU crops stay serial.")
     parser.add_argument("--limit", type=int, help="Process at most this many pending questions.")
     parser.add_argument("--crop-model-dir", type=Path, help="Local checkpoint for the configured Qwen revision.")
     parser.add_argument("--crop-image-dir", type=Path, help="Read crop source JPEGs from this folder.")
@@ -70,6 +73,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.limit is not None and args.limit < 1:
         parser.error("--limit must be positive.")
+    if args.workers < 1:
+        parser.error("--workers must be positive.")
     if args.crop_gpu < 0:
         parser.error("--crop-gpu must be non-negative.")
 
@@ -77,6 +82,8 @@ def main(argv: list[str] | None = None) -> int:
     config = run.settings
     if config["system"] != "B3":
         parser.error("Use a B3 config for the reasoned-answer runner.")
+    for plan in run.fixed_plans.values():
+        PLAN_VALIDATOR.validate(plan)
     output = RunOutput(run, args.results_dir)
     total = len(run.question_ids)
     print(f"{output.exp_id} {run.config_hash}: {total} question IDs.", flush=True)
@@ -104,6 +111,12 @@ def main(argv: list[str] | None = None) -> int:
     selection = config.get("evidence_selection")
     if selection not in (None, "targets_v1"):
         parser.error("evidence_selection must be omitted or targets_v1.")
+    verify = prompts.get("verify")
+    verify_tokens = config.get("verify_max_tokens", 4096)
+    if verify is not None and (type(verify_tokens) is not int or verify_tokens < 1):
+        parser.error("verify_max_tokens must be a positive integer when prompts.verify is set.")
+    if verify is None and "verify_max_tokens" in config:
+        parser.error("verify_max_tokens needs prompts.verify.")
     rounds = config["max_rounds"]
     if prompts.get("crop") != CROP_PROMPT_VERSION:
         parser.error(f"The current crop tool uses {CROP_PROMPT_VERSION}.")
@@ -124,29 +137,39 @@ def main(argv: list[str] | None = None) -> int:
                  "image_ids": [dataset_image_id(row.filename)]}
                 for row in (selected[qid] for qid in attempted)
             ]
+            for question in questions:
+                fixed = run.fixed_plans.get(question["qid"])
+                if fixed is not None:
+                    if not set(fixed["images_needed"]) <= set(question["image_ids"]):
+                        raise ValueError(f"Fixed plan points to the wrong image for {question['qid']}.")
+                    question["plan"] = fixed
             evidence_ids = list(dict.fromkeys(image for question in questions for image in question["image_ids"]))
             load_evidence(evidence_ids, config["evidence"])
             crop_generate = qwen_crop_generator(
                 model_dir=args.crop_model_dir, gpu=args.crop_gpu, revision=config["crop_model_revision"],
                 load_on_cpu=crop_recovery,
             )
+            if args.workers > 1:
+                crop_generate = serial_generator(crop_generate)
             budget = Budget(args.budget)
             with closing(OpenRouterClient(
                 load_env(), model=model["id"], temperature=model["temperature"],
                 max_tokens=model["max_tokens"], budget=budget,
             )) as client:
+                def infer(question):
+                    return run_question(
+                        question, client, prompts["reason"], config["evidence"],
+                        crop_generate=crop_generate, crop_image_dir=args.crop_image_dir,
+                        plan_prompt=prompts["plan"], temperature=model["temperature"],
+                        max_rounds=rounds, prompt_texts=run.prompt_texts, crop_recovery=crop_recovery,
+                        finalize=finalize, finalize_max_tokens=finalize_tokens,
+                        evidence_selection=selection, verify=verify, verify_max_tokens=verify_tokens,
+                    )
+
                 try:
-                    for question in questions:
-                        raw, trace = run_question(
-                            question, client, prompts["reason"], config["evidence"],
-                            crop_generate=crop_generate, crop_image_dir=args.crop_image_dir,
-                            plan_prompt=prompts["plan"], temperature=model["temperature"],
-                            max_rounds=rounds, prompt_texts=run.prompt_texts, crop_recovery=crop_recovery,
-                            finalize=finalize, finalize_max_tokens=finalize_tokens,
-                            evidence_selection=selection,
-                        )
+                    for raw, trace in evaluate(questions, infer, args.workers):
                         output.save(database, result_from_reasoning(raw, run), trace)
-                        print(f"Saved {question['qid']}. Spend this invocation: {budget.spent:.5f} USD.", flush=True)
+                        print(f"Saved {raw['qid']}. Spend this invocation: {budget.spent:.5f} USD.", flush=True)
                 except BudgetExceeded as error:
                     print(f"Budget stop: {error}", file=sys.stderr)
                     return 1

@@ -1,6 +1,9 @@
 """Load selected single-image questions from the pinned benchmark."""
 
 from dataclasses import dataclass
+import json
+
+from src.eval.run_config import ROOT
 
 
 @dataclass(frozen=True)
@@ -12,6 +15,21 @@ class Question:
 
 
 def load_questions(dataset: dict, ids: list[str]) -> dict[str, Question]:
+    if "question_file" in dataset:
+        records = json.loads((ROOT / dataset["question_file"]).read_bytes())
+        by_id = {row["qid"]: row for row in records}
+        if len(by_id) != len(records):
+            raise ValueError("Duplicate IDs in the question file.")
+        selected = {}
+        for qid in ids:
+            row = by_id[qid]
+            filename = row["filename"]
+            if ("/" in filename or chr(92) in filename or not filename.lower().endswith((".jpg", ".jpeg"))
+                    or not row["question"].strip() or not row["answer"].strip()):
+                raise ValueError(f"Invalid question file entry for {qid}.")
+            selected[qid] = Question(qid, filename, row["question"], row["answer"])
+        return selected
+
     from datasets import load_dataset
 
     rows = load_dataset(

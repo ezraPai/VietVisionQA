@@ -122,8 +122,8 @@ def _clean(value):
     return value
 
 
-def calculate(expression: str) -> int | float:
-    """Evaluate an arithmetic expression. Raises CalculateError with a readable message."""
+def parse_expression(expression: str) -> ast.Expression:
+    """Parse a bounded expression using the calculator notation."""
     if not isinstance(expression, str) or not expression.strip():
         raise CalculateError("expression must be a non-empty string")
     if len(expression) > MAX_LENGTH:
@@ -135,7 +135,12 @@ def calculate(expression: str) -> int | float:
         raise CalculateError(f"not a valid arithmetic expression: {exc.msg}") from None
     if sum(1 for _ in ast.walk(tree)) > MAX_NODES:
         raise CalculateError(f"expression has more than {MAX_NODES} parts")
-    return _clean(_evaluate(tree))
+    return tree
+
+
+def calculate(expression: str) -> int | float:
+    """Evaluate an arithmetic expression. Raises CalculateError with a readable message."""
+    return _clean(_evaluate(parse_expression(expression)))
 
 
 def calculate_tool(args) -> dict:

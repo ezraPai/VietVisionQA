@@ -131,7 +131,8 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
                  max_rounds: int = 3, prompt_texts: dict[str, str] | None = None,
                  crop_recovery: bool = False, finalize: str | None = None,
                  finalize_max_tokens: int | None = None, crop_tool=None,
-                 evidence_selection: str | None = None) -> tuple[dict, dict]:
+                 evidence_selection: str | None = None, verify: str | None = None,
+                 verify_max_tokens: int = 4096, evidence_override: dict | None = None) -> tuple[dict, dict]:
     """Return (answers record, traces record). Never raises, except BudgetExceeded.
 
     ``finalize`` names a prompt (e.g. ``finalize_v1``) and switches on the T-024 answer-only step;
@@ -167,12 +168,17 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
     if evidence_selection:
         record["prompt_versions"]["evidence_selection"] = evidence_selection
         record["evidence_selection"] = None
+    if verify:
+        record["prompt_versions"]["verify"] = verify
+        record["params"]["verify_max_tokens"] = verify_max_tokens
+    verification = None
     reason_usage, finalize_usage = EMPTY_USAGE, EMPTY_USAGE
     if plan is None:
         record["error"] = f"plan failed: {plan_error}"
     else:
         try:
-            evidence = load_evidence(plan["images_needed"], prompt_version)
+            evidence = (load_evidence(plan["images_needed"], prompt_version) if evidence_override is None
+                        else {image_id: evidence_override[image_id] for image_id in plan["images_needed"]})
         except EvidenceError as exc:
             record["error"] = str(exc)
         else:
@@ -187,6 +193,8 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
                 prompt_text=prompt_texts.get("reason"), stop_after_crop_failure=crop_recovery,
                 finalize_text=finalize_text, finalize_max_tokens=finalize_max_tokens,
                 evidence_selection=evidence_selection,
+                verify_text=(prompt_texts.get("verify") or load_prompt(verify).text) if verify else None,
+                verify_max_tokens=verify_max_tokens,
             )
             if evidence_selection:
                 record["evidence_selection"] = r.evidence_selection
@@ -202,12 +210,18 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
             traces.append(r.trace)
             if r.fallback_trace is not None:
                 traces.append(r.fallback_trace)
+            if r.verification_trace is not None:
+                traces.append(r.verification_trace)
+            verification = r.verification
     record["usage"] = {"plan": plan_usage, "reason": reason_usage, "total": _sum_usage(plan_usage, reason_usage)}
     if finalize_text is not None:  # already inside ``reason``; not added to the total again
         record["usage"]["finalize"] = finalize_usage
     record["latency_s"] = record["usage"]["total"]["latency_s"]  # time spent in API calls
     record["wall_s"] = round(time.perf_counter() - wall, 3)
-    return record, {"qid": q["qid"], "calls": traces}
+    saved_trace = {"qid": q["qid"], "calls": traces}
+    if verification is not None:
+        saved_trace["verification"] = verification
+    return record, saved_trace
 
 
 def run(questions: list[dict], client, prompt: str, prompt_version: str, path: Path, *,
