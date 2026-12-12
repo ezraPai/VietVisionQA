@@ -1,6 +1,6 @@
 # T-027 perception evidence review
 
-**Use `perc_v2` for B3 in T-029.** The review below explains the quality trade-offs. The combined validation cache covers 35 of 81 evaluation images. The remaining 46 are pending.
+**Use `perc_v1` for B3 in T-029.** The paired development review is complete. The existing `perc_v1` cache has verified evidence for all 81 validation images. The `perc_v2` trial produced 49 valid records across those cohorts.
 
 ## Review
 
@@ -28,24 +28,20 @@ The saved v2 review logged CUDA out-of-memory failures for `vig_1018` and `vig_1
 
 [T-010 review notes](../review_t010_v1/feedback.md) · [T-017 development replay](../T-017/summary.md) · [Frozen T-028 split](../T-028/summary.md)
 
-## T-029 cache plan
+## T-029 evidence selection
 
-The selected `perc_v2` cache must cover both frozen cohorts. There are **81 distinct images** across the original 50 questions and fresh 50 questions. The cache notebook selects these images from the saved question labels and uses the existing two-pass perception pipeline. Each valid record goes under `cache/evidence/perc_v2/`.
+Set `evidence: perc_v1` in the frozen B3 configuration. The original gate has **46/46** valid images and the fresh validation set has **35/35**. All 192 test images also passed the cache checks. The original T-021 gate and the revised B3 regression replay use the same perception version.
 
-A complete cache has **46/46 original gate images** and **35/35 fresh images**. The Kaggle export records coverage and generation settings, including the Qwen revision, prompt hashes, token limit, and image pixel cap. Use the same generation settings when resuming.
+## Partial `perc_v2` validation trial
 
-The revised B3 run changes the evidence version as well as the B3 pipeline. Record `evidence: perc_v2` in the frozen T-029 configuration and interpret its comparison to the historical `perc_v1` run as a comparison of the combined changes.
-
-## Imported validation cache
-
-| Set | Valid `perc_v2` | Required | Remaining |
+| Set | Valid `perc_v2` | Cohort images | Missing `perc_v2` |
 | --- | ---: | ---: | ---: |
-| T-021 original gate | 23 | 46 | 23 |
-| T-028 fresh validation | 12 | 35 | 23 |
-| Total | 35 | 81 | 46 |
+| T-021 original gate | 26 | 46 | 20 |
+| T-028 fresh validation | 23 | 35 | 12 |
+| Total | 49 | 81 | 32 |
 
-The second export added 25 records to the 10 previously imported records. Its generation settings match the first export. Verification checked the pinned source URLs, image dimensions, region bounds, and prompt version.
+The latest cumulative export contains 49 valid records. It uses the same generation settings as the earlier exports. It added 14 records to the 35 previously reported. Verification checked the pinned source URLs, image dimensions, region bounds, and prompt version.
 
-The combined log records six CUDA out-of-memory attempts across five images. A later attempt recovered `vig_1302`. Four images with logged GPU memory failures are still pending: `vig_16707`, `vig_18174`, `vig_18784`, and `vig_19138`.
+The combined log records 16 CUDA out-of-memory attempts across 7 images. Later attempts recovered `vig_1302`. Images with a GPU memory failure and no saved v2 record include `vig_16707`, `vig_18174`, `vig_18784`, `vig_19138`, `vig_402`, `vig_5016`.
 
 [Coverage and missing IDs](coverage.json) · [Generation settings](generation_settings.json) · [Batch failure log](evidence_cache_failures.jsonl)
