@@ -171,7 +171,7 @@ textarea { font: inherit; font-size: 1rem; width: 100%; min-height: 64px; resize
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
-  var data = [], cur = null, hot = null, curPage = 0, live = false, liveN = 0, busy = false;
+  var data = [], cur = null, hot = null, curPage = 0, live = false, gpu = false, liveN = 0, busy = false;
   var $ = function (id) { return document.getElementById(id); };
 
   function h(tag, attrs, kids) {
@@ -299,7 +299,7 @@ textarea { font: inherit; font-size: 1rem; width: 100%; min-height: 64px; resize
 
     var crops = (rec ? rec.tool_calls : []).filter(function (c) { return c.tool === "crop_and_ask"; });
     var cbox = $("crops"); clear(cbox);
-    if (!crops.length) cbox.appendChild(h("p", { "class": "muted", text: "Không dùng bước này. Công cụ cắt ảnh cần GPU nên chưa chạy trong các ví dụ này." }));
+    if (!crops.length) cbox.appendChild(h("p", { "class": "muted", text: gpu ? "Không dùng bước này." : "Không dùng bước này. Công cụ cắt ảnh cần GPU." }));
     else crops.forEach(function (c) {
       cbox.appendChild(h("p", { "class": "muted", text: "bbox " + JSON.stringify(c.args.bbox) + " — " + (c.result.error ? "lỗi: " + c.result.error : c.result.text) }));
     });
@@ -347,9 +347,11 @@ textarea { font: inherit; font-size: 1rem; width: 100%; min-height: 64px; resize
     return api("/api/health", ctl ? { signal: ctl.signal } : {}).then(function (j) {
       clearTimeout(timer);
       if (!j.ok) return;
-      live = true;
+      live = true; gpu = !!j.gpu;
       $("mode").textContent = "Đang nối backend local"; $("mode").className = "mode on";
-      $("mode-note").textContent = "Đang chạy với API Python trên máy này: hỏi câu mới gọi B3 thật qua OpenRouter (giới hạn $" + j.budget_usd + " mỗi lần chạy server). Ảnh tải lên chỉ trả lời được nếu đã có evidence trong cache.";
+      $("mode-note").textContent = "Đang chạy với API Python trên máy này: hỏi câu mới gọi B3 thật qua OpenRouter (giới hạn $" + j.budget_usd + " mỗi lần chạy server). " + (gpu
+        ? "GPU đang bật: B3 được cắt ảnh để đọc lại (crop_and_ask), ảnh tải lên chạy perception trước (1–2 phút mỗi trang)."
+        : "Chưa bật GPU: không cắt ảnh, ảnh tải lên chỉ trả lời được nếu đã có evidence trong cache.");
       $("live").hidden = false;
       render();
     }).catch(function () { clearTimeout(timer); });
@@ -382,13 +384,13 @@ textarea { font: inherit; font-size: 1rem; width: 100%; min-height: 64px; resize
   $("upload").addEventListener("change", function () {
     var f = $("upload").files[0];
     if (!f || busy) return;
-    setBusy(true); setStatus("loading", "Đang đọc " + f.name + "…");
+    setBusy(true); setStatus("loading", "Đang đọc " + f.name + (gpu ? "… nếu chưa có evidence, perception chạy trên GPU (1–2 phút mỗi trang)." : "…"));
     api("/api/upload", { method: "POST", headers: { "X-Filename": encodeURIComponent(f.name), "Content-Type": "application/octet-stream" }, body: f })
       .then(function (j) {
         liveN++;
         addLive({ id: "live_" + liveN, live: true, title: f.name, kind: /\.pdf$/i.test(f.name) ? "pdf" : "image", question: "", pages: j.pages, B3: null, B1: undefined });
         var ok = j.pages.filter(function (p) { return p.evidence; }).length;
-        setStatus(ok ? "" : "error", "Đã đọc " + j.pages.length + " trang; " + ok + " trang có evidence." + (ok ? " Nhập câu hỏi rồi bấm Hỏi B3." : " B3 chưa trả lời được trên file này (cần chạy perception trên GPU)."));
+        setStatus(ok ? "" : "error", "Đã đọc " + j.pages.length + " trang; " + ok + " trang có evidence." + (j.note ? " " + j.note : "") + (ok ? " Nhập câu hỏi rồi bấm Hỏi B3." : gpu ? "" : " B3 chưa trả lời được trên file này (cần chạy perception trên GPU)."));
       }, function (e) { setStatus("error", e.message); })
       .then(function () { setBusy(false); $("upload").value = ""; });
   });

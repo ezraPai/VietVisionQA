@@ -1,29 +1,35 @@
-"""Real backend facade for the demo UI (C10, T-040). Same functions and shapes as ``fake_backend``.
+"""Backend facade for the demo page (C10, T-040): B3, cached evidence, and the Qwen3-VL GPU parts.
 
 What runs where:
   B3   planner + reasoner over OpenRouter (``reason_run.run_question``) on cached evidence in
-       ``cache/evidence/<version>/``. Perception does not run here (it needs the Qwen3-VL GPU),
-       so a page without cached evidence raises ``evidence_missing``.
-  crop ``crop_and_ask`` needs the same GPU. Without it the tool answers with its error and the
-       reasoner carries on with the evidence it has.
-  B1   Qwen3-VL direct answer, also GPU only. Only answers saved in ``results/E-01`` are served
-       (same image, same question); anything else raises ``b1_unavailable``.
+       ``cache/evidence/<version>/``. A page without cached evidence raises ``evidence_missing``.
+  GPU  only when VVQA_CROP_MODEL_DIR names a Qwen3-VL-4B checkpoint. One FP16 model is loaded on
+       first use and shared by:
+         crop        ``crop_and_ask`` inside B3. Off: the tool returns its error, B3 carries on.
+         perception  ``perceive_pages`` for uploads without evidence (images ``perc_v1``,
+                     PDFs ``perc_v2`` with the text layer), written to the evidence cache.
+       Every GPU call holds one lock, so concurrent requests run one at a time.
+  B1   only answers saved in ``results/E-01`` (same image, same question); else ``b1_unavailable``.
   demo examples  ``data/demo/examples/<example_id>.json``, written by ``save_example``.
 
 Env (read at call time):
-  VVQA_B3_CONFIG   B3 YAML (default ``configs/reasoned_answer_gate_t020.yaml``, the T-021 gate config)
-  VVQA_EVIDENCE    comma-separated evidence versions to try in order (default: the config's
-                   ``evidence``, then ``perc_v2``). One question never mixes versions (SPEC D-14).
-  VVQA_BUDGET_USD  OpenRouter spend cap for this process (default 2.0)
+  VVQA_B3_CONFIG       B3 YAML (default ``configs/reasoned_answer_gate_t020.yaml``, the T-021 gate config)
+  VVQA_EVIDENCE        comma-separated evidence versions to try in order (default: the config's
+                       ``evidence``, then ``perc_v2``). One question never mixes versions (SPEC D-14).
+  VVQA_BUDGET_USD      OpenRouter spend cap for this process (default 2.0)
+  VVQA_CROP_MODEL_DIR  Qwen3-VL-4B-Instruct checkpoint folder (with config.json); turns the GPU parts on
+  VVQA_GPU             CUDA device index (default 0)
 """
 from __future__ import annotations
 
+import hashlib
 import itertools
 import json
 import os
 import re
 import tempfile
 import threading
+from argparse import Namespace
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlsplit
 
@@ -38,6 +44,9 @@ from src.agent.reasoner import EVIDENCE_DIR, EvidenceError, load_evidence
 from src.app.errors import BackendError
 from src.ids import ABSTAIN, dataset_image_id, demo_image_id
 from src.loader.pdf import DEFAULT_PDF_DPI, load_pdf
+from src.perception.build_evidence_cache import _load_generator
+from src.perception.evidence import perceive
+from src.perception.pdf import perceive_pdf
 from src.nlp.text import nfc
 
 LABEL = "backend thật"
@@ -46,13 +55,18 @@ DEFAULT_CONFIG = ROOT / "configs" / "reasoned_answer_gate_t020.yaml"
 EXAMPLES_DIR = ROOT / "data" / "demo" / "examples"
 B1_RESULTS_DIR = ROOT / "results" / "E-01"
 IMAGE_CACHE = ROOT / "data" / "raw" / "images"  # gitignored; dataset images downloaded for display
-PAGE_DIR = Path(tempfile.gettempdir()) / "vvqa_ui"  # rendered PDF pages and saved uploads
+PAGE_DIR = Path(tempfile.gettempdir()) / "vvqa_ui"  # rendered PDF pages for display
+UPLOAD_DIR = ROOT / "data" / "raw" / "uploads"  # gitignored; kept so crop_and_ask can reopen the source
+IMAGE_PERCEPTION, PDF_PERCEPTION = "perc_v1", "perc_v2"
+PERCEPTION_MAX_NEW_TOKENS = 2048  # one model serves perception and crop; crop replies are short JSON
 IMAGE_EXTS = {".png", ".jpg", ".jpeg"}
 PDF_EXTS = {".pdf"}
 _QID = itertools.count(1)
 _LOCK = threading.Lock()
 _CLIENT: OpenRouterClient | None = None
 _B1_INDEX: dict | None = None
+_GPU_LOCK = threading.Lock()
+_QWEN = None  # generate(image, prompt), loaded once under _GPU_LOCK
 
 
 # --------------------------------------------------------------------------- settings
@@ -171,16 +185,33 @@ def _name(stem: str) -> str:
     return re.sub(r"[^A-Za-z0-9]+", "-", stem).strip("-").lower() or "file"
 
 
-def _upload_image_id(stem: str) -> str:
-    """``1018.jpg`` -> ``vig_1018`` when that dataset image has cached evidence, else ``demo_<name>``."""
-    name = _name(stem)
+def _any_evidence(image_id: str) -> bool:
+    return any(_has_evidence(image_id, v) for v in _versions())
+
+
+def _upload_image_id(stem: str, digest: str) -> str:
+    """``1018.jpg`` -> ``vig_1018`` when that dataset image has cached evidence, else ``demo_<name>-<hash8>``.
+
+    The content hash keeps two different files with the same name from sharing evidence."""
     try:
         vig = dataset_image_id(f"{stem}.jpg")
     except ValueError:
         vig = None
-    if vig and any(_has_evidence(vig, v) for v in _versions()):
+    if vig and _any_evidence(vig):
         return vig
-    return demo_image_id(name)
+    return demo_image_id(f"{_name(stem)}-{digest}")
+
+
+def _doc_id(stem: str, digest: str) -> str:
+    """``invoice-digital.pdf`` keeps its name when its pages already have evidence (the T-018 demo PDFs)."""
+    name = _name(stem)
+    return name if _any_evidence(f"{name}_p000") else f"{name}-{digest}"
+
+
+def _source_path(path: Path) -> str:
+    """Evidence ``source.path``: repo-relative when possible, as the crop tool resolves it."""
+    path = Path(path).resolve()
+    return path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)
 
 
 def ingest_files(paths: list[str]) -> list[dict]:
@@ -191,15 +222,20 @@ def ingest_files(paths: list[str]) -> list[dict]:
         ext = p.suffix.lower()
         if ext not in IMAGE_EXTS | PDF_EXTS:
             raise BackendError("unsupported_file", f"Định dạng '{ext or p.name}' không hỗ trợ (chỉ png, jpg, pdf).")
+        try:
+            digest = hashlib.sha256(p.read_bytes()).hexdigest()[:8]
+        except OSError as exc:
+            raise BackendError("corrupt_file", f"Không đọc được '{p.name}': {exc}") from exc
         if ext in PDF_EXTS:
-            doc_id = _name(p.stem)
+            doc_id = _doc_id(p.stem, digest)
             PAGE_DIR.mkdir(parents=True, exist_ok=True)
             try:
                 for pg in load_pdf(p, doc_id=doc_id):
                     with pg.image as im:
                         out = PAGE_DIR / f"{pg.image_id}.png"
                         im.save(out)
-                        pages.append(_page(pg.image_id, out, im.width, im.height, pg.source["page"], doc_id))
+                        pages.append({**_page(pg.image_id, out, im.width, im.height, pg.source["page"], doc_id),
+                                      "source_pdf": str(p)})
             except Exception as exc:  # unreadable or encrypted PDF
                 raise BackendError("corrupt_file", f"Không đọc được '{p.name}': {exc}") from exc
             continue
@@ -210,8 +246,69 @@ def ingest_files(paths: list[str]) -> list[dict]:
                 w, h = im.size
         except Exception as exc:  # unreadable image
             raise BackendError("corrupt_file", f"Không đọc được '{p.name}': {exc}") from exc
-        pages.append(_page(_upload_image_id(p.stem), p, w, h, None, None))
+        pages.append(_page(_upload_image_id(p.stem, digest), p, w, h, None, None))
     return pages
+
+
+# --------------------------------------------------------------------------- GPU: one Qwen3-VL for crop and perception
+def gpu_enabled() -> bool:
+    return bool(os.environ.get("VVQA_CROP_MODEL_DIR"))
+
+
+def _qwen():
+    """The shared generator. Call with _GPU_LOCK held."""
+    global _QWEN
+    if _QWEN is None:
+        model_dir = Path(os.environ.get("VVQA_CROP_MODEL_DIR", ""))
+        if not (model_dir / "config.json").is_file():
+            raise BackendError("gpu_unavailable", f"VVQA_CROP_MODEL_DIR={model_dir} không phải thư mục checkpoint (thiếu config.json).")
+        args = Namespace(model_dir=model_dir, gpu=int(os.environ.get("VVQA_GPU", "0")),
+                         max_new_tokens=PERCEPTION_MAX_NEW_TOKENS, revision=_settings().get("crop_model_revision"))
+        try:
+            _QWEN = _load_generator(args)
+        except (RuntimeError, OSError, ImportError, ValueError) as exc:
+            raise BackendError("gpu_unavailable", f"Không nạp được Qwen3-VL trên GPU: {exc}") from exc
+    return _QWEN
+
+
+def gpu_generate(image, prompt: str) -> str:
+    """generate(image, prompt) for crop_and_ask and perception; one call on the GPU at a time."""
+    with _GPU_LOCK:
+        generate = _qwen()
+        try:
+            return generate(image, prompt)
+        except RuntimeError as exc:
+            if "cuda out of memory" in str(exc).casefold():
+                raise RuntimeError(f"CUDA out of memory: {exc}") from exc
+            raise
+
+
+def perceive_pages(pages: list[dict]) -> dict[str, dict]:
+    """Run perception for pages without cached evidence and return their new evidence.
+
+    Images use ``perc_v1`` (course runs, D-14); PDFs use ``perc_v2`` with the text layer (T-018)."""
+    if not gpu_enabled():
+        raise BackendError("gpu_unavailable", "Perception cần GPU: đặt VVQA_CROP_MODEL_DIR tới checkpoint Qwen3-VL-4B.")
+    missing = [p for p in pages if not _any_evidence(p["image_id"])]
+    pdfs: dict[str, str] = {}
+    try:
+        for p in missing:
+            if p.get("source_pdf"):
+                pdfs.setdefault(p["source_pdf"], p["doc_id"])
+                continue
+            path = Path(p["image_path"])
+            perceive(image_id=p["image_id"], source_path=_source_path(path),
+                     load_image=lambda path=path: Image.open(path).convert("RGB"), generate=gpu_generate,
+                     cache_root=Path(EVIDENCE_DIR), split_failed_views=True, prompt_version=IMAGE_PERCEPTION)
+        for pdf, doc_id in pdfs.items():
+            for _record in perceive_pdf(Path(pdf), generate=gpu_generate, cache_root=Path(EVIDENCE_DIR),
+                                        doc_id=doc_id, prompt_version=PDF_PERCEPTION):
+                pass
+    except BackendError:
+        raise
+    except Exception as exc:  # parse failures after retries, OOM, unreadable source
+        raise BackendError("perception_failed", f"Perception lỗi: {type(exc).__name__}: {exc}") from exc
+    return get_evidence([p["image_id"] for p in missing]) if missing else {}
 
 
 # --------------------------------------------------------------------------- B3
@@ -225,13 +322,20 @@ def _answer_b3(question: str, ids: list[str]) -> tuple[dict, dict]:
                            "Các trang có evidence ở các phiên bản perception khác nhau; một câu hỏi chỉ dùng một phiên bản.")
     s = _settings()
     prompts = s["prompts"]
+    crop = {}
+    if gpu_enabled():
+        for ev in get_evidence(ids).values():  # the crop tool reads dataset images from IMAGE_CACHE
+            if ev["source"]["type"] == "image" and urlsplit(ev["source"]["path"]).scheme in {"http", "https"}:
+                _download(ev["source"]["path"])
+        crop = {"crop_generate": gpu_generate, "crop_image_dir": Path(IMAGE_CACHE),
+                "crop_recovery": bool(s.get("crop_recovery", False))}
     q = {"qid": f"demo_q{next(_QID):02d}", "question": nfc(question), "gold": [], "image_ids": ids}
     try:
         rec, trace = run_question(
             q, _client(), prompts["reason"], version, plan_prompt=prompts.get("plan", "plan_v1"),
             temperature=s["model"].get("temperature", 0.0), max_rounds=s.get("max_rounds", 3),
             finalize=prompts.get("finalize"), finalize_max_tokens=s.get("finalize_max_tokens"),
-            evidence_selection=s.get("evidence_selection"),
+            evidence_selection=s.get("evidence_selection"), **crop,
         )
     except BudgetExceeded as exc:
         raise BackendError("budget", f"Đã chạm giới hạn chi phí OpenRouter (VVQA_BUDGET_USD). {exc}") from exc

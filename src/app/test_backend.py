@@ -4,6 +4,7 @@ Run: py -3.13 -m pytest src/app -q
 """
 import functools
 import json
+import re
 from pathlib import Path
 
 import jsonschema
@@ -124,7 +125,8 @@ def test_ingest_image_maps_dataset_name_to_cached_evidence(env, tmp_path):
     up = _image(tmp_path / "up" / "1018.jpg")
     other = _image(tmp_path / "up" / "Menu quán (1).png", (30, 20))
     pages = be.ingest_files([str(up), str(other)])
-    assert [p["image_id"] for p in pages] == ["vig_1018", "demo_menu-qu-n-1"]
+    assert pages[0]["image_id"] == "vig_1018"
+    assert re.fullmatch(r"demo_menu-qu-n-1-[0-9a-f]{8}", pages[1]["image_id"])  # name + content hash
     assert (pages[1]["width"], pages[1]["height"], pages[1]["page"]) == (30, 20, None)
 
 
@@ -136,8 +138,9 @@ def test_ingest_pdf_renders_each_page(env, tmp_path):
             doc.new_page(width=300, height=400).insert_text((50, 50), "Tong cong: 1.250.000")
         doc.save(pdf)
     pages = be.ingest_files([str(pdf)])
-    assert [p["image_id"] for p in pages] == ["invoice-01_p000", "invoice-01_p001"]
-    assert pages[1]["page"] == 1 and pages[1]["doc_id"] == "invoice-01"
+    doc = pages[0]["doc_id"]
+    assert re.fullmatch(r"invoice-01-[0-9a-f]{8}", doc) and [p["image_id"] for p in pages] == [f"{doc}_p000", f"{doc}_p001"]
+    assert pages[1]["page"] == 1 and pages[1]["source_pdf"] == str(pdf)
     assert Path(pages[0]["image_path"]).is_file() and pages[0]["width"] == 600  # 144 dpi = evidence dpi
 
 
@@ -326,3 +329,12 @@ def test_export_artifact_writes_examples_and_images(env, monkeypatch):
     assert page["width"] == 3000 and page["regions"][0]["bbox"] == [10, 10, 400, 300]
     with Image.open(env / "artifact" / page["image"]) as im:
         assert max(im.size) == 1400
+
+
+def test_ingest_pdf_keeps_name_when_evidence_exists(env, tmp_path):
+    _put(env, "perc_v2", _evidence("invoice-digital_p000"))
+    pdf = tmp_path / "invoice-digital.pdf"
+    with pymupdf.open() as doc:
+        doc.new_page(width=300, height=400)
+        doc.save(pdf)
+    assert [p["image_id"] for p in be.ingest_files([str(pdf)])] == ["invoice-digital_p000"]

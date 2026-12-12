@@ -3,13 +3,15 @@
     py -3.13 -m src.app.server [--port 8765]       # or: npm run dev (starts this and Vite)
 
 Endpoints (JSON; errors are ``{"error": {"code", "message"}}`` with status 4xx/5xx):
-  GET  /api/health                 {"ok": true, "label", "budget_usd"}
+  GET  /api/health                 {"ok": true, "label", "budget_usd", "gpu"}
   POST /api/ask    {question, image_ids}   {"B3": record}       B3 on cached evidence, via OpenRouter
   POST /api/b1     {question, image_ids}   {"B1": record}       saved E-01 answers only
-  POST /api/upload body = file bytes, header X-Filename (URI-encoded)   {"pages": [...]}
+  POST /api/upload body = file bytes, header X-Filename (URI-encoded)   {"pages": [...], "note"}
+                   with GPU (VVQA_CROP_MODEL_DIR): pages without evidence go through perception first
   GET  /api/image/<image_id>       an uploaded image or rendered PDF page (only those this server made)
 
 Binds to 127.0.0.1 only: every /api/ask spends OpenRouter money (capped by VVQA_BUDGET_USD).
+GPU work (crop, perception) is serialised by backend._GPU_LOCK.
 """
 from __future__ import annotations
 
@@ -30,7 +32,8 @@ from src.app.export_artifact import page_json, record_json
 MAX_UPLOAD = 25 * 1024 * 1024
 STATUS = {"evidence_missing": 422, "evidence_mixed": 422, "evidence_invalid": 422, "b1_unavailable": 404,
           "unsupported_file": 415, "corrupt_file": 422, "no_pages": 400, "bad_request": 400,
-          "too_large": 413, "not_found": 404, "budget": 402, "timeout": 504, "no_api_key": 503}
+          "too_large": 413, "not_found": 404, "budget": 402, "timeout": 504, "no_api_key": 503,
+          "gpu_unavailable": 503, "perception_failed": 500}
 _IMAGES: dict[str, Path] = {}  # image_id -> local file, registered by /api/upload
 _IMAGES_LOCK = threading.Lock()
 
@@ -65,11 +68,17 @@ def upload(filename: str, data: bytes) -> dict:
     name = Path(filename).name
     if not name or not data:
         raise BackendError("bad_request", "Thiếu file.")
-    folder = Path(be.PAGE_DIR) / "uploads"
+    folder = Path(be.UPLOAD_DIR)
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / (re.sub(r"[^\w.\- ()]+", "_", name) or "file")
     path.write_bytes(data)
     pages = be.ingest_files([str(path)])
+    note = None
+    if be.gpu_enabled():
+        try:
+            be.perceive_pages(pages)
+        except BackendError as exc:  # keep the pages; B3 just cannot answer on them yet
+            note = exc.message
     out = []
     for page in pages:
         try:
@@ -81,7 +90,7 @@ def upload(filename: str, data: bytes) -> dict:
         with _IMAGES_LOCK:
             _IMAGES[page["image_id"]] = Path(page["image_path"])
         out.append(page_json(page, ev, f"/api/image/{page['image_id']}"))
-    return {"pages": out}
+    return {"pages": out, "note": note}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -120,7 +129,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         try:
             if self.path == "/api/health":
-                return self._send(200, {"ok": True, "label": be.LABEL,
+                return self._send(200, {"ok": True, "label": be.LABEL, "gpu": be.gpu_enabled(),
                                         "budget_usd": float(os.environ.get("VVQA_BUDGET_USD", "2.0"))})
             m = re.fullmatch(r"/api/image/([A-Za-z0-9_-]+)", self.path)
             if m:

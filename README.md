@@ -44,7 +44,15 @@ npm install
 npm run dev        # Python API on 127.0.0.1:8765 + Vite on http://127.0.0.1:5173
 ```
 
-When the page finds the local API (`src/app/server.py`) it shows a question box and an upload button. A question runs B3 through OpenRouter on cached evidence ($0.002–0.01, 5–60 s; cap with `VVQA_BUDGET_USD`, default 2.0). Limits on this machine (SPEC D-15): uploads answer only when their evidence is already cached (an upload named `1018.jpg` maps to `vig_1018`), `crop_and_ask` and live B1 need the Qwen3-VL GPU (B1 shows saved E-01 answers only).
+When the page finds the local API (`src/app/server.py`) it shows a question box and an upload button. A question runs B3 through OpenRouter on cached evidence ($0.002–0.01, 5–60 s; cap with `VVQA_BUDGET_USD`, default 2.0). Without a GPU (SPEC D-15): uploads answer only when their evidence is already cached (an upload named `1018.jpg` maps to `vig_1018`) and `crop_and_ask` returns an error. B1 always shows saved E-01 answers only.
+
+On a machine with an NVIDIA GPU (about 10 GB VRAM, CUDA PyTorch, `pip install -r requirements-crop-and-ask.txt`), point the backend at a local Qwen3-VL-4B-Instruct checkpoint:
+
+```
+VVQA_CROP_MODEL_DIR=/path/to/Qwen3-VL-4B-Instruct VVQA_GPU=0 npm run dev
+```
+
+One FP16 model loads on first use (30–60 s) and serves both `crop_and_ask` inside B3 and perception for uploads without evidence (images `perc_v1`, PDFs `perc_v2` with the text layer, 1–2 min a page). GPU calls run one at a time. Uploads are kept in `data/raw/uploads/` so the crop tool can reopen them; new evidence goes to `cache/evidence/`. Crops share the perception output cap (2048 tokens) instead of the evaluation's 128.
 
 Refresh the cached examples and the published page:
 
