@@ -1,6 +1,6 @@
 # T-026 evidence verification
 
-**Status** Implementation and offline regression checks complete. The paired OpenRouter and Qwen replay is pending.
+**Status** The first paired Kaggle replay is complete. Baseline B3 scored 64.13% mean ANLS and `verify_v1` scored 41.40% on the same four questions. The verification rules were then revised directly in `verify_v1.txt` for the next live replay.
 
 ## What B3 checks
 
@@ -19,9 +19,28 @@ The offline tests use scripted model and crop responses. They check acceptance o
 
 All 229 unit tests passed. An offline runner smoke check used the existing cache and scripted model responses to publish and reload four schema-valid result and trace pairs for each configuration (baseline `8f1cfc73`, verifier `1d860b68`).
 
+## Kaggle replay and source-image review
+
+This export has one verification abstention. Its totals differ from the earlier notebook screenshot. The baseline used 40.92 seconds of API time and $0.01723. Verification used 50.63 seconds and $0.02362. Both arms made three crop calls in total. [Raw paired report](paired_replay.md) · [Per-question metrics](comparison.csv)
+
+| QID | Baseline | Verification | Source and trace review |
+| --- | --- | --- | --- |
+| 44192 | 0.8984 ANLS | 0.9894 ANLS | The expanded chart crop recovered all six Vietnamese legend labels. The only remaining difference was the transcription of `Chi` for `Chỉ`. |
+| 60170 | `18 °C`, 0.6667 ANLS | `18 °C`, 0.6667 ANLS | The verifier cited the printed `Thấp từ: 18° - 21°C` row and still accepted the lower endpoint alone. The separate `Cao từ` row confirms that the requested low-temperature field is itself an interval. [Original forecast](https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/6355.jpg) |
+| 16611 | `8`, 1.0000 ANLS | `<ABSTAIN>`, 0.0000 ANLS | The full-image baseline crop returned the correct count. Verification proposed eight after a narrower crop beginning at y=590 that clipped the top of the panel. The crop also returned incorrect identifiers, including 12. The verifier then issued one aggregate claim, which the distinct-item check rejected. This case reduced mean ANLS by 25 percentage points before the legend gain. [Original rights panel](https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/1600.jpg) |
+| 109613 | `145,1`, 0.0000 ANLS | `145,1`, 0.0000 ANLS | Both used the under-one values 39,73 and 16,21. The calculation is correct for that series. The crop incorrectly labeled those values as under-five, and the verifier accepted the mislabeled crop. The chart's under-five values are 51,63 and 19,74, corresponding to about 161,55% higher. The benchmark's 31,89 is the absolute difference. Record the gold mismatch and the wrong operands independently. [Original mortality chart](https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/14557.jpg) |
+
+[Baseline results](E-03/8f1cfc73.jsonl) · [Baseline traces](E-03/8f1cfc73.traces.jsonl) · [Verification results](E-03/1d860b68.jsonl) · [Verification traces](E-03/1d860b68.traces.jsonl)
+
+## Updated verification prompt
+
+The existing config keeps the same plans, images, evidence version, and tool budget. The updated verifier checks full printed intervals, whole-panel coverage with distinct item claims, and the labels of neighboring chart series. The revised prompt needs its own live run before comparing it with the saved baseline.
+
+[Verification prompt](../../prompts/verify_v1.txt) · [Replay config](../../configs/evidence_verification.yaml)
+
 ## Paired replay
 
-Use the Qwen checkpoint on CUDA, the cached images in `cache/evidence/perc_v1/`, and the pinned benchmark images. Each command uses the spending cap you set in `$T026Budget` for that invocation. Point `$QwenCheckpoint` to the checkpoint folder.
+Use the Qwen checkpoint on CUDA, the cached images in `cache/evidence/perc_v1/`, and the pinned benchmark images. The commands below use the current prompts. The saved verification result `1d860b68` used the earlier `verify_v1.txt` at commit `04343e6`. Editing that prompt changes the run hash. Each command uses the spending cap you set in `$T026Budget` for that invocation. Point `$QwenCheckpoint` to the checkpoint folder.
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.eval.reasoned_answer --config configs/evidence_verification_baseline.yaml --results-dir results/T-026 --crop-model-dir $QwenCheckpoint --budget $T026Budget
