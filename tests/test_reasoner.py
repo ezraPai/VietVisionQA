@@ -289,6 +289,17 @@ class FinalizeTests(unittest.TestCase):
         self.assertEqual([m["role"] for m in sent], ["system", "user", "user"])  # no earlier assistant turns
         self.assertIn('{"value": 3801}', sent[2]["content"])
 
+    def test_tool_call_written_as_text_then_fallback_answers(self):
+        leaked = "<tool_call>\n<function=crop_and_ask>\n<parameter=image_id>\nvig_123\n</parameter>\n</function>\n</tool_call>"
+        loop = [tool_reply(CALC)] * 3 + [text_reply(leaked)]
+        r, client = self.finalized(loop + [text_reply("3.801\ncited_regions: [vig_123_r03]")])
+        self.assertEqual((r.pred_raw, r.cited_regions, r.error), ("3.801", ["vig_123_r03"], None))
+        self.assertEqual(r.finalize_trigger, "tool_call")
+        self.assertEqual(len(client.requests), 5)
+        self.assert_answer_only(client.requests[4])
+        r, client = run(loop)  # finalize off: unchanged, the text is the answer
+        self.assertEqual((r.finalize_trigger, len(client.requests)), (None, 4))
+
     def test_fallback_failures_abstain_with_stable_cause(self):
         for reply, cause in ((cut(), "finalize: length"), (tool_reply(CALC), "finalize: tool_call"),
                              (CallResult(http=500, error="boom"), "finalize: http 500: boom")):

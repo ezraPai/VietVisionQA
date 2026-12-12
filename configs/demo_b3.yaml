@@ -1,0 +1,25 @@
+# Demo B3 (T-040): the B3 baseline T-029 chose for the webapp (results/T-029/configs/fresh_validation_baseline.yaml
+# on main): the T-021 gate config plus crop recovery (T-023) and the T-024 answer-only step, so a run that still
+# asks for tools after max_rounds ends with an answer instead of raw tool-call text. No verification (T-029).
+# Used by src/app/backend.py; course runs keep their own configs.
+exp_id: demo
+system: B3
+dataset:
+  id: VLAI-AIVN/ViInfographicVQA
+  revision: 587be24db1adaeef8e090f0699522cd99af147f8
+  split: single_test
+model:
+  id: nvidia/nemotron-3-ultra-550b-a55b
+  temperature: 0.0
+  max_tokens: 8192
+prompts:
+  plan: plan_v1
+  reason: reason_v2
+  crop: crop_v1
+  finalize: finalize_v1
+finalize_max_tokens: 8192
+evidence: perc_v1
+max_rounds: 3
+crop_model_revision: ebb281ec70b05090aa6165b016eac8ec08e71b17
+answer_formatter: t020
+crop_recovery: true

@@ -13,7 +13,7 @@ What runs where:
   demo examples  ``data/demo/examples/<example_id>.json``, written by ``save_example``.
 
 Env (read at call time):
-  VVQA_B3_CONFIG       B3 YAML (default ``configs/reasoned_answer_gate_t020.yaml``, the T-021 gate config)
+  VVQA_B3_CONFIG       B3 YAML (default ``configs/demo_b3.yaml``: the T-021 gate config plus ``finalize_v1``)
   VVQA_EVIDENCE        comma-separated evidence versions to try in order (default: the config's
                        ``evidence``, then ``perc_v2``). One question never mixes versions (SPEC D-14).
   VVQA_BUDGET_USD      OpenRouter spend cap for this process (default 2.0)
@@ -51,7 +51,7 @@ from src.nlp.text import nfc
 
 LABEL = "backend thật"
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG = ROOT / "configs" / "reasoned_answer_gate_t020.yaml"
+DEFAULT_CONFIG = ROOT / "configs" / "demo_b3.yaml"
 EXAMPLES_DIR = ROOT / "data" / "demo" / "examples"
 B1_RESULTS_DIR = ROOT / "results" / "E-01"
 IMAGE_CACHE = ROOT / "data" / "raw" / "images"  # gitignored; dataset images downloaded for display

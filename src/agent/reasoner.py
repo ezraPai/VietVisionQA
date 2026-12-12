@@ -32,6 +32,8 @@ INPUT_VALIDATORS = {
 CROP_OUTPUT_VALIDATOR = full_validator({"$ref": "tools.schema.json#/$defs/crop_and_ask_output"}, _REGISTRY)
 EVIDENCE_DIR = ROOT / "cache" / "evidence"
 CITED = re.compile(r"cited_regions\s*:\s*\[(.*?)\]", re.I | re.S)
+# A tool call written into the content instead of tool_calls, seen at the final tool_choice=none step (T-040).
+TEXT_TOOL_CALL = re.compile(r"<tool_call>|<function=")
 
 
 class EvidenceError(Exception):
@@ -437,6 +439,8 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
                 messages.append({"role": "assistant", "content": final or ""})
                 if finalize_text and finish == "length" and not (final and CITED.search(final)):
                     final, finish = answer_only(finalize_text, fin_kw, FINALIZE_ERRORS, "length")
+                elif finalize_text and final and TEXT_TOOL_CALL.search(final):
+                    final, finish = answer_only(finalize_text, fin_kw, FINALIZE_ERRORS, "tool_call")
                 break
             assistant = {"role": "assistant", "content": msg.get("content") or "", "tool_calls": tcs}
             if msg.get("reasoning_details"):
