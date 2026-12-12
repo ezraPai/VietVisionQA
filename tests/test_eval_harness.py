@@ -65,6 +65,20 @@ class HarnessTests(unittest.TestCase):
         config_path.write_text(yaml.safe_dump(changed), encoding="utf-8")
         self.assertNotEqual(RunOutput(load_run(config_path), self.results).output, original.output)
 
+    def test_finalize_setting_is_off_by_default_and_enters_the_hash(self):
+        # T-024: configs without the key keep the hashes of the saved E-03 runs.
+        self.assertEqual(load_run(ROOT / "configs/reasoned_answer_gate.yaml").config_hash, "2d3f5b7f")
+        self.assertEqual(load_run(ROOT / "configs/reasoned_answer_gate_t020.yaml").config_hash, "e6145dda")
+        path = self.small_config(ROOT / "configs/reasoned_answer_gate_t020.yaml", ["a"])
+        plain = load_run(path)
+        self.assertNotIn("finalize", plain.prompt_texts)
+        settings = dict(plain.settings, finalize_max_tokens=2048)
+        settings["prompts"] = {**settings["prompts"], "finalize": "finalize_v1"}
+        path.write_text(yaml.safe_dump(settings, sort_keys=False), encoding="utf-8")
+        run = load_run(path)
+        self.assertNotEqual(run.config_hash, plain.config_hash)
+        self.assertIn("answer", run.prompt_texts["finalize"].lower())
+
     def test_editing_prompt_text_changes_the_run_hash(self):
         path = self.small_config(direct_answer.DEFAULT_CONFIG, ["test"])
         settings = load_run(path).settings
@@ -137,6 +151,41 @@ class HarnessTests(unittest.TestCase):
         self.assertTrue(all(result_validator().is_valid(row) for row in processed))
         self.assertEqual([row["tool_calls"] for row in processed], [row["tool_calls"] for row in results])
         self.assertEqual(read_jsonl(output.traces), traces)
+
+    def test_b3_runner_passes_the_finalize_setting_through(self):
+        archived = ROOT / "results/T-017/answers_20261211_084557.jsonl"
+        results = read_jsonl(archived)[:1]
+        traces = read_jsonl(archived.with_suffix(".traces.jsonl"))[:1]
+        ids = [row["qid"] for row in results]
+        questions = {row["qid"]: Question(row["qid"], "1018.jpg", row["question"], row["gold"][0]) for row in results}
+        for finalize in (False, True):
+            with self.subTest(finalize=finalize):
+                path = self.small_config(reasoned_answer.DEFAULT_CONFIG, ids)
+                settings = yaml.safe_load(path.read_text(encoding="utf-8"))
+                if finalize:
+                    settings["prompts"]["finalize"] = "finalize_v1"
+                    settings["finalize_max_tokens"] = 2048
+                path.write_text(yaml.safe_dump(settings, sort_keys=False), encoding="utf-8")
+                with TemporaryDirectory() as out, (
+                    patch.object(reasoned_answer, "load_questions", return_value=questions)), (
+                    patch.object(reasoned_answer, "load_evidence")), (
+                    patch.object(reasoned_answer, "load_env", return_value="test-key")), (
+                    patch.object(reasoned_answer, "qwen_crop_generator")), (
+                    patch.object(reasoned_answer, "OpenRouterClient", return_value=Mock())), (
+                    patch.object(reasoned_answer, "run_question", side_effect=[(results[0], traces[0])])) as infer:
+                    code = reasoned_answer.main(["--config", str(path), "--results-dir", out, "--budget", "0.1"])
+                kwargs = infer.call_args.kwargs
+                self.assertEqual(code, 0)
+                self.assertEqual((kwargs["finalize"], kwargs["finalize_max_tokens"]),
+                                 ("finalize_v1", 2048) if finalize else (None, None))
+
+    def test_b3_runner_rejects_inconsistent_finalize_settings(self):
+        path = self.small_config(reasoned_answer.DEFAULT_CONFIG, ["1"])
+        settings = yaml.safe_load(path.read_text(encoding="utf-8"))
+        settings["prompts"]["finalize"] = "finalize_v1"  # no finalize_max_tokens
+        path.write_text(yaml.safe_dump(settings, sort_keys=False), encoding="utf-8")
+        with self.assertRaises(SystemExit), patch("sys.stderr", new=StringIO()):
+            reasoned_answer.main(["--config", str(path), "--results-dir", str(self.results), "--budget", "0.1"])
 
 
 if __name__ == "__main__":

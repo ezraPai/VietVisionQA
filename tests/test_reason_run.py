@@ -9,7 +9,8 @@ from unittest import mock
 from src.agent import reason_run
 from src.agent.llm import CallResult
 from src.agent.reasoner import EvidenceError
-from src.agent.reason_run import questions_from_answers, rough_match, run, select_questions, summarize
+from src.agent.reason_run import (questions_from_answers, questions_from_e03, rough_match, run, select_questions,
+                                  summarize)
 from test_reasoner import EV, PLAN, FakeClient, text_reply, tool_reply
 
 
@@ -39,6 +40,59 @@ def question(qid="1", plan=None):
 def plan_reply():
     return CallResult(http=200, message={"role": "assistant", "content": json.dumps(PLAN)}, tokens_in=10,
                       tokens_out=5, cost_usd=0.001, latency_s=1.0, provider="X")
+
+
+class FinalizeRecordTests(unittest.TestCase):
+    def cut(self):
+        return CallResult(http=200, message={"role": "assistant", "content": None}, finish_reason="length",
+                          tokens_in=100, tokens_out=8192, cost_usd=0.01, latency_s=5.0)
+
+    def run_one(self, replies, **kw):
+        client = FakeClient(replies)
+        with mock.patch.object(reason_run, "load_evidence", return_value={"vig_123": EV}):
+            return reason_run.run_question(dict(question(), plan=PLAN, plan_error=None), client,
+                                           "reason_v2", "perc_v1", **kw), client
+
+    def test_finalize_record_fields_and_usage_split(self):
+        (rec, tr), client = self.run_one([self.cut(), text_reply("3801\ncited_regions: [vig_123_r03]")],
+                                         finalize="finalize_v1", finalize_max_tokens=2048)
+        self.assertEqual(rec["finalize_trigger"], "length")
+        self.assertEqual(rec["prompt_versions"]["finalize"], "finalize_v1")
+        self.assertEqual(rec["params"]["finalize_max_tokens"], 2048)
+        self.assertEqual((rec["usage"]["finalize"]["tokens_in"], rec["usage"]["finalize"]["n_calls"]), (10, 1))
+        self.assertEqual(rec["usage"]["reason"]["n_calls"], 2)
+        self.assertEqual(rec["usage"]["total"], rec["usage"]["reason"])  # fallback counted once
+        self.assertEqual((rec["pred"], rec["error"]), ("3801", None))
+        self.assertEqual(len(tr["calls"]), 2)
+        self.assertEqual(client.requests[1]["max_tokens"], 2048)
+        self.assertIn("cited_regions", client.requests[1]["messages"][2]["content"])
+
+    def test_off_by_default_leaves_record_unchanged(self):
+        (rec, tr), client = self.run_one([self.cut()])
+        self.assertNotIn("finalize_trigger", rec)
+        self.assertNotIn("finalize", rec["usage"])
+        self.assertNotIn("finalize", rec["prompt_versions"])
+        self.assertEqual(rec["error"], "no final answer (finish_reason=length)")
+        self.assertEqual(len(client.requests), 1)
+
+    def test_prompt_text_from_config_wins(self):
+        (rec, _), client = self.run_one([self.cut(), text_reply("x\ncited_regions: [vig_123_r03]")],
+                                        finalize="finalize_v1", finalize_max_tokens=10,
+                                        prompt_texts={"finalize": "CONFIG TEXT"})
+        self.assertTrue(client.requests[1]["messages"][2]["content"].startswith("CONFIG TEXT"))
+
+    def test_e03_adapter_takes_plan_and_gold_and_looks_up_image(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows = [{"qid": "7", "question": "q?", "gold": ["a"], "plan": PLAN, "pred": ""},
+                    {"qid": "8", "question": "r?", "gold": ["b"], "plan": PLAN, "pred": ""}]
+            results = Path(tmp) / "r.jsonl"
+            results.write_text("\n".join(json.dumps(r) for r in rows), encoding="utf-8")
+            labels = Path(tmp) / "labels.json"
+            labels.write_text(json.dumps({"7": {"answer_source": "x", "image_id": "vig_9"}, "8": {"image_id": "vig_1"}}),
+                              encoding="utf-8")
+            self.assertEqual(questions_from_e03(results, ["7"], labels), [
+                {"qid": "7", "question": "q?", "gold": ["a"], "image_ids": ["vig_9"], "plan": PLAN, "plan_error": None}])
+            self.assertEqual(len(questions_from_e03(results, None, labels)), 2)
 
 
 class RunTests(unittest.TestCase):

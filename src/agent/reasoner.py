@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from src.agent.api_schema import ROOT, full_validator, load_schemas, tool_definitions
-from src.agent.llm import (Budget, BudgetExceeded, OpenRouterClient, Usage, load_env, load_prompt,
+from src.agent.llm import (Budget, BudgetExceeded, CallResult, OpenRouterClient, Usage, load_env, load_prompt,
                            schema_errors, trace)
 from src.ids import ABSTAIN, crop_region_id
 from src.nlp.match import fuzzy_contains
@@ -120,6 +120,8 @@ class ReasonResult:
     abstained: bool = False
     trace: dict = field(default_factory=lambda: {"stage": "reason", "messages": []})
     fallback_trace: dict | None = None
+    finalize_trigger: str | None = None  # "crop" (T-023), "length" or "tool_call" (T-024)
+    fallback_usage: Usage | None = None  # the answer-only call alone; also counted in ``usage``
     usage: Usage = field(default_factory=Usage)
     error: str | None = None
 
@@ -172,11 +174,55 @@ def parse_final(text: str) -> tuple[str, list[str]]:
     return text[:m.start()].strip(), ids
 
 
+CROP_FALLBACK_INSTRUCTION = (
+    "Crop recovery failed. Give the final answer now using the available evidence "
+    "and cite its region IDs. Reply <ABSTAIN> if the answer is unsupported. "
+    "Use the same answer format and make no more tool calls.")
+CROP_FALLBACK_ERRORS = {
+    "length": "final answer after failed crop reached finish_reason=length",
+    "tool_call": "model requested a tool during answer-only crop fallback",
+    "http": "HTTP {http}: {error} during answer-only crop fallback",
+}
+FINALIZE_ERRORS = {"length": "finalize: length", "tool_call": "finalize: tool_call",
+                   "http": "finalize: http {http}: {error}"}
+
+
+def _answer_only(client, head: list[dict], tool_calls: list[dict], instruction: str, call_kw: dict,
+                 errors: dict) -> tuple[str, str | None, str | None, list[dict], CallResult]:
+    """One answer-only request: the original system and user messages, the successful tool results
+    and one instruction; no tool definitions and none of the earlier assistant turns.
+
+    Returns (final, finish_reason, error, messages sent plus the reply, call). ``final`` is
+    ``<ABSTAIN>`` unless the call returned a plain answer."""
+    successful = [entry for entry in tool_calls if "error" not in entry["result"]]
+    messages = [*head, {"role": "user", "content": instruction + " Completed tool results: "
+                        + json.dumps(successful, ensure_ascii=False)}]
+    call = client.chat(messages, **call_kw)
+    final, error = ABSTAIN, None
+    if call.ok:
+        msg = call.message
+        messages.append({"role": "assistant", **msg})
+        if call.finish_reason == "length":
+            error = errors["length"]
+        elif msg.get("tool_calls"):
+            error = errors["tool_call"]
+        else:
+            final = msg.get("content") or ABSTAIN
+    else:
+        error = errors["http"].format(http=call.http, error=call.error)
+    return final, call.finish_reason, error, messages, call
+
+
 def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None = None, *,
            prompt: str = "reason_v1", max_rounds: int = 3, temperature: float | None = None,
            max_tokens: int | None = None, prompt_text: str | None = None,
-           stop_after_crop_failure: bool = False) -> ReasonResult:
-    """``evidence`` maps image_id -> evidence (see ``load_evidence``); a single evidence dict is accepted too."""
+           stop_after_crop_failure: bool = False, finalize_text: str | None = None,
+           finalize_max_tokens: int | None = None) -> ReasonResult:
+    """``evidence`` maps image_id -> evidence (see ``load_evidence``); a single evidence dict is accepted too.
+
+    ``finalize_text`` (T-024) switches on one bounded answer-only call, at most one per question,
+    when a call is cut off by ``finish_reason=length`` without a final answer or the model asks
+    for tools at the final step. It is off when None. ``finalize_max_tokens`` caps that call."""
     if plan.get("answerable") is False:
         return ReasonResult(ABSTAIN, abstained=True)
     if "regions" in evidence:
@@ -196,6 +242,21 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
         crop_ids: set[str] = set()
         final, finish = None, None
         failed_crop = False
+        finalized = False
+
+        def answer_only(instruction, call_kw, errors, trigger):
+            nonlocal finalized
+            final_, finish_, error_, sent, call_ = _answer_only(
+                client, messages[:2], result.tool_calls, instruction, call_kw, errors)
+            result.usage.add(call_)
+            result.fallback_usage = Usage()
+            result.fallback_usage.add(call_)
+            result.finalize_trigger, result.error = trigger, error_
+            result.fallback_trace = trace("reason", sent)
+            finalized = True
+            return final_, finish_
+
+        fin_kw = {**base, **({"max_tokens": finalize_max_tokens} if finalize_max_tokens else {})}
         for step in range(max_rounds + 1):
             last = step == max_rounds
             extra = dict(base)
@@ -211,13 +272,18 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
             if not tcs:
                 final = msg.get("content")
                 messages.append({"role": "assistant", "content": final or ""})
+                if finalize_text and finish == "length" and not (final and CITED.search(final)):
+                    final, finish = answer_only(finalize_text, fin_kw, FINALIZE_ERRORS, "length")
                 break
             assistant = {"role": "assistant", "content": msg.get("content") or "", "tool_calls": tcs}
             if msg.get("reasoning_details"):
                 assistant["reasoning_details"] = msg["reasoning_details"]
             messages.append(assistant)
             if last:
-                result.error = "model still called tools after the final tool_choice=none request"
+                if finalize_text:
+                    final, finish = answer_only(finalize_text, fin_kw, FINALIZE_ERRORS, "tool_call")
+                else:
+                    result.error = "model still called tools after the final tool_choice=none request"
                 break
             result.n_rounds += 1
             for tc in tcs:
@@ -236,29 +302,7 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
                 messages.append({"role": "tool", "tool_call_id": tc.get("id"),
                                  "content": json.dumps(res, ensure_ascii=False)})
             if failed_crop:
-                successful = [entry for entry in result.tool_calls if "error" not in entry["result"]]
-                fallback = [*messages[:2], {
-                    "role": "user",
-                    "content": "Crop recovery failed. Give the final answer now using the available evidence "
-                               "and cite its region IDs. Reply <ABSTAIN> if the answer is unsupported. "
-                               "Use the same answer format and make no more tool calls. Completed tool results: "
-                               + json.dumps(successful, ensure_ascii=False),
-                }]
-                call = client.chat(fallback, **base)
-                result.usage.add(call)
-                final, finish = ABSTAIN, call.finish_reason
-                if call.ok:
-                    msg = call.message
-                    fallback.append({"role": "assistant", **msg})
-                    if finish == "length":
-                        result.error = "final answer after failed crop reached finish_reason=length"
-                    elif msg.get("tool_calls"):
-                        result.error = "model requested a tool during answer-only crop fallback"
-                    else:
-                        final = msg.get("content") or ABSTAIN
-                else:
-                    result.error = f"HTTP {call.http}: {call.error} during answer-only crop fallback"
-                result.fallback_trace = trace("reason", fallback)
+                final, finish = answer_only(CROP_FALLBACK_INSTRUCTION, base, CROP_FALLBACK_ERRORS, "crop")
                 break
         if final is not None:
             pred, ids = parse_final(final)
@@ -266,7 +310,7 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
             result.pred_raw = pred
             result.cited_regions = list(dict.fromkeys(i for i in ids if i in allowed))
             result.dropped_citations = list(dict.fromkeys(i for i in ids if i not in allowed))
-            if failed_crop and (pred == ABSTAIN or not pred or not result.cited_regions):
+            if finalized and (pred == ABSTAIN or not pred or not result.cited_regions):
                 result.pred_raw = ABSTAIN
                 result.cited_regions.clear()
             result.abstained = result.pred_raw == ABSTAIN

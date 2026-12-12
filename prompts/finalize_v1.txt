@@ -1,0 +1,3 @@
+Stop reasoning and give the final answer now. Use only the evidence and tool results already shown above, and make no tool calls. Answer directly: do not re-derive or double-check.
+Reply in the final answer format: the first line is the answer and nothing else (the shortest span or value that answers the question, diacritics kept), and the second line is "cited_regions: [...]" with the region IDs you used.
+If the evidence does not support an answer, reply with exactly <ABSTAIN>.

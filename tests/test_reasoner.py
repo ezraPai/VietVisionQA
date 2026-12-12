@@ -243,6 +243,96 @@ class ReasonerTests(unittest.TestCase):
         self.assertEqual(client.requests[1]["messages"][-2]["reasoning_details"], [{"type": "reasoning.text", "text": "t"}])
 
 
+FINALIZE = "FINALIZE: answer now from the evidence shown."
+CALC = ("calculate", {"expression": "1234 + 2567"})
+
+
+def cut():
+    return CallResult(http=200, message={"role": "assistant", "content": None}, finish_reason="length",
+                      tokens_in=100, tokens_out=8192, cost_usd=0.01)
+
+
+class FinalizeTests(unittest.TestCase):
+    """T-024: one bounded answer-only call after a truncated reply or a tool request at the final step."""
+
+    def finalized(self, replies, **kw):
+        return run(replies, finalize_text=FINALIZE, finalize_max_tokens=1234, **kw)
+
+    def assert_answer_only(self, request):
+        self.assertNotIn("tools", request)
+        self.assertNotIn("tool_choice", request)
+        self.assertEqual(request["max_tokens"], 1234)
+
+    def test_truncated_first_call_then_fallback_answers(self):
+        r, client = self.finalized([cut(), text_reply("3.801\ncited_regions: [vig_123_r03]")], max_tokens=8192)
+        self.assertEqual((r.pred_raw, r.cited_regions, r.error, r.abstained), ("3.801", ["vig_123_r03"], None, False))
+        self.assertEqual(r.finalize_trigger, "length")
+        self.assertEqual(len(client.requests), 2)
+        self.assertEqual(client.requests[0]["max_tokens"], 8192)
+        self.assertIn("tools", client.requests[0])
+        self.assert_answer_only(client.requests[1])
+        sent = client.requests[1]["messages"]
+        self.assertEqual([m["role"] for m in sent], ["system", "user", "user"])
+        self.assertTrue(sent[2]["content"].startswith(FINALIZE))
+        self.assertEqual(r.fallback_trace["messages"][:-1], sent)
+        self.assertEqual((r.fallback_usage.n_calls, r.fallback_usage.tokens_in, r.usage.n_calls), (1, 10, 2))
+
+    def test_tool_call_at_final_step_then_fallback_answers(self):
+        loop = [tool_reply(CALC)] * 3 + [tool_reply(("calculate", {"expression": "1+1"}))]
+        r, client = self.finalized(loop + [text_reply("3.801\ncited_regions: [vig_123_r03]")])
+        self.assertEqual((r.pred_raw, r.cited_regions, r.error), ("3.801", ["vig_123_r03"], None))
+        self.assertEqual(r.finalize_trigger, "tool_call")
+        self.assertEqual(len(client.requests), 5)
+        self.assertEqual(client.requests[3]["tool_choice"], "none")
+        self.assert_answer_only(client.requests[4])
+        sent = client.requests[4]["messages"]
+        self.assertEqual([m["role"] for m in sent], ["system", "user", "user"])  # no earlier assistant turns
+        self.assertIn('{"value": 3801}', sent[2]["content"])
+
+    def test_fallback_failures_abstain_with_stable_cause(self):
+        for reply, cause in ((cut(), "finalize: length"), (tool_reply(CALC), "finalize: tool_call"),
+                             (CallResult(http=500, error="boom"), "finalize: http 500: boom")):
+            with self.subTest(cause=cause):
+                r, client = self.finalized([cut(), reply])
+                self.assertEqual((r.pred_raw, r.abstained, r.cited_regions), ("<ABSTAIN>", True, []))
+                self.assertEqual(r.error, cause)
+                self.assertEqual(len(client.requests), 2)  # never a second extra call
+                self.assertIsNotNone(r.fallback_trace)
+
+    def test_fallback_without_valid_citation_abstains(self):
+        for content in ("3.801", "<ABSTAIN>", "3.801\ncited_regions: [vig_123_r99]"):
+            with self.subTest(content=content):
+                r, _ = self.finalized([cut(), text_reply(content)])
+                self.assertEqual((r.pred_raw, r.abstained, r.cited_regions, r.error), ("<ABSTAIN>", True, [], None))
+
+    def test_normal_path_makes_no_extra_call(self):
+        r, client = self.finalized([text_reply("3.801\ncited_regions: [vig_123_r03]")])
+        self.assertEqual((r.pred_raw, r.error, r.finalize_trigger), ("3.801", None, None))
+        self.assertEqual(len(client.requests), 1)
+        self.assertIsNone(r.fallback_trace)
+        self.assertIsNone(r.fallback_usage)
+
+    def test_truncated_reply_with_final_line_is_not_refinalized(self):
+        done = CallResult(http=200, message={"role": "assistant", "content": "3.801\ncited_regions: [vig_123_r03]"},
+                          finish_reason="length")
+        r, client = self.finalized([done])
+        self.assertEqual((r.pred_raw, len(client.requests)), ("3.801", 1))
+
+    def test_off_by_default_keeps_old_errors(self):
+        r, client = run([cut()])
+        self.assertEqual((r.error, len(client.requests)), ("no final answer (finish_reason=length)", 1))
+        r, _ = run([tool_reply(CALC)] * 4)
+        self.assertEqual(r.error, "model still called tools after the final tool_choice=none request")
+
+    def test_crop_failure_uses_the_same_helper(self):
+        crop = ("crop_and_ask", {"image_id": "vig_123", "bbox": [1, 1, 10, 10], "question": "q"})
+        r, client = self.finalized([tool_reply(crop), text_reply("42\ncited_regions: [vig_123_r03]")],
+                                   stop_after_crop_failure=True)
+        self.assertEqual((r.pred_raw, r.finalize_trigger, len(client.requests)), ("42", "crop", 2))
+        self.assertIn("Crop recovery failed", client.requests[1]["messages"][2]["content"])
+        self.assertNotIn("max_tokens", client.requests[1])  # T-023 behaviour unchanged
+
+
 class EvidenceTests(unittest.TestCase):
     def test_load_and_prompt_version_param(self):
         with tempfile.TemporaryDirectory() as tmp:
