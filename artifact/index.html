@@ -4,414 +4,560 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VietVisionQA demo</title>
-<meta name="claude:search" content="Trang demo hỏi đáp trên ảnh và PDF tiếng Việt. Chọn một ví dụ có sẵn để xem câu trả lời của hệ thống B3 (lập kế hoạch, đọc bằng chứng, gọi công cụ), các vùng bằng chứng vẽ trên ảnh, bảng truy vết từng bước và so sánh với B1 (trả lời trực tiếp). Giao diện dạng bảng điều khiển, tiếng Việt.">
+<meta name="claude:search" content="Trang demo hỏi đáp trên ảnh và PDF tiếng Việt, giao diện chat. Chọn ví dụ có sẵn hoặc tải ảnh, PDF lên để xem câu trả lời của hệ thống B3 kèm vùng bằng chứng, ảnh đã crop, trace từng bước và so sánh với B1. Có sidebar thu gọn được, đổi tiếng Việt/English và chế độ sáng/tối.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Layout: left column = example list, question, image with evidence boxes; right column = answers and trace. */
-:root {
-  --bg: #f4f5f2;
-  --panel: #ffffff;
-  --ink: #1b2430;
-  --muted: #5d6877;
-  --line: #dde1e6;
-  --accent: #b4410f;      /* cited evidence */
-  --accent-soft: rgba(180, 65, 15, .14);
-  --ok: #1f7a4d;
-  --warn: #9a6700;
-  --bad: #b3261e;
-  --font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+:root{color-scheme:light dark;
+--bg:light-dark(#e9eaec,#141517);--side:light-dark(#dfe1e4,#0f1012);--card:light-dark(#ffffff,#1d1f22);
+--ink:light-dark(#111214,#ececed);--mute:light-dark(#585c63,#9b9fa6);--line:light-dark(#cfd2d6,#2d3035);
+--soft:light-dark(#f3f4f5,#25282c);--acc:#ff4f00;--accink:light-dark(#c23c00,#ff7a3d);--err:light-dark(#b42318,#ff8a7a);--errbg:light-dark(#fdeceb,#2c1816)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-columns:292px minmax(0,1fr);height:100%;transition:grid-template-columns .2s}
+.app.min{grid-template-columns:0 minmax(0,1fr)}
+/* sidebar: examples + history, collapses fully to the left */
+.side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:20px;padding:18px 16px;overflow-y:auto;overflow-x:hidden;width:292px}
+.app.min .side{visibility:hidden;border-right:0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.new{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600}
+.side h2{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.list{display:grid;gap:4px}
+.ex,.hist{text-align:left;padding:8px 10px;border-radius:10px;min-height:44px;display:flex;gap:10px;align-items:center}
+.ex:hover,.ex.cur,.hist:hover,.hist.cur{background:var(--card)}
+.ex .mini{width:34px;height:44px;border-radius:5px;overflow:hidden;border:1px solid var(--line);background:#fff;flex:none}
+.ex .mini img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.ex div,.hist div{display:grid;gap:0;min-width:0}
+.ex b,.hist b{font-weight:600;font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ex span,.hist span{font-size:12px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:0}
+.side .foot{margin-top:auto;font-size:12px;color:var(--mute)}
+/* main */
+.main{display:flex;flex-direction:column;height:100%;min-height:0}
+.top{display:flex;align-items:center;gap:10px;padding:10px max(16px,2.5vw);border-bottom:1px solid var(--line);background:var(--bg)}
+.top h1{font-size:17px;font-weight:600;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.ib:hover{background:var(--soft)}
+.pill{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:2px;background:var(--card);gap:2px}
+.seg button{min-height:34px;min-width:38px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mute);display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:not([aria-pressed=true]):hover{color:var(--ink)}
+.thread{flex:1;overflow-y:auto;padding:24px max(16px,2.5vw) 8px}
+.col{max-width:1120px;margin:0 auto;display:grid;gap:26px}
+/* welcome */
+.hello{padding:5vh 0 2vh;display:grid;gap:14px}
+.hello h2{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
+.hello p{margin:0;color:var(--mute);max-width:64ch;font-size:17px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;display:grid;gap:8px;align-content:start}
+.card:hover{border-color:var(--acc)}
+.card .th{height:130px;border-radius:8px;overflow:hidden;background:#fff}
+.card .th img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.card b{font-size:15px;font-weight:600;line-height:1.3}.card span{font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* messages */
+.user{justify-self:end;max-width:min(620px,90%);display:grid;gap:8px;justify-items:end}
+.bubble{background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:16px 16px 4px 16px;overflow-wrap:anywhere}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.thumb{cursor:zoom-in;width:52px;height:68px;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.bot{display:grid;gap:12px;grid-template-columns:36px minmax(0,1fr)}
+.av{width:36px;height:36px;border-radius:10px;background:var(--acc);display:grid;place-items:center}
+.body{display:grid;gap:14px}
+.who{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--mute)}
+.ans{font-size:clamp(26px,4vw,36px);font-weight:700;line-height:1.1;letter-spacing:-.01em}
+.ans small{display:block;font-size:16px;font-weight:400;color:var(--mute);letter-spacing:0;margin-top:6px}
+.meta{font-size:13px;color:var(--mute)}
+.sec{font-size:13px;font-weight:600;color:var(--mute);margin:0}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;gap:8px;width:fit-content;max-width:100%}
+.tabs{display:flex;gap:6px;overflow-x:auto}
+.tab{font-size:13px;padding:6px 10px;border-radius:8px;min-height:36px;white-space:nowrap;border:1px solid var(--line)}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pgwrap{border-radius:8px;display:block;line-height:0;width:fit-content;max-width:100%}
+.vis{display:grid;gap:16px}
+.figcol{display:grid;gap:8px;width:fit-content;max-width:100%}
+.cropcol{display:grid;gap:8px}
+svg.pg{display:block;width:auto;height:auto;max-width:100%;max-height:min(72vh,820px);background:#fff;border-radius:4px}
+.zoomable{cursor:zoom-in}
+.lb{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.86);display:grid;grid-template-rows:auto minmax(0,1fr);animation:f .12s}
+@keyframes f{from{opacity:0}}
+.lbbar{display:flex;gap:8px;align-items:center;padding:10px 14px;color:#fff;font-size:14px}
+.lbbar .sp{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbbar button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgb(255 255 255/.35);color:#fff;font-size:14px}
+.lbbar button:hover,.lbbar button[aria-pressed=true]{background:rgb(255 255 255/.18)}
+.lbstage{overflow:auto;display:grid;place-items:center;padding:0 14px 14px}
+.lbstage svg.pg{max-width:min(100%,96vw);max-height:calc(100vh - 80px);cursor:zoom-in}
+.lbstage.full{place-items:start center}
+.lbstage.full svg.pg{width:min(1400px,100%);max-width:none;max-height:none;cursor:zoom-out}
+.bx rect.b{fill:rgb(255 79 0/.10);stroke:#ff4f00;stroke-width:3;vector-effect:non-scaling-stroke}
+.bx.on rect.b{fill:rgb(255 79 0/.28);stroke-width:5}
+.bx rect.l{fill:#ff4f00}.bx text{fill:#fff;font-weight:600;font-family:Geist,Arial,sans-serif}
+.cap{font-size:13px;color:var(--mute)}
+/* crops: whole crop shown, no clipping */
+.crops{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;align-items:start}
+.cr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;align-content:start}
+.cr .th{background:#fff;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.cr .th{display:grid;place-items:center;padding:6px}
+.cr .th svg.pg{max-height:min(46vh,420px)}
+.cr .id{font-size:12px;color:var(--accink);font-weight:600}
+.cr .tx{font-size:15px;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}
+.cr .kv{font-size:12px;color:var(--mute)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500}
+.btn:hover{border-color:var(--ink)}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dots{display:inline-flex;gap:4px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:b 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.stages{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.stages li{display:flex;gap:8px;align-items:center;color:var(--mute)}
+.stages li.done{color:var(--ink)}.stages li.now{color:var(--ink);font-weight:600}
+.stages li::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid var(--line);flex:none}
+.stages li.done::before{background:var(--ink);border-color:var(--ink)}
+.stages li.now::before{border-color:var(--acc);background:var(--acc)}
+/* trace */
+.trace{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid}
+.step{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;padding-bottom:16px;position:relative}
+.step:last-child{padding-bottom:0}
+.step::before{content:"";position:absolute;left:8px;top:20px;bottom:0;width:2px;background:var(--line)}
+.step:last-child::before{display:none}
+.dot{width:18px;height:18px;border-radius:50%;border:3px solid var(--ink);background:var(--card);margin-top:2px}
+.step.skip .dot{border-color:var(--line)}
+.step h3{margin:0 0 6px;font-size:15px;font-weight:600}
+.step p{margin:0;font-size:14px;color:var(--mute)}
+.ops{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.op{background:var(--soft);border-radius:6px;padding:3px 8px;font-weight:500}
+.kv2{font-size:13px;color:var(--mute);margin-top:6px}
+.regs{display:grid;gap:4px}
+.reg{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:10px;text-align:left;padding:8px 10px;border-radius:8px;font-size:13px;border:1px solid transparent}
+.reg:hover,.reg.on{border-color:var(--acc)}
+.reg.c{background:rgb(255 79 0/.08)}
+.reg code{font-size:12px;overflow-wrap:anywhere}
+.reg span{white-space:pre-line}
+.reg em{font-style:normal;color:var(--accink);font-weight:600}
+.calc{font-size:15px}.calc code{background:var(--soft);padding:2px 6px;border-radius:6px}
+/* compare */
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sys{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.sys.b3{border-color:var(--ink)}
+.sys h4{margin:0;font-size:13px;font-weight:600;color:var(--mute)}
+.sys .v{font-size:22px;font-weight:700;line-height:1.15}
+.verdict{grid-column:1/-1;font-size:14px}.verdict b{color:var(--accink)}
+/* composer */
+.comp{padding:8px max(16px,2.5vw) 16px;background:var(--bg)}
+.box{max-width:1120px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px}
+.box:focus-within{border-color:var(--ink)}
+.row{display:flex;align-items:flex-end;gap:6px}
+textarea{flex:1;border:0;background:none;resize:none;padding:10px 6px;font-size:16px;line-height:1.45;max-height:180px;outline:none}
+.send{background:var(--acc);color:#fff}.send:hover{background:#e64600}
+.send:disabled{background:var(--line);color:var(--mute);cursor:not-allowed}
+.hint{max-width:1120px;margin:6px auto 0;font-size:13px;color:var(--mute);padding:0 6px}
+.sysnote{justify-self:center;font-size:14px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;max-width:100%}.sysnote.bad{color:var(--err);background:var(--errbg);border-color:transparent}
+.errbox{background:var(--errbg);border-radius:14px;padding:12px 14px;display:grid;gap:6px}.errbox b{color:var(--err)}.errbox code{font-size:12px;color:var(--mute)}
+.cr .qq{font-size:12px;color:var(--mute)}
+.main.drag .box{border-color:var(--acc);border-style:dashed}
+.ib:disabled{cursor:not-allowed}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:14px;z-index:9}
+.scrim{display:none}
+@media(max-width:820px){
+ .app,.app.min{grid-template-columns:minmax(0,1fr)}
+ .side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:5;transform:translateX(-102%);transition:transform .2s}
+ .app.min .side{visibility:visible}
+ .app.open .side{transform:none}
+ .app.open .scrim{display:block;position:fixed;inset:0;background:rgb(0 0 0/.35);z-index:4}
+ .pill{display:none}
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #14181d; --panel: #1c2128; --ink: #e7eaee; --muted: #9aa5b4; --line: #2e3640;
-    --accent: #f08a54; --accent-soft: rgba(240, 138, 84, .18);
-    --ok: #5fcf93; --warn: #e0b341; --bad: #ff8a80; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #14181d; --panel: #1c2128; --ink: #e7eaee; --muted: #9aa5b4; --line: #2e3640;
-  --accent: #f08a54; --accent-soft: rgba(240, 138, 84, .18);
-  --ok: #5fcf93; --warn: #e0b341; --bad: #ff8a80; color-scheme: dark;
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font); }
-.wrap { max-width: 1280px; margin: 0 auto; padding: 20px 16px 48px; }
-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 16px; }
-h1 { font-size: 1.35rem; margin: 0; font-weight: 700; text-wrap: balance; }
-.note { color: var(--muted); font-size: .85rem; margin: 0; max-width: 70ch; }
-h2 { font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
-.grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; align-items: start; }
-@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
-.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; min-width: 0; }
-.examples { display: flex; flex-wrap: wrap; gap: 6px; }
-.ex { font: inherit; font-size: .85rem; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); cursor: pointer; text-align: left; }
-.ex:hover { border-color: var(--muted); }
-.ex[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.question { font-size: 1.05rem; font-weight: 500; margin: 0; text-wrap: balance; }
-.stage { position: relative; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #fff; }
-.stage img { display: block; width: 100%; height: auto; }
-.stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stage rect { vector-effect: non-scaling-stroke; }
-.box-cited { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.5; }
-.box-all { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; opacity: .7; }
-.box-hot { fill: rgba(30, 110, 220, .16); stroke: #1e6edc; stroke-width: 3; }
-.tag { font: 500 14px var(--mono); fill: var(--accent); paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
-.tools { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; font-size: .85rem; color: var(--muted); }
-label.chk { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-.answers { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.answers.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 560px) { .answers.two { grid-template-columns: minmax(0, 1fr); } }
-.ans { border-left: 4px solid var(--line); padding: 2px 0 2px 12px; min-width: 0; }
-.ans.ok { border-color: var(--ok); } .ans.abstain { border-color: var(--warn); } .ans.error { border-color: var(--bad); } .ans.none { border-color: var(--line); }
-.sys { font-size: .75rem; font-weight: 600; color: var(--muted); letter-spacing: .04em; }
-.val { font-size: 1.5rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
-.val.small { font-size: 1.05rem; font-weight: 500; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { font: 500 .75rem var(--mono); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-variant-numeric: tabular-nums; }
-.chip.ok { color: var(--ok); border-color: var(--ok); } .chip.warn { color: var(--warn); border-color: var(--warn); } .chip.bad { color: var(--bad); border-color: var(--bad); }
-.verdict { margin: 10px 0 0; font-size: .9rem; }
-details.step { border-top: 1px solid var(--line); padding: 10px 0 2px; }
-details.step:first-of-type { border-top: 0; padding-top: 0; }
-summary { cursor: pointer; font-weight: 600; font-size: .92rem; padding: 2px 0 8px; }
-.scroll { overflow-x: auto; max-height: 340px; overflow-y: auto; border: 1px solid var(--line); border-radius: 6px; }
-table { border-collapse: collapse; width: 100%; font-size: .82rem; }
-th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { position: sticky; top: 0; background: var(--panel); font-weight: 600; color: var(--muted); }
-td.id, td.code { font-family: var(--mono); white-space: nowrap; }
-td.txt { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 160px; }
-tr.cited td { background: var(--accent-soft); }
-tr.row { cursor: pointer; } tr.row:hover td { background: rgba(30, 110, 220, .08); }
-dl.plan { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; font-size: .85rem; }
-dl.plan dt { color: var(--muted); } dl.plan dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
-.muted { color: var(--muted); font-size: .85rem; margin: 0; }
-ul.calc { margin: 0; padding-left: 18px; font-family: var(--mono); font-size: .88rem; }
-.hint { font-size: .8rem; color: var(--muted); }
-.live { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-.live[hidden], .question[hidden], #page-tabs[hidden] { display: none; }
-textarea { font: inherit; font-size: 1rem; width: 100%; min-height: 64px; resize: vertical; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.btn { font: inherit; font-size: .9rem; font-weight: 600; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
-.btn:disabled { opacity: .55; cursor: progress; }
-.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); font-weight: 500; }
-.upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.upload:focus-within .btn { outline: 2px solid var(--accent); outline-offset: 2px; }
-.status { font-size: .85rem; margin: 0; color: var(--muted); }
-.status.error { color: var(--bad); } .status.loading { color: var(--warn); }
-.mode { font: 500 .72rem var(--mono); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
-.mode.on { color: var(--ok); border-color: var(--ok); }
-#page-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
-@media (prefers-reduced-motion: no-preference) { .ex, tr.row td { transition: background-color .12s, border-color .12s; } }
+@media(max-width:560px){.cmp{grid-template-columns:minmax(0,1fr)}.reg{grid-template-columns:minmax(0,1fr)}.seg button{min-width:32px;padding:0 7px}}
+@media(prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.6}.side,.app{transition:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>VietVisionQA demo</h1>
-    <span class="mode" id="mode">Chỉ xem kết quả có sẵn</span>
-    <p class="note" id="mode-note">Kết quả đã chạy sẵn của hệ thống B3 (lập kế hoạch, đọc bằng chứng, gọi công cụ) trên ảnh và PDF tiếng Việt. Trang này không gọi mô hình; muốn hỏi câu mới, chạy <code>npm run dev</code> trên máy dự án.</p>
-  </header>
-  <div class="grid">
-    <div class="col">
-      <section class="card" aria-labelledby="h-ex">
-        <h2 id="h-ex">Ví dụ</h2>
-        <div class="examples" id="examples" role="group" aria-label="Danh sách ví dụ"></div>
-      </section>
-      <section class="card" aria-labelledby="h-q">
-        <h2 id="h-q">Câu hỏi</h2>
-        <p class="question" id="question"></p>
-        <form class="live" id="live" hidden>
-          <label class="hint" for="q-input">Hỏi B3 trên ảnh đang chọn (gọi OpenRouter, khoảng $0.002–0.01 một câu, 5–60 giây)</label>
-          <textarea id="q-input" rows="2"></textarea>
-          <div class="actions">
-            <button class="btn" type="submit" id="ask">Hỏi B3</button>
-            <label class="upload" for="upload"><input type="file" id="upload" accept=".png,.jpg,.jpeg,.pdf"><span class="btn ghost">Tải ảnh/PDF lên</span></label>
-          </div>
-          <p class="status" id="live-status" role="status"></p>
-        </form>
-      </section>
-      <section class="card" aria-labelledby="h-img">
-        <h2 id="h-img">Vùng bằng chứng được trích dẫn</h2>
-        <div id="page-tabs" role="group" aria-label="Trang" hidden></div>
-        <div class="stage" id="stage"></div>
-        <div class="tools">
-          <label class="chk" for="all-regions"><input type="checkbox" id="all-regions"> Hiện mọi vùng evidence</label>
-          <span id="img-meta"></span>
-        </div>
-      </section>
-    </div>
-    <div class="col">
-      <section class="card" aria-labelledby="h-ans">
-        <h2 id="h-ans">Câu trả lời</h2>
-        <div class="answers" id="answers"></div>
-        <p class="verdict" id="verdict"></p>
-        <div class="tools"><label class="chk" for="cmp"><input type="checkbox" id="cmp"> So sánh với B1 (trả lời trực tiếp, không dùng bằng chứng)</label></div>
-      </section>
-      <section class="card" aria-labelledby="h-trace">
-        <h2 id="h-trace">Truy vết B3</h2>
-        <details class="step" open><summary>1. Kế hoạch</summary><div id="plan"></div></details>
-        <details class="step" open>
-          <summary>2. Bằng chứng đã đọc</summary>
-          <label class="chk hint" for="only-cited"><input type="checkbox" id="only-cited" checked> Chỉ hiện vùng được trích dẫn</label>
-          <p class="hint" id="ev-meta" style="margin:6px 0"></p>
-          <div class="scroll"><table><thead><tr><th>Vùng</th><th>Loại</th><th>Nội dung</th></tr></thead><tbody id="evidence"></tbody></table></div>
-        </details>
-        <details class="step" open><summary>3. Cắt ảnh để đọc lại (crop_and_ask)</summary><div id="crops"></div></details>
-        <details class="step" open><summary>4. Tính toán</summary><div id="calc"></div></details>
-      </section>
-    </div>
+<div class="app" id="app">
+ <aside class="side" id="side" aria-label="Sidebar">
+  <div class="brand">
+   <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#ff4f00"/><rect x="7" y="7" width="16" height="16" rx="2" fill="none" stroke="#fff" stroke-width="2.4"/><rect x="11" y="12" width="8" height="5" fill="#fff"/></svg>
+   VietVisionQA
   </div>
+  <button class="new" data-act="new"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i="new">New</span></button>
+  <section><h2 data-i="examples">Examples</h2><div class="list" id="exs"></div></section>
+  <section><h2 data-i="history">History</h2><div class="list" id="hist"></div></section>
+  <p class="foot" data-i="foot"></p>
+ </aside>
+ <div class="scrim" data-act="menu"></div>
+ <main class="main">
+  <header class="top">
+   <button class="ib" data-act="side" id="sidebtn" aria-label="Toggle sidebar" aria-expanded="true">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+   </button>
+   <h1 id="ttl"></h1>
+   <span class="pill" id="docpill"></span><span class="pill" id="mode"></span>
+   <div class="seg" role="group" aria-label="Language" id="langseg">
+    <button data-act="lang" data-v="vi" aria-pressed="true">VI</button><button data-act="lang" data-v="en" aria-pressed="false">EN</button>
+   </div>
+   <div class="seg" role="group" aria-label="Theme" id="themeseg">
+    <button data-act="theme" data-v="light" aria-label="Light" title="Light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button data-act="theme" data-v="auto" aria-label="System" title="System"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+    <button data-act="theme" data-v="dark" aria-label="Dark" title="Dark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+   </div>
+  </header>
+  <div class="thread" id="thread"><div class="col" id="col"></div></div>
+  <div class="comp">
+   <div class="box"><div class="row">
+    <button class="ib" data-act="attach" id="attachbtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5 12.6 19.9a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg></button>
+    <textarea id="q" rows="1"></textarea>
+    <button class="ib send" id="send" data-act="send" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+   </div></div>
+   <div class="hint" id="hint"></div>
+   <input type="file" id="file" accept=".png,.jpg,.jpeg,.pdf" hidden>
+  </div>
+ </main>
 </div>
 <script>
 (function () {
-  "use strict";
-  var NS = "http://www.w3.org/2000/svg";
-  var data = [], cur = null, hot = null, curPage = 0, live = false, gpu = false, liveN = 0, busy = false;
-  var $ = function (id) { return document.getElementById(id); };
+"use strict";
+var DATA = [];
+var EN = {
+ demo_abstain: ['Out-of-scope question (abstain)', 'What is the capital of France?'],
+ demo_compare: ['Compare two dates (image)', 'Did the number of exam candidates per subject in Hanoi go up or down after 25/11/2023 compared with before?'],
+ demo_count: ['Count the factories (image)', 'How many factories are listed in the infographic?'],
+ demo_invoice_digital: ['Invoice PDF with text layer', 'What is the total amount payable on the invoice?'],
+ demo_invoice_scanned: ['Scanned invoice PDF', 'What is the total amount payable on the invoice?'],
+ demo_lookup: ['Population period lookup (image)', 'Which demographic period is Vietnam in: the golden population structure or replacement fertility?'],
+ demo_sum: ['Sum of two percentages (image, calculate)', 'What is the total percentage contributed by labour productivity and healthcare?']
+};
+var PRED_EN = {'tăng': 'increase', 'giảm': 'decrease', 'dân số vàng': 'golden population structure'};
+var L = {
+ vi: {new:'Cuộc trò chuyện mới', examples:'Ví dụ có sẵn (cache)', history:'Lịch sử', noHist:'Chưa có cuộc trò chuyện nào.',
+  footOff:'Kết quả B3 đã chạy sẵn trên các ví dụ. Muốn hỏi câu mới, chạy npm run dev trên máy dự án.', footLive:'Đang nối API Python local: câu hỏi mới gọi B3 thật qua OpenRouter.',
+  noDoc:'Chưa có tài liệu', pages:'trang', modeOff:'Chỉ xem kết quả có sẵn', modeLive:'Backend local', modeGpu:'Backend local + GPU',
+  hello:'Hỏi về ảnh và tài liệu tiếng Việt', helloP:'Chọn một ví dụ, hoặc tải ảnh/PDF lên rồi đặt câu hỏi. Mỗi câu trả lời chỉ ra vùng bằng chứng, ảnh đã crop, từng bước suy luận, và so sánh được với mô hình trả lời trực tiếp.',
+  ph:'Hỏi về ảnh hoặc tài liệu…', phOff:'Chạy npm run dev để hỏi câu mới', hintDoc:'Đang hỏi về {d}. Enter để gửi, Shift+Enter xuống dòng. Mỗi câu khoảng $0.002–0.01, 5–60 giây.', hintNone:'Chưa có tài liệu: chọn một ví dụ, hoặc tải ảnh/PDF lên.', hintOff:'Trang chỉ xem kết quả có sẵn. Chạy npm run dev để hỏi câu mới và tải tệp lên.',
+  attachOff:'Cần chạy npm run dev để tải tệp lên.', sideTog:'Ẩn/hiện thanh bên', figure:'Ảnh gốc và vùng bằng chứng', cropsH:'Ảnh đã crop ({n})',
+  cropsNote:'Các crop dưới đây dựng từ các vùng bằng chứng được trích dẫn (lần chạy này không gọi crop_and_ask).', nCited:'{n} vùng bằng chứng được trích dẫn trên {p}', noCited:'Không có vùng nào được trích dẫn trên {p}', open:'Bấm để xem ảnh lớn',
+  close:'Đóng', boxes:'Vùng bằng chứng', origImg:'Ảnh gốc', zoomHint:'Bấm vào ảnh để phóng to/thu nhỏ', page:'Trang', regions:'vùng', rounds:'vòng', trace:'Xem trace', hideTrace:'Ẩn trace', cmp:'So sánh với B1', hideCmp:'Ẩn so sánh B1',
+  abst:'Không đủ bằng chứng để trả lời', abstSub:'Hệ thống chọn <ABSTAIN> thay vì đoán.', cache:'cache', live:'trực tiếp', working:'B3 đang làm việc', stages:['Đọc evidence','Lập kế hoạch','Gọi công cụ (crop, calculate)','Định dạng câu trả lời'],
+  plan:'Plan', evidence:'Evidence', crops:'Crops', calc:'Calculation', notUsed:'Không dùng bước này.', type:'Loại', atype:'Kiểu đáp án', unit:'Đơn vị', targets:'Mục tiêu', ans:'Trả lời được', noans:'Không trả lời được', cited:'trích dẫn', asked:'Hỏi',
+  b1h:'B1 · Qwen3-VL-4B trả lời trực tiếp', b3h:'B3 · agent có kế hoạch và công cụ', direct:'Trả lời thẳng từ ảnh', refuse:'Từ chối trả lời', same:'Hai hệ thống <b>cùng đáp án</b>.', diff:'Hai hệ thống <b>khác đáp án</b>. Chỉ B3 chỉ ra được bằng chứng.',
+  noB1:'Ví dụ này không có kết quả B1 đã lưu (B1 cần GPU).', b1load:'B1 đang tìm kết quả…', b1retry:'Thử lại B1', fail:'Không trả lời được', retry:'Thử lại',
+  reading:'Đang đọc {f}… nếu chưa có evidence, perception chạy trên GPU (1–2 phút mỗi trang).', read:'Đã đọc {n} trang; {k} trang có evidence.', noEv:'B3 chưa trả lời được trên tệp này (cần chạy perception trên GPU).', askNow:'Nhập câu hỏi rồi gửi.'},
+ en: {new:'New chat', examples:'Cached examples', history:'History', noHist:'No conversations yet.',
+  footOff:'B3 results are precomputed for the examples. To ask new questions, run npm run dev on the project machine.', footLive:'Connected to the local Python API: new questions call the real B3 via OpenRouter.',
+  noDoc:'No document', pages:'pages', modeOff:'Cached results only', modeLive:'Local backend', modeGpu:'Local backend + GPU',
+  hello:'Ask about Vietnamese images and documents', helloP:'Pick an example, or upload an image/PDF and ask a question. Every answer shows the evidence regions, the cropped images, each reasoning step, and can be compared with a direct-answer model.',
+  ph:'Ask about the image or document…', phOff:'Run npm run dev to ask new questions', hintDoc:'Asking about {d}. Enter to send, Shift+Enter for a new line. About $0.002–0.01 and 5–60 s per question.', hintNone:'No document yet: pick an example or upload an image/PDF.', hintOff:'This page only shows cached results. Run npm run dev to ask new questions and upload files.',
+  attachOff:'Run npm run dev to upload files.', sideTog:'Toggle sidebar', figure:'Source image and evidence regions', cropsH:'Cropped images ({n})',
+  cropsNote:'These crops are built from the cited evidence regions (this run did not call crop_and_ask).', nCited:'{n} cited evidence regions on {p}', noCited:'No cited regions on {p}', open:'Click to enlarge',
+  close:'Close', boxes:'Evidence boxes', origImg:'Original image', zoomHint:'Click the image to zoom in/out', page:'Page', regions:'regions', rounds:'rounds', trace:'Show trace', hideTrace:'Hide trace', cmp:'Compare with B1', hideCmp:'Hide B1 comparison',
+  abst:'Not enough evidence to answer', abstSub:'The system chose <ABSTAIN> instead of guessing.', cache:'cache', live:'live', working:'B3 is working', stages:['Reading evidence','Planning','Calling tools (crop, calculate)','Formatting the answer'],
+  plan:'Plan', evidence:'Evidence', crops:'Crops', calc:'Calculation', notUsed:'This step was not used.', type:'Type', atype:'Answer type', unit:'Unit', targets:'Targets', ans:'Answerable', noans:'Not answerable', cited:'cited', asked:'Asked',
+  b1h:'B1 · Qwen3-VL-4B answers directly', b3h:'B3 · planning agent with tools', direct:'Answered straight from the image', refuse:'Declined to answer', same:'Both systems <b>agree</b>.', diff:'The systems <b>disagree</b>. Only B3 can point to evidence.',
+  noB1:'No saved B1 result for this example (B1 needs a GPU).', b1load:'B1 is looking up its result…', b1retry:'Retry B1', fail:'Could not answer', retry:'Retry',
+  reading:'Reading {f}… without cached evidence, perception runs on the GPU (1–2 min per page).', read:'Read {n} pages; {k} have evidence.', noEv:'B3 cannot answer on this file yet (perception must run on a GPU).', askNow:'Type a question and send.'}
+};
+var S = {lang:'vi', theme:'auto', side:true, msgs:[], sessions:[], sid:null, doc:null, nsess:0, live:false, gpu:false, busy:false};
+var $ = function (id) { return document.getElementById(id); }, root = document.documentElement;
+var col = $('col'), thread = $('thread'), qbox = $('q'), mid = 0, liveN = 0;
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function t(k, v) { var s = L[S.lang][k]; if (v) for (var x in v) s = s.replace('{' + x + '}', v[x]); return s; }
+function exTitle(e) { return e.live ? e.title : (S.lang === 'en' && EN[e.id] ? EN[e.id][0] : e.title); }
+function exQ(e) { return e.live ? '' : (S.lang === 'en' && EN[e.id] ? EN[e.id][1] : e.question); }
+function pred(r) { return r.abstained ? t('abst') : (S.lang === 'en' && PRED_EN[r.pred]) || r.pred; }
+function fmt(n) { return String(Math.round(n * 10) / 10).replace('.', S.lang === 'vi' ? ',' : '.'); }
+function money(v) { return '$' + (v || 0).toFixed(4); }
+function shortId(id) { var m = /_(r|c)(\d+)$/.exec(id); return m ? m[1] + m[2] : id; }
+function save() { try { localStorage.setItem('vvqa_prefs', JSON.stringify({lang: S.lang, theme: S.theme, side: S.side})); } catch (e) {} }
+function wide() { return matchMedia('(max-width:820px)').matches; }
 
-  function h(tag, attrs, kids) {
-    var el = document.createElement(tag);
-    Object.keys(attrs || {}).forEach(function (k) {
-      if (k === "text") el.textContent = attrs[k]; else if (k === "class") el.className = attrs[k]; else el.setAttribute(k, attrs[k]);
-    });
-    (kids || []).forEach(function (c) { el.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
-    return el;
-  }
-  function svg(tag, attrs) {
-    var el = document.createElementNS(NS, tag);
-    Object.keys(attrs).forEach(function (k) { if (k === "text") el.textContent = attrs[k]; else el.setAttribute(k, attrs[k]); });
-    return el;
-  }
-  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
-  function money(v) { return "$" + (v || 0).toFixed(4); }
-  function chip(text, kind) { return h("span", { "class": "chip" + (kind ? " " + kind : ""), text: text }); }
-  function shortId(id) { var m = /_(r|c)(\d+)$/.exec(id); return m ? m[1] + m[2] : id; }
+/* ---------- api (local Python server, npm run dev) */
+function api(path, opts) {
+  return fetch(path, opts).then(function (r) {
+    var ct = r.headers.get('content-type') || '';
+    if (ct.indexOf('application/json') < 0) throw {code: 'no_api', message: 'API không trả JSON (HTTP ' + r.status + ').'};
+    return r.json().then(function (j) { if (!r.ok) throw j.error || {code: 'http', message: 'HTTP ' + r.status}; return j; });
+  }, function () { throw {code: 'network', message: 'Không kết nối được API. Server Python còn chạy không?'}; });
+}
+function post(path, body) { return api(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}); }
 
-  function state(rec) {
-    if (!rec) return "none";
-    if (rec.error) return "error";
-    if (rec.abstained) return "abstain";
-    return "ok";
-  }
-  function answerBlock(rec, name, missing) {
-    var s = state(rec), box = h("div", { "class": "ans " + s });
-    box.appendChild(h("div", { "class": "sys", text: name }));
-    if (s === "none") { box.appendChild(h("p", { "class": "muted", text: missing })); return box; }
-    if (s === "error") { box.appendChild(h("div", { "class": "val small", text: "Không trả lời được: " + rec.error })); return box; }
-    if (s === "abstain") box.appendChild(h("div", { "class": "val small", text: "Từ chối trả lời (<ABSTAIN>): không đủ bằng chứng." }));
-    else box.appendChild(h("div", { "class": "val" + ((rec.pred || "").length > 40 ? " small" : ""), text: rec.pred || "(trống)" }));
-    var chips = h("div", { "class": "chips" });
-    if (rec.system === "B3") {
-      chips.appendChild(chip(rec.n_rounds + " vòng"));
-      chips.appendChild(chip(rec.tool_calls.length + " lần gọi công cụ"));
-    }
-    chips.appendChild(chip(rec.latency_s.toFixed(1) + " s"));
-    chips.appendChild(chip(money(rec.cost_usd)));
-    box.appendChild(chips);
-    return box;
-  }
+/* ---------- svg */
+function pageSvg(p, inner, vb, fit) {
+  var st = '', v = vb ? vb.split(' ').map(Number) : [0, 0, p.width, p.height];
+  if (fit) st = ' style="aspect-ratio:' + v[2] + '/' + v[3] + ';width:calc(' + fit + '*' + (v[2] / v[3]).toFixed(4) + ');height:auto"';
+  return '<svg class="pg"' + st + ' viewBox="' + (vb || ('0 0 ' + p.width + ' ' + p.height)) + '" role="img" aria-label="' + esc(p.image_id) + '"><image href="' + esc(p.image) + '" width="' + p.width + '" height="' + p.height + '" preserveAspectRatio="none"/>' + (inner || '') + '</svg>';
+}
+function box(p, bb, label, on) {
+  var x0 = bb[0], y0 = bb[1], x1 = bb[2], y1 = bb[3], fs = Math.round(Math.max(p.width, 700) * .02), lw = label.length * fs * .6 + fs, ly = Math.max(0, y0 - fs * 1.5);
+  return '<g class="bx' + (on ? ' on' : '') + '"><rect class="b" x="' + x0 + '" y="' + y0 + '" width="' + (x1 - x0) + '" height="' + (y1 - y0) + '" rx="6"/><rect class="l" x="' + x0 + '" y="' + ly + '" width="' + lw + '" height="' + fs * 1.5 + '" rx="4"/><text x="' + (x0 + fs * .5) + '" y="' + (ly + fs * 1.08) + '" font-size="' + fs + '">' + esc(label) + '</text></g>';
+}
+function thumb(p, i) { return '<div class="thumb" data-act="lb" data-k="page" data-pi="' + i + '" role="button" tabindex="0" aria-label="' + esc(p.image_id) + '"><img src="' + esc(p.image) + '" alt=""></div>'; }
+function pageOf(doc, id) { return doc.pages.filter(function (p) { return id.indexOf(p.image_id + '_') === 0; })[0]; }
+function cropBox(p, bb) {
+  var pad = Math.max(10, Math.round((bb[2] - bb[0]) * .02)), ax = Math.max(0, bb[0] - pad), ay = Math.max(0, bb[1] - pad);
+  return ax + ' ' + ay + ' ' + (Math.min(p.width, bb[2] + pad) - ax) + ' ' + (Math.min(p.height, bb[3] + pad) - ay);
+}
+/* crops: the crop_and_ask calls of the run; if there were none, the cited regions */
+function cropsOf(m) {
+  var r = m.b3, doc = m.ex, out = [];
+  r.tool_calls.forEach(function (c) {
+    if (c.tool !== 'crop_and_ask' || !c.args || !c.args.bbox) return;
+    var p = doc.pages.filter(function (q) { return q.image_id === c.args.image_id; })[0]; if (!p) return;
+    var res = c.result || {};
+    out.push({p: p, bbox: c.args.bbox, id: res.region_id || '', kind: 'crop', text: res.error ? 'Lỗi: ' + res.error : (res.text || ''), q: c.args.question, real: true, err: !!res.error});
+  });
+  if (out.length) return out;
+  doc.pages.forEach(function (p) { p.regions.forEach(function (g) { if (r.cited_regions.indexOf(g.id) >= 0) out.push({p: p, bbox: g.bbox, id: g.id, kind: g.kind, text: g.text}); }); });
+  return out;
+}
 
-  function renderExamples() {
-    var box = $("examples"); clear(box);
-    data.forEach(function (ex) {
-      var b = h("button", { "class": "ex", type: "button", "aria-pressed": ex === cur ? "true" : "false", text: ex.title });
-      b.addEventListener("click", function () { select(ex.id); });
-      box.appendChild(b);
-    });
+/* ---------- message parts */
+function citedBoxes(m, p) {
+  var r = m.b3, out = [];
+  p.regions.forEach(function (g) { if (r.cited_regions.indexOf(g.id) >= 0 || g.id === m.hi) out.push({id: g.id, bbox: g.bbox, kind: g.kind}); });
+  r.tool_calls.forEach(function (c) {
+    var res = c.result;
+    if (c.tool === 'crop_and_ask' && res && res.region_id && res.region_id.indexOf(p.image_id + '_c') === 0 && (r.cited_regions.indexOf(res.region_id) >= 0 || res.region_id === m.hi)) out.push({id: res.region_id, bbox: c.args.bbox, kind: 'crop'});
+  });
+  return out;
+}
+function figure(m) {
+  var p = m.ex.pages[m.page] || m.ex.pages[0], regs = citedBoxes(m, p);
+  var inner = regs.map(function (g) { return box(p, g.bbox, shortId(g.id) + ' · ' + g.kind, g.id === m.hi); }).join('');
+  var tabs = m.ex.pages.length > 1 ? '<div class="tabs">' + m.ex.pages.map(function (d, i) { return '<button class="tab' + (i === m.page ? ' on' : '') + '" data-act="page" data-i="' + i + '">' + t('page') + ' ' + (d.page != null ? d.page + 1 : i + 1) + '</button>'; }).join('') + '</div>' : '';
+  return '<div class="figcol"><p class="sec">' + t('figure') + '</p><div class="fig">' + tabs + '<div class="pgwrap zoomable" data-act="lb" data-k="page" data-pi="' + m.page + '" data-hi="' + esc(m.hi || '') + '" role="button" tabindex="0" aria-label="' + t('open') + '">' + pageSvg(p, inner, null, 'min(72vh,820px)') + '</div><div class="cap">' + t('open') + ' · ' + (regs.length ? t('nCited', {n: regs.length, p: esc(p.image_id)}) : t('noCited', {p: esc(p.image_id)})) + '</div></div></div>';
+}
+function cropsHtml(m) {
+  var list = cropsOf(m); if (!list.length) return '';
+  return '<div class="cropcol"><p class="sec">' + t('cropsH', {n: list.length}) + '</p><div class="crops">' + list.map(function (c, i) {
+    return '<div class="cr"><div class="th zoomable" data-act="lb" data-k="crop" data-ci="' + i + '" role="button" tabindex="0" aria-label="' + t('open') + '">' + pageSvg(c.p, '', cropBox(c.p, c.bbox)) + '</div><div class="id">' + esc(c.id ? shortId(c.id) + ' · ' : '') + esc(c.kind) + '</div>' +
+      (c.q ? '<div class="qq">' + t('asked') + ': ' + esc(c.q) + '</div>' : '') + '<div class="tx"' + (c.err ? ' style="color:var(--err)"' : '') + '>' + esc(c.text) + '</div><div class="kv">bbox [' + c.bbox.join(', ') + ']</div></div>';
+  }).join('') + '</div>' + (list[0].real ? '' : '<div class="cap">' + t('cropsNote') + '</div>') + '</div>';
+}
+function traceHtml(m) {
+  var r = m.b3, cited = r.cited_regions, pl = r.plan;
+  function step(cls, h, body) { return '<div class="step ' + cls + '"><div class="dot"></div><div><h3>' + h + '</h3>' + body + '</div></div>'; }
+  var planB = pl && pl.type ? '<div class="ops">' + pl.operations.map(function (o) { return '<span class="op">' + esc(o) + '</span>'; }).join('<span aria-hidden="true">→</span>') + '</div><div class="kv2">' + t('type') + ': ' + esc(pl.type) + ' · ' + t('atype') + ': ' + esc(pl.answer_type) + (pl.unit ? ' · ' + t('unit') + ': ' + esc(pl.unit) : '') + ' · ' + (pl.answerable ? t('ans') : t('noans')) + (pl.targets.length ? '<br>' + t('targets') + ': ' + pl.targets.map(esc).join(', ') : '') + '</div>' : '<p>' + t('notUsed') + '</p>';
+  var regs = []; m.ex.pages.forEach(function (p) { p.regions.forEach(function (g) { if (cited.indexOf(g.id) >= 0 || g.id === m.hi) regs.push(g); }); });
+  var evB = regs.length ? '<div class="regs">' + regs.map(function (g) { var c = cited.indexOf(g.id) >= 0; return '<button class="reg' + (c ? ' c' : '') + (g.id === m.hi ? ' on' : '') + '" data-act="hi" data-r="' + esc(g.id) + '"><code>' + esc(shortId(g.id)) + '<br>' + esc(g.kind) + (c ? ' · <em>' + t('cited') + '</em>' : '') + '</code><span>' + esc(g.text) + '</span></button>'; }).join('') + '</div>' : '<p>' + t('notUsed') + '</p>';
+  var cs = r.tool_calls.filter(function (c) { return c.tool === 'crop_and_ask'; });
+  var crB = cs.length ? cs.map(function (c) { var res = c.result || {}; return '<div class="calc"><div class="kv2">' + t('asked') + ': ' + esc(c.args.question) + '</div><b>' + (res.error ? 'Lỗi: ' + esc(res.error) : esc(res.text)) + '</b><div class="kv2">' + esc(res.region_id || '') + ' · bbox [' + (c.args.bbox || []).join(', ') + ']</div></div>'; }).join('') : '<p>' + t('notUsed') + '</p>';
+  var calcs = r.tool_calls.filter(function (c) { return c.tool === 'calculate'; });
+  var caB = calcs.length ? calcs.map(function (c) { return '<div class="calc"><code>' + esc(c.args.expression) + '</code> = ' + (c.result && c.result.error ? '<span style="color:var(--err)">' + esc(c.result.error) + '</span>' : '<b>' + esc(c.result.value) + '</b>') + '</div>'; }).join('') : '<p>' + t('notUsed') + '</p>';
+  return '<div class="trace">' + step(pl && pl.type ? '' : 'skip', t('plan'), planB) + step(regs.length ? '' : 'skip', t('evidence'), evB) + step(cs.length ? '' : 'skip', t('crops'), crB) + step(calcs.length ? '' : 'skip', t('calc'), caB) + '</div>';
+}
+function cmpHtml(m) {
+  var b = m.b1 || {st: 'none'}, r3 = m.b3, v;
+  if (b.st === 'loading') v = '<div class="dots" aria-label="…"><i></i><i></i><i></i></div><span class="meta">' + t('b1load') + '</span>';
+  else if (b.st === 'error') v = '<div class="meta" style="color:var(--err)">' + esc(b.msg) + '</div><div><button class="btn" data-act="b1retry">' + t('b1retry') + '</button></div>';
+  else if (b.st === 'none' || !b.r) v = '<div class="meta">' + t('noB1') + '</div>';
+  else v = '<div class="v">' + (b.r.abstained ? t('refuse') : esc(pred(b.r))) + '</div><div class="meta">' + t('direct') + ' · ' + fmt(b.r.latency_s) + ' s' + (b.cached ? ' · ' + t('cache') : '') + '</div>';
+  var ok = b.st === 'ok' && b.r && !b.r.error && !r3.error, same = ok && (b.r.pred || '').trim().toLowerCase() === (r3.pred || '').trim().toLowerCase();
+  return '<div class="cmp"><div class="sys"><h4>' + t('b1h') + '</h4>' + v + '</div><div class="sys b3"><h4>' + t('b3h') + '</h4><div class="v">' + (r3.abstained ? t('refuse') : esc(pred(r3))) + '</div><div class="meta">' + r3.cited_regions.length + ' ' + t('regions') + ' · ' + fmt(r3.latency_s) + ' s</div></div>' + (ok ? '<div class="verdict">' + (same ? t('same') : t('diff')) + '</div>' : '') + '</div>';
+}
+var AV = '<div class="av" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 30 30"><rect x="5" y="5" width="20" height="20" rx="2" fill="none" stroke="#fff" stroke-width="3"/><rect x="10" y="11" width="10" height="6" fill="#fff"/></svg></div>';
+function botHtml(m) {
+  var body;
+  if (m.st === 'loading') body = '<div class="who">' + t('working') + ' <span class="dots"><i></i><i></i><i></i></span></div><ol class="stages">' + L[S.lang].stages.map(function (s, i) { return '<li class="' + (i < m.stage ? 'done' : i === m.stage ? 'now' : '') + '">' + s + '</li>'; }).join('') + '</ol>';
+  else if (m.st === 'error') body = '<div class="who">B3 · agent</div><div class="errbox"><b>' + t('fail') + '</b><div>' + esc(m.err.msg) + '</div><code>' + esc(m.err.code) + '</code></div><div class="acts"><button class="btn" data-act="retry">' + t('retry') + '</button></div>';
+  else {
+    var r = m.b3, tools = r.tool_calls.map(function (c) { return c.tool; }).join(', ');
+    body = '<div class="who">B3 · agent <span class="chip">' + (m.cached ? t('cache') : t('live')) + '</span></div>' +
+     '<div class="ans">' + (r.abstained ? esc(t('abst')) + '<small>' + esc(t('abstSub')) + '</small>' : esc(pred(r))) + '</div>' +
+     '<div class="meta">' + r.n_rounds + ' ' + t('rounds') + ' · ' + fmt(r.latency_s) + ' s · ' + money(r.cost_usd) + (tools ? ' · ' + esc(tools) : '') + '</div>' +
+     (r.cited_regions.length || cropsOf(m).length ? '<div class="vis">' + figure(m) + cropsHtml(m) + '</div>' : '') +
+     '<div class="acts"><button class="btn' + (m.showTrace ? ' on' : '') + '" data-act="trace">' + (m.showTrace ? t('hideTrace') : t('trace')) + '</button><button class="btn' + (m.showCmp ? ' on' : '') + '" data-act="cmp">' + (m.showCmp ? t('hideCmp') : t('cmp')) + '</button></div>' +
+     (m.showTrace ? traceHtml(m) : '') + (m.showCmp ? cmpHtml(m) : '');
   }
+  return '<div class="bot" id="m' + m.id + '" data-id="' + m.id + '">' + AV + '<div class="body">' + body + '</div></div>';
+}
+function userHtml(m) { return '<div class="user" data-uid="' + m.id + '">' + (m.pages && m.pages.length ? '<div class="thumbs">' + m.pages.map(thumb).join('') + '</div>' : '') + '<div class="bubble">' + esc(m.text()) + '</div></div>'; }
+function noteHtml(m) { return '<div class="sysnote' + (m.bad ? ' bad' : '') + '" role="status">' + esc(m.text()) + '</div>'; }
+function welcome() {
+  return '<div class="hello"><h2>' + t('hello') + '</h2><p>' + t('helloP') + '</p><div class="cards">' + DATA.map(function (e) { return '<button class="card" data-act="ex" data-ex="' + esc(e.id) + '"><div class="th"><img src="' + esc(e.pages[0].image) + '" alt=""></div><b>' + esc(exTitle(e)) + '</b><span>' + esc(exQ(e)) + '</span></button>'; }).join('') + '</div></div>';
+}
+function curSession() { return S.sessions.filter(function (s) { return s.id === S.sid; })[0]; }
 
-  function renderImage() {
-    var page = cur.pages[curPage], stage = $("stage"); clear(stage);
-    var tabs = $("page-tabs"); clear(tabs); tabs.hidden = cur.pages.length < 2;
-    cur.pages.forEach(function (p, i) {
-      var b = h("button", { "class": "ex", type: "button", "aria-pressed": i === curPage ? "true" : "false", text: "Trang " + (i + 1) });
-      b.addEventListener("click", function () { curPage = i; hot = null; renderImage(); renderTrace(); });
-      tabs.appendChild(b);
-    });
-    var img = h("img", { src: page.image, alt: "Ảnh " + page.image_id, width: page.width, height: page.height });
-    stage.appendChild(img);
-    var cited = {}; (cur.B3 ? cur.B3.cited_regions : []).forEach(function (id) { cited[id] = 1; });
-    var s = svg("svg", { viewBox: "0 0 " + page.width + " " + page.height, preserveAspectRatio: "none", "aria-hidden": "true" });
-    var fs = Math.max(14, Math.round(page.width * 0.014));
-    page.regions.forEach(function (r) {
-      var b = r.bbox, isCited = !!cited[r.id], isHot = hot === r.id;
-      if (!isCited && !isHot && !$("all-regions").checked) return;
-      s.appendChild(svg("rect", { x: b[0], y: b[1], width: b[2] - b[0], height: b[3] - b[1], "class": isHot ? "box-hot" : isCited ? "box-cited" : "box-all" }));
-    });
-    page.regions.forEach(function (r) {
-      if (!cited[r.id]) return;
-      var t = svg("text", { x: r.bbox[0] + 6, y: r.bbox[1] + fs + 2, "class": "tag", text: shortId(r.id) });
-      t.setAttribute("style", "font-size:" + fs + "px");
-      s.appendChild(t);
-    });
-    stage.appendChild(s);
-    $("img-meta").textContent = page.width + "×" + page.height + " px · " + (page.evidence === false ? "chưa có evidence (cần chạy perception trên GPU), B3 không trả lời được" : "evidence " + page.perception) + (page.page !== null ? " · trang " + (page.page + 1) : "");
+/* ---------- render */
+function render() {
+  root.lang = S.lang;
+  if (S.theme === 'auto') root.removeAttribute('data-theme'); else root.dataset.theme = S.theme;
+  document.querySelectorAll('[data-act=lang]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === S.lang); });
+  document.querySelectorAll('[data-act=theme]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === S.theme); });
+  document.querySelectorAll('[data-i]').forEach(function (el) { el.textContent = t(el.dataset.i === 'foot' ? (S.live ? 'footLive' : 'footOff') : el.dataset.i); });
+  $('sidebtn').setAttribute('aria-label', t('sideTog')); $('sidebtn').setAttribute('aria-expanded', S.side);
+  $('app').classList.toggle('min', !S.side);
+  $('q').placeholder = S.live ? t('ph') : t('phOff'); $('q').disabled = !S.live;
+  $('attachbtn').setAttribute('aria-label', 'Upload'); $('attachbtn').disabled = S.busy; $('attachbtn').style.opacity = S.live ? '' : '.5';
+  col.innerHTML = S.msgs.length ? S.msgs.map(function (m) { return m.role === 'user' ? userHtml(m) : m.role === 'note' ? noteHtml(m) : botHtml(m); }).join('') : welcome();
+  var s = curSession();
+  $('ttl').textContent = s ? s.title() : t('new');
+  $('docpill').textContent = S.doc ? S.doc.pages.length + ' ' + t('pages') + ' · ' + S.doc.pages[0].image_id : t('noDoc');
+  $('mode').textContent = S.live ? (S.gpu ? t('modeGpu') : t('modeLive')) : t('modeOff');
+  $('exs').innerHTML = DATA.map(function (e) { return '<button class="ex' + (S.doc && S.doc.id === e.id ? ' cur' : '') + '" data-act="ex" data-ex="' + esc(e.id) + '"><span class="mini"><img src="' + esc(e.pages[0].image) + '" alt=""></span><div><b>' + esc(exTitle(e)) + '</b><span>' + esc(e.kind.toUpperCase()) + '</span></div></button>'; }).join('');
+  $('hist').innerHTML = S.sessions.length ? S.sessions.map(function (x) { return '<button class="hist' + (x.id === S.sid ? ' cur' : '') + '" data-act="sess" data-s="' + x.id + '"><div><b>' + esc(x.title()) + '</b><span>' + esc(x.sub()) + '</span></div></button>'; }).join('') : '<p class="note">' + t('noHist') + '</p>';
+  $('send').disabled = !S.live || S.busy || !qbox.value.trim();
+  $('hint').textContent = !S.live ? t('hintOff') : S.doc ? t('hintDoc', {d: S.doc.pages.map(function (p) { return p.image_id; }).join(', ')}) : t('hintNone');
+  save();
+}
+function renderMsg(m) { var el = $('m' + m.id); if (el) el.outerHTML = botHtml(m); }
+function toBottom() { requestAnimationFrame(function () { thread.scrollTop = thread.scrollHeight; }); }
+
+/* ---------- lightbox */
+var LB = null;
+function lbRender() {
+  var old = $('lb'); if (old) old.remove();
+  if (!LB) return;
+  var inner = '';
+  if (LB.boxes && LB.m) inner = citedBoxes(LB.m, LB.p).map(function (g) { return box(LB.p, g.bbox, shortId(g.id) + ' · ' + g.kind, g.id === LB.hi); }).join('');
+  var d = document.createElement('div'); d.className = 'lb'; d.id = 'lb'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.dataset.act = 'lbbg';
+  d.innerHTML = '<div class="lbbar"><span class="sp">' + esc(LB.name) + ' · ' + t('zoomHint') + '</span>' + (LB.m && !LB.vb ? '<button data-act="lbbox" aria-pressed="' + LB.boxes + '">' + t('boxes') + '</button>' : '') + '<button data-act="lbx" id="lbx">' + t('close') + ' ✕</button></div><div class="lbstage' + (LB.full ? ' full' : '') + '" data-act="lbbg">' + pageSvg(LB.p, inner, LB.vb, LB.full ? null : '(100vh - 80px)') + '</div>';
+  document.body.appendChild(d); $('lbx').focus();
+}
+function lbOpen(x) {
+  var k = x.dataset.k, b = x.closest('.bot'), u = x.closest('.user'), m = b ? S.msgs.filter(function (z) { return z.id === +b.dataset.id; })[0] : null;
+  if (k === 'page') {
+    var p = m ? m.ex.pages[+x.dataset.pi] : S.msgs.filter(function (z) { return z.role === 'user' && z.id === +u.dataset.uid; })[0].pages[+x.dataset.pi];
+    LB = {p: p, m: m, boxes: !!m, hi: x.dataset.hi || null, name: p.image_id + ' · ' + t('origImg'), full: false};
+  } else {
+    var c = cropsOf(m)[+x.dataset.ci];
+    LB = {p: c.p, m: null, vb: cropBox(c.p, c.bbox), name: (c.id ? shortId(c.id) + ' · ' : '') + c.kind + ' · crop', full: false};
   }
+  lbRender();
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && LB) { LB = null; lbRender(); }
+  else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-act=lb]')) { e.preventDefault(); lbOpen(e.target); }
+});
 
-  function renderAnswers() {
-    var showB1 = $("cmp").checked, box = $("answers");
-    clear(box); box.className = "answers" + (showB1 ? " two" : "");
-    box.appendChild(answerBlock(cur.B3, "B3 · có bằng chứng và công cụ", "Chưa có kết quả B3."));
-    if (showB1) {
-      if (live && cur.B1 === undefined && cur.B3) loadB1(cur);
-      box.appendChild(answerBlock(cur.B1 || null, "B1 · trả lời trực tiếp",
-        cur.B1 === undefined ? "Đang tìm kết quả B1 đã lưu…" : cur.b1Missing || "Ví dụ này không có kết quả B1 đã lưu (B1 cần GPU)."));
-    }
-    var v = $("verdict"); v.textContent = "";
-    if (showB1 && cur.B1 && cur.B3 && !cur.B1.error && !cur.B3.error) {
-      var same = (cur.B1.pred || "").trim().toLowerCase() === (cur.B3.pred || "").trim().toLowerCase();
-      v.textContent = same ? "B1 và B3 trả lời giống nhau." : "B1 và B3 trả lời khác nhau.";
-    }
-  }
-
-  function renderTrace() {
-    var rec = cur.B3, page = cur.pages[curPage];
-    var plan = $("plan"); clear(plan);
-    if (!rec || !rec.plan || !rec.plan.type) plan.appendChild(h("p", { "class": "muted", text: "Không có kế hoạch." }));
+/* ---------- actions */
+function newSession(doc, title, sub) {
+  var s = {id: ++S.nsess, doc: doc, msgs: [], title: title, sub: sub};
+  S.sessions.unshift(s); return s;
+}
+function openSession(s) { S.sid = s.id; S.doc = s.doc; S.msgs = s.msgs; closeMenu(); render(); toBottom(); }
+function firstPage(doc, r) { var c = r && r.cited_regions[0], i = c ? doc.pages.findIndex(function (p) { return c.indexOf(p.image_id + '_') === 0; }) : 0; return Math.max(0, i); }
+function loadEx(id) {
+  var ex = DATA.filter(function (e) { return e.id === id; })[0]; if (!ex) return;
+  var s = newSession(ex, function () { return exTitle(ex); }, function () { return exQ(ex); });
+  var um = {role: 'user', id: ++mid, pages: ex.pages, text: function () { return exQ(ex); }};
+  var bm = {role: 'bot', id: ++mid, ex: ex, q: ex.question, b3: ex.B3, cached: true, st: 'ok', page: firstPage(ex, ex.B3), hi: null, showTrace: false, showCmp: false,
+    b1: ex.B1 ? {st: 'ok', r: ex.B1, cached: true} : undefined};
+  s.msgs = [um, bm];
+  if (history.replaceState) history.replaceState(null, '', '#' + id.replace(/_/g, '-'));
+  openSession(s);
+}
+function ask(m, q) {
+  Object.assign(m, {st: 'loading', stage: 0, err: null, b3: null, b1: undefined, showCmp: false}); renderMsg(m);
+  S.busy = true; $('send').disabled = true;
+  var tick = setInterval(function () { if (m.st === 'loading' && m.stage < 3) { m.stage++; renderMsg(m); } }, 4000);
+  post('/api/ask', {question: q, image_ids: m.ex.pages.map(function (p) { return p.image_id; })}).then(function (j) {
+    m.b3 = j.B3; m.page = firstPage(m.ex, j.B3);
+    if (j.B3.error) { m.st = 'error'; m.err = {code: 'plan_failed', msg: j.B3.error}; } else m.st = 'ok';
+  }, function (e) { m.st = 'error'; m.err = {code: e.code || 'unknown', msg: e.message || String(e)}; }).then(function () {
+    clearInterval(tick); S.busy = false; renderMsg(m); $('send').disabled = !qbox.value.trim(); toBottom();
+  });
+}
+function send() {
+  var q = qbox.value.trim(); if (!q || S.busy || !S.live) return;
+  var s = curSession();
+  if (!s || !S.doc) { toast(t('hintNone')); return; }
+  s.msgs.push({role: 'user', id: ++mid, pages: [], text: function () { return q; }});
+  var m = {role: 'bot', id: ++mid, ex: s.doc, q: q, page: 0, hi: null, showTrace: false, showCmp: false, st: 'loading', stage: 0};
+  s.msgs.push(m); qbox.value = ''; grow(); render(); toBottom(); ask(m, q);
+}
+function compare(m) {
+  if (m.showCmp) { m.showCmp = false; renderMsg(m); return; }
+  m.showCmp = true;
+  if (m.b1 === undefined || (m.b1 && m.b1.st === 'error')) {
+    if (!S.live) m.b1 = {st: 'none'};
     else {
-      var dl = h("dl", { "class": "plan" });
-      [["loại câu hỏi", rec.plan.type], ["ảnh cần dùng", rec.plan.images_needed.join(", ")], ["đối tượng", rec.plan.targets.join(" · ") || "(không có)"],
-       ["phép toán", rec.plan.operations.join(" → ")], ["kiểu đáp án", rec.plan.answer_type], ["đơn vị", rec.plan.unit || "(không có)"],
-       ["trả lời được", rec.plan.answerable ? "có" : "không"]].forEach(function (p) {
-        dl.appendChild(h("dt", { text: p[0] })); dl.appendChild(h("dd", { text: p[1] }));
-      });
-      plan.appendChild(dl);
-    }
-    var cited = {}; (rec ? rec.cited_regions : []).forEach(function (id) { cited[id] = 1; });
-    var only = $("only-cited").checked, tb = $("evidence"); clear(tb);
-    var shown = 0;
-    page.regions.forEach(function (r) {
-      if (only && !cited[r.id]) return;
-      shown++;
-      var tr = h("tr", { "class": "row" + (cited[r.id] ? " cited" : "") }, [
-        h("td", { "class": "id", text: shortId(r.id) }), h("td", { text: r.kind }), h("td", { "class": "txt", text: r.text })]);
-      tr.addEventListener("mouseenter", function () { hot = r.id; renderImage(); });
-      tr.addEventListener("mouseleave", function () { hot = null; renderImage(); });
-      tb.appendChild(tr);
-    });
-    $("ev-meta").textContent = "Hiện " + shown + " trong " + page.regions.length + " vùng." + (page.summary ? " Tóm tắt ảnh (evidence): " + page.summary.slice(0, 220) + (page.summary.length > 220 ? "…" : "") : "");
-    if (!shown) tb.appendChild(h("tr", {}, [h("td", { colspan: 3, "class": "muted", text: "Không có vùng nào được trích dẫn." })]));
-
-    var crops = (rec ? rec.tool_calls : []).filter(function (c) { return c.tool === "crop_and_ask"; });
-    var cbox = $("crops"); clear(cbox);
-    if (!crops.length) cbox.appendChild(h("p", { "class": "muted", text: gpu ? "Không dùng bước này." : "Không dùng bước này. Công cụ cắt ảnh cần GPU." }));
-    else crops.forEach(function (c) {
-      cbox.appendChild(h("p", { "class": "muted", text: "bbox " + JSON.stringify(c.args.bbox) + " — " + (c.result.error ? "lỗi: " + c.result.error : c.result.text) }));
-    });
-    var calcs = (rec ? rec.tool_calls : []).filter(function (c) { return c.tool === "calculate"; });
-    var kbox = $("calc"); clear(kbox);
-    if (!calcs.length) kbox.appendChild(h("p", { "class": "muted", text: "Không dùng bước này." }));
-    else {
-      var ul = h("ul", { "class": "calc" });
-      calcs.forEach(function (c) {
-        ul.appendChild(h("li", { text: c.args.expression + " = " + (c.result.error ? "lỗi: " + c.result.error : c.result.value) }));
-      });
-      kbox.appendChild(ul);
+      m.b1 = {st: 'loading'};
+      post('/api/b1', {question: m.q, image_ids: m.ex.pages.map(function (p) { return p.image_id; })}).then(function (j) { m.b1 = {st: 'ok', r: j.B1}; }, function (e) { m.b1 = {st: 'error', msg: e.message || String(e)}; }).then(function () { renderMsg(m); });
     }
   }
+  renderMsg(m);
+}
+function upload(f) {
+  if (!f || S.busy) return;
+  if (!S.live) { toast(t('attachOff')); return; }
+  S.busy = true;
+  var s = newSession(null, function () { return f.name; }, function () { return 'upload'; });
+  var note = {role: 'note', id: ++mid, text: function () { return t('reading', {f: f.name}); }};
+  s.msgs = [note]; S.sid = s.id; S.doc = null; S.msgs = s.msgs; render();
+  api('/api/upload', {method: 'POST', headers: {'X-Filename': encodeURIComponent(f.name), 'Content-Type': 'application/octet-stream'}, body: f}).then(function (j) {
+    liveN++;
+    s.doc = {id: 'live_' + liveN, live: true, title: f.name, kind: /\.pdf$/i.test(f.name) ? 'pdf' : 'image', pages: j.pages.map(function (p) { p.regions = p.regions || []; return p; })};
+    var ok = j.pages.filter(function (p) { return p.evidence; }).length;
+    note.bad = !ok; note.text = function () { return t('read', {n: j.pages.length, k: ok}) + ' ' + (ok ? t('askNow') : t('noEv')); };
+    s.sub = function () { return j.pages.length + ' ' + t('pages'); };
+    if (S.sid === s.id) S.doc = s.doc;
+  }, function (e) {
+    note.bad = true; note.text = function () { return e.message || String(e); };
+    s.sub = function () { return '—'; };
+  }).then(function () { S.busy = false; render(); toBottom(); });
+}
+function newChat() { S.sid = null; S.doc = null; S.msgs = []; closeMenu(); render(); if (S.live) qbox.focus(); }
+function closeMenu() { $('app').classList.remove('open'); }
+function grow() { qbox.style.height = 'auto'; qbox.style.height = Math.min(qbox.scrollHeight, 180) + 'px'; }
+var tt; function toast(s) { document.querySelectorAll('.toast').forEach(function (e) { e.remove(); }); var d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = s; document.body.appendChild(d); clearTimeout(tt); tt = setTimeout(function () { d.remove(); }, 2400); }
 
-  function render() {
-    renderExamples();
-    $("question").textContent = cur.question || "(chưa có câu hỏi)";
-    $("question").hidden = live;
-    if (live && document.activeElement !== $("q-input")) $("q-input").value = cur.question || "";
-    renderImage(); renderAnswers(); renderTrace();
-  }
-  function select(id) {
-    var ex = data.filter(function (e) { return e.id === id; })[0] || data[0];
-    cur = ex; hot = null; curPage = 0;
-    var tag = "#" + ex.id.replace(/_/g, "-");
-    if (ex.live) tag = "";
-    if (tag && location.hash !== tag) history.replaceState(null, "", tag);
-    render();
-  }
+document.addEventListener('click', function (e) {
+  var x = e.target.closest('[data-act]'); if (!x) return;
+  var a = x.dataset.act, bb = x.closest('.bot'), m = bb ? S.msgs.filter(function (z) { return z.id === +bb.dataset.id; })[0] : null;
+  if (a === 'lb') return lbOpen(x);
+  if (a === 'lbx') { LB = null; return lbRender(); }
+  if (a === 'lbbox') { LB.boxes = !LB.boxes; return lbRender(); }
+  if (a === 'lbbg') { if (e.target.closest('svg')) { LB.full = !LB.full; lbRender(); } else if (e.target === x) { LB = null; lbRender(); } return; }
+  if (a === 'lang') { S.lang = x.dataset.v; render(); }
+  else if (a === 'theme') { S.theme = x.dataset.v; render(); }
+  else if (a === 'side') { if (wide()) $('app').classList.toggle('open'); else { S.side = !S.side; render(); } }
+  else if (a === 'menu') closeMenu();
+  else if (a === 'new') newChat();
+  else if (a === 'ex') { closeMenu(); loadEx(x.dataset.ex); }
+  else if (a === 'sess') openSession(S.sessions.filter(function (s) { return s.id === +x.dataset.s; })[0]);
+  else if (a === 'send') send();
+  else if (a === 'attach') { if (S.live) $('file').click(); else toast(t('attachOff')); }
+  else if (!m) return;
+  else if (a === 'trace') { m.showTrace = !m.showTrace; renderMsg(m); }
+  else if (a === 'cmp') compare(m);
+  else if (a === 'b1retry') { m.showCmp = false; m.b1 = undefined; compare(m); }
+  else if (a === 'retry') ask(m, m.q);
+  else if (a === 'page') { m.page = +x.dataset.i; renderMsg(m); }
+  else if (a === 'hi') { var r = x.dataset.r; m.hi = m.hi === r ? null : r; var p = pageOf(m.ex, r); if (p) m.page = m.ex.pages.indexOf(p); renderMsg(m); }
+});
+qbox.addEventListener('input', function () { grow(); $('send').disabled = !S.live || S.busy || !qbox.value.trim(); });
+qbox.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+$('file').addEventListener('change', function (e) { upload(e.target.files[0]); e.target.value = ''; });
+var main = document.querySelector('.main');
+main.addEventListener('dragover', function (e) { e.preventDefault(); main.classList.add('drag'); });
+main.addEventListener('dragleave', function (e) { if (!main.contains(e.relatedTarget)) main.classList.remove('drag'); });
+main.addEventListener('drop', function (e) { e.preventDefault(); main.classList.remove('drag'); if (e.dataTransfer.files.length) upload(e.dataTransfer.files[0]); });
 
-  // ---- live mode: only when the local API (npm run dev) answers /api/health
-  function api(path, opts) {
-    return fetch(path, opts).then(function (r) {
-      var ct = r.headers.get("content-type") || "";
-      if (ct.indexOf("application/json") < 0) throw { code: "no_api", message: "API không trả JSON (HTTP " + r.status + ")." };
-      return r.json().then(function (j) { if (!r.ok) throw j.error || { code: "http", message: "HTTP " + r.status }; return j; });
-    }, function () { throw { code: "network", message: "Không kết nối được API. Server Python còn chạy không?" }; });
-  }
-  function setStatus(kind, text) { var el = $("live-status"); el.className = "status " + (kind || ""); el.textContent = text || ""; }
-  function setBusy(on) { busy = on; $("ask").disabled = on; $("upload").disabled = on; }
-  function probe() {
-    var ctl = window.AbortController ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 2500);
-    return api("/api/health", ctl ? { signal: ctl.signal } : {}).then(function (j) {
-      clearTimeout(timer);
-      if (!j.ok) return;
-      live = true; gpu = !!j.gpu;
-      $("mode").textContent = "Đang nối backend local"; $("mode").className = "mode on";
-      $("mode-note").textContent = "Đang chạy với API Python trên máy này: hỏi câu mới gọi B3 thật qua OpenRouter (giới hạn $" + j.budget_usd + " mỗi lần chạy server). " + (gpu
-        ? "GPU đang bật: B3 được cắt ảnh để đọc lại (crop_and_ask), ảnh tải lên chạy perception trước (1–2 phút mỗi trang)."
-        : "Chưa bật GPU: không cắt ảnh, ảnh tải lên chỉ trả lời được nếu đã có evidence trong cache.");
-      $("live").hidden = false;
-      render();
-    }).catch(function () { clearTimeout(timer); });
-  }
-  function addLive(ex) { data.unshift(ex); select(ex.id); }
-  function loadB1(ex) {
-    if (ex.b1Loading) return;
-    ex.b1Loading = true;
-    api("/api/b1", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question: ex.question, image_ids: ex.pages.map(function (p) { return p.image_id; }) }) })
-      .then(function (j) { ex.B1 = j.B1; }, function (e) { ex.B1 = null; ex.b1Missing = e.message; })
-      .then(function () { ex.b1Loading = false; if (cur === ex) renderAnswers(); });
-  }
-  $("live").addEventListener("submit", function (ev) {
-    ev.preventDefault();
-    var q = $("q-input").value.trim();
-    if (busy) return;
-    if (!q) { setStatus("error", "Chưa nhập câu hỏi."); return; }
-    var base = cur, t0 = Date.now();
-    setBusy(true); setStatus("loading", "B3 đang chạy (lập kế hoạch, đọc bằng chứng, gọi công cụ)… thường 5–60 giây.");
-    api("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question: q, image_ids: base.pages.map(function (p) { return p.image_id; }) }) })
-      .then(function (j) {
-        liveN++;
-        addLive({ id: "live_" + liveN, live: true, title: "Câu hỏi mới " + liveN, kind: base.kind, question: q, pages: base.pages, B3: j.B3, B1: undefined });
-        setStatus("", "Xong sau " + ((Date.now() - t0) / 1000).toFixed(1) + " s, chi phí $" + (j.B3.cost_usd || 0).toFixed(4) + ".");
-      }, function (e) { setStatus("error", e.message + (e.code === "evidence_missing" ? " Chọn ảnh có evidence hoặc chạy perception trước." : "")); })
-      .then(function () { setBusy(false); });
-  });
-  $("upload").addEventListener("change", function () {
-    var f = $("upload").files[0];
-    if (!f || busy) return;
-    setBusy(true); setStatus("loading", "Đang đọc " + f.name + (gpu ? "… nếu chưa có evidence, perception chạy trên GPU (1–2 phút mỗi trang)." : "…"));
-    api("/api/upload", { method: "POST", headers: { "X-Filename": encodeURIComponent(f.name), "Content-Type": "application/octet-stream" }, body: f })
-      .then(function (j) {
-        liveN++;
-        addLive({ id: "live_" + liveN, live: true, title: f.name, kind: /\.pdf$/i.test(f.name) ? "pdf" : "image", question: "", pages: j.pages, B3: null, B1: undefined });
-        var ok = j.pages.filter(function (p) { return p.evidence; }).length;
-        setStatus(ok ? "" : "error", "Đã đọc " + j.pages.length + " trang; " + ok + " trang có evidence." + (j.note ? " " + j.note : "") + (ok ? " Nhập câu hỏi rồi bấm Hỏi B3." : gpu ? "" : " B3 chưa trả lời được trên file này (cần chạy perception trên GPU)."));
-      }, function (e) { setStatus("error", e.message); })
-      .then(function () { setBusy(false); $("upload").value = ""; });
-  });
+function probe() {
+  var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 2500);
+  return api('/api/health', ctl ? {signal: ctl.signal} : {}).then(function (j) {
+    clearTimeout(timer); if (j.ok) { S.live = true; S.gpu = !!j.gpu; render(); }
+  }).catch(function () { clearTimeout(timer); });
+}
+try { var pf = JSON.parse(localStorage.getItem('vvqa_prefs') || '{}'); if (pf.lang) S.lang = pf.lang; if (pf.theme) S.theme = pf.theme; if (typeof pf.side === 'boolean') S.side = pf.side; } catch (e) {}
+if (wide()) S.side = true;
 
-  $("all-regions").addEventListener("change", renderImage);
-  $("cmp").addEventListener("change", renderAnswers);
-  $("only-cited").addEventListener("change", renderTrace);
-  window.addEventListener("hashchange", function () { select(location.hash.slice(1).replace(/-/g, "_")); });
-
-  fetch("examples.json").then(function (r) {
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    return r.json();
-  }).then(function (rows) {
-    data = rows;
-    var first = data.filter(function (e) { return e.id === "demo_sum"; })[0] || data[0];
-    var fromHash = location.hash.slice(1).replace(/-/g, "_");
-    select(data.some(function (e) { return e.id === fromHash; }) ? fromHash : first.id);
-    return probe();
-  }).catch(function (err) {
-    $("question").textContent = "Không tải được dữ liệu ví dụ (" + err.message + "). Tải lại trang để thử lại.";
-  });
+fetch('examples.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (rows) {
+  DATA = rows;
+  rows.forEach(function (e) { e.pages.forEach(function (p) { p.regions = p.regions || []; }); });
+  var h = location.hash.slice(1).replace(/-/g, '_');
+  var first = rows.some(function (e) { return e.id === h; }) ? h : (rows.some(function (e) { return e.id === 'demo_sum'; }) ? 'demo_sum' : rows[0].id);
+  loadEx(first);
+  return probe();
+}).catch(function (err) {
+  col.innerHTML = '<div class="sysnote bad">Không tải được dữ liệu ví dụ (' + esc(err.message) + '). Tải lại trang để thử lại.</div>'; render();
+});
 })();
 </script>
 </body>
