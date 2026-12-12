@@ -130,11 +130,13 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
                  plan_prompt: str = "plan_v1", temperature: float = 0.0,
                  max_rounds: int = 3, prompt_texts: dict[str, str] | None = None,
                  crop_recovery: bool = False, finalize: str | None = None,
-                 finalize_max_tokens: int | None = None) -> tuple[dict, dict]:
+                 finalize_max_tokens: int | None = None, crop_tool=None) -> tuple[dict, dict]:
     """Return (answers record, traces record). Never raises, except BudgetExceeded.
 
     ``finalize`` names a prompt (e.g. ``finalize_v1``) and switches on the T-024 answer-only step;
-    its text comes from ``prompt_texts["finalize"]`` when given. Off (None) leaves records as before."""
+    its text comes from ``prompt_texts["finalize"]`` when given. Off (None) leaves records as before.
+    ``crop_tool`` is a ready ``crop_and_ask`` callable (a replay of recorded results); it is used
+    when ``crop_generate`` is None."""
     wall = time.perf_counter()
     prompt_texts = prompt_texts or {}
     traces = []
@@ -169,7 +171,6 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
         except EvidenceError as exc:
             record["error"] = str(exc)
         else:
-            crop_tool = None
             if crop_generate is not None:
                 crop_tool = make_crop_tool(
                     evidence, crop_generate, image_dir=crop_image_dir, prompt_text=prompt_texts.get("crop"),
