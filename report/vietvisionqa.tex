@@ -1,0 +1,343 @@
+% Compile from the report directory with XeLaTeX or Tectonic.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt]{geometry}
+\usepackage{fontspec}
+\usepackage{graphicx,amsmath,amssymb,booktabs,tabularx,array}
+\usepackage{xcolor,tikz,fancyhdr}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=tealblue,citecolor=tealblue]{hyperref}
+\definecolor{ink}{HTML}{142E43}
+\definecolor{tealblue}{HTML}{006C64}
+\definecolor{muted}{HTML}{4A5C6C}
+\definecolor{light}{HTML}{E9F3F2}
+\hypersetup{pdftitle={VietVisionQA},pdfauthor={VietVisionQA team}}
+\graphicspath{{figures/}{report/figures/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.13}
+\renewcommand{\headrulewidth}{0.35pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small VietVisionQA}
+\fancyhead[R]{\sffamily\small Computer Vision}
+\fancyfoot[R]{\sffamily\small\thepage}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\metric}[1]{\textbf{#1}}
+\newcommand{\pending}{\textit{Pending}}
+\newcommand{\teamname}{VietVisionQA team}
+\newcommand{\reportdate}{12 December 2026}
+\newcommand{\cachevalid}{10}
+\newcommand{\cachetotal}{81}
+\newcommand{\partheading}[2]{\section{#1}\label{#2}}
+\tikzset{
+  flow/.style={-{Stealth[length=2.2mm]},draw=ink,thick},
+  bidir/.style={{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]},draw=tealblue,thick},
+  block/.style={rectangle,rounded corners=2pt,draw=tealblue,fill=light,
+    text=ink,align=center,font=\sffamily\small,text width=2.72cm,
+    minimum height=1.05cm,inner sep=3.5pt},
+  context/.style={block,fill=white,draw=ink!40},
+}
+\begin{document}
+\thispagestyle{empty}
+
+{\sffamily\color{tealblue}\large Computer Vision Course Report\par}
+\vspace{5mm}
+{\sffamily\bfseries\color{ink}\fontsize{32}{36}\selectfont VietVisionQA\par}
+\vspace{2mm}
+{\sffamily\large Perceive \(\rightarrow\) Reason \(\rightarrow\) Verify\par}
+\vspace{3mm}
+{\color{muted}\teamname\hfill \reportdate\par}
+\vspace{2mm}
+{\color{tealblue}\rule{\linewidth}{0.7pt}\par}
+
+\subsection*{Abstract}
+
+VietVisionQA answers questions about Vietnamese infographics and sample invoice PDFs. It uses Qwen3-VL-4B to extract text and bounding boxes, then a text-only reasoner to produce a short answer and cite its visual evidence. The reasoner can ask Qwen to reread a crop or call a deterministic calculator. On the 300-question course split, direct Qwen answering reached \metric{61.16\%} average normalized Levenshtein similarity (ANLS). On a paired 50-question development gate, the direct baseline scored \metric{61.86\%}. The full agent scored \metric{48.41\%} initially and \metric{62.80\%} in a live rerun with answer formatting. Error analysis found strong gains on numeric non-extractive questions, with remaining losses on multi-span questions and cases that reached the token limit. A separate 50-question validation set has been frozen. The revised B3 run and its supporting evidence tests are pending.
+
+\partheading{Part A. Multimodal learning and vision-language models}{sec:background}
+
+In visual question answering (VQA), the image supplies evidence and the question determines which evidence matters. A weather infographic can require reading a label next to a region. A vaccination chart can require reading two values, associating each with the correct series, and comparing them. Vietnamese infographics add two recurring challenges in this project. Small text must retain its diacritics, and the answer must preserve local conventions for numbers, units, and dates. On the benchmark, similar-looking text can occur in several panels. Resolving which panel supports the question is part of the task. \cite{viinfographic}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Two ways to connect visual and language representations.}
+\label{tab:model-survey}
+\begin{tabularx}{\linewidth}{@{}p{0.19\linewidth}YY@{}}
+\toprule
+\textbf{Model} & \textbf{Architecture and learning objective} & \textbf{Relevance to document QA} \\
+\midrule
+CLIP & A vision encoder and a text encoder map images and captions to a shared space. Contrastive training pulls matched pairs together and separates mismatched pairs. \cite{clip}
+& Useful for retrieval and zero-shot classification. Its similarity score can rank candidate captions or categories. Open-ended transcription and answer generation require a separate generation component. \\
+Qwen3-VL & A vision encoder and a learned merger supply visual features to a language model that generates text autoregressively. \cite{qwen3vl}
+& One model can transcribe small text, output a structured region list, and answer questions from pixels. Its spatial and chart predictions still need validation against the source. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\partheading{Part B. Qwen3-VL architecture}{sec:architecture}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=4mm]
+\node[context] (prep) at (0,0) {Image input\\Resize and patch};
+\node[block,right=of prep] (vision) {Vision encoder\\SigLIP2-Large};
+\node[block,right=of vision] (merger) {MLP merger\\Visual tokens};
+\node[block,right=of merger] (decoder) {Qwen3 decoder\\Text generation};
+\node[context,above=of decoder] (question) {Text prompt\\Embeddings};
+\node[context,below=of decoder] (reply) {Generated text\\Answer or JSON};
+\node[context,below=of merger] (deep) {DeepStack\\Intermediate features};
+\draw[flow] (prep) -- (vision);
+\draw[flow] (vision) -- (merger);
+\draw[flow] (merger) -- (decoder);
+\draw[flow] (question) -- (decoder);
+\draw[flow] (decoder) -- (reply);
+\draw[flow,dashed] (vision.south) |- (deep.west);
+\draw[flow,dashed] (deep.east) -- ++(0.12,0) |- ([yshift=-3mm]decoder.west);
+\end{tikzpicture}
+\caption{Qwen3-VL data flow, redrawn from the technical report. The dashed path represents additional visual features injected into early language-model layers. \cite{qwen3vl}}
+\label{fig:qwen}
+\end{figure}
+
+Image preprocessing adapts the visual sequence to the input resolution. The 4B variant uses a SigLIP2-Large vision encoder. A two-layer MLP merges each \(2\times2\) group of visual features and projects it into the decoder's embedding space. DeepStack injects features from three intermediate vision levels into the first three decoder layers. Interleaved multimodal rotary position encoding allocates temporal and spatial coordinates across rotary frequencies. The language model processes visual features alongside the text prompt and predicts the next output token. \cite{qwen3vl}
+
+The original training process first aligns the visual merger with the frozen vision encoder and language model. Joint pre-training then updates all three components. Later stages extend the context to 32,768 and 262,144 tokens. Post-training uses supervised instruction tuning, teacher-to-student distillation on text, and reinforcement learning, as described for the model family. VietVisionQA uses the published Instruct checkpoint for inference. \cite{qwen3vl}
+
+Document parsing in this project adds two practical constraints to the generic architecture. Overlapping views keep small labels readable on tall infographics, and deterministic decoding supports reproducible structured extraction. Qwen emits region coordinates on a normalized view grid. A separate projection step maps them back to the pixels of the source image.
+
+\partheading{Part C. VietVisionQA system and experiments}{sec:system}
+
+\subsection{Perception, reasoning, and verification}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=4mm]
+\node[context] (source) at (0,0) {Image or\\PDF page};
+\node[block,right=of source] (perception) {Qwen3-VL\\Perception};
+\node[block,right=of perception] (evidence) {Evidence cache\\Text and boxes};
+\node[block,right=of evidence] (agent) {Nemotron 3 Ultra\\Plan and reason};
+\node[context,above=of agent] (q) {User question};
+\node[context,below=17mm of agent] (ans) {Answer and\\cited regions};
+\node[context,below=17mm of perception] (crop) {Crop and reread};
+\node[context,below=17mm of evidence] (calc) {Calculate};
+\draw[flow] (source) -- (perception);
+\draw[flow] (perception) -- (evidence);
+\draw[flow] (evidence) -- (agent);
+\draw[flow] (q) -- (agent);
+\draw[flow] (agent) -- (ans);
+\draw[bidir] (crop.north) -- ++(0,0.24) -| ([xshift=-7mm]agent.south);
+\draw[bidir] (calc.north) -- ++(0,0.6) -| ([xshift=-3mm]agent.south);
+\end{tikzpicture}
+\caption{The B3 pipeline. Qwen reads the source and requested crops. Nemotron plans and reasons over textual evidence and receives tool results.}
+\label{fig:system}
+\end{figure}
+
+\textbf{Perception.} Qwen processes overlapping views and returns each region's kind, text, and bounding box. For a view with origin \((x_0,y_0)\) and size \((w,h)\), a predicted coordinate \((u,v)\) on the 0--1000 grid maps to source pixels as
+\[
+(x,y)=\left(x_0+\operatorname{round}(wu/1000),\;
+            y_0+\operatorname{round}(hv/1000)\right).
+\]
+A synthetic T4 probe achieved box IoU \(0.973\) under this convention. The pipeline merges overlapping detections, assigns stable region IDs, and validates the JSON and box bounds before saving it. The original benchmark used \code{perc\_v1}. In \code{perc\_v2}, localization and transcription happen first. A separate text-only Qwen call summarizes the merged regions.
+
+\textbf{PDF input.} PyMuPDF renders the original page. On digital PDFs, the pipeline aligns embedded words to the Qwen regions and uses embedded text when the match is reliable. Scanned pages and pages with unreliable text rely on Qwen transcription. The crop tool can render a selected PDF clip at 400 DPI, using the source page and coordinate information stored in the evidence. This path was tested on digital and scanned versions of a mock invoice.
+
+\textbf{Planning and tools.} Nemotron 3 Ultra is the text-only planning and reasoning model, served through OpenRouter. \cite{nemotron}
+The plan records target entities, expected answer type, and operations. The reasoner examines the cached evidence and runs up to three tool rounds. \code{crop\_and\_ask} rereads a selected source region. The recovery path pads the requested box and can retry with a wider crop if Qwen reports that the answer is outside it. \code{calculate} evaluates a restricted arithmetic expression so the LLM can focus on choosing the operands and operation. After a terminal crop failure, the agent makes an answer-only request using the remaining evidence and returns \code{<ABSTAIN>} if it lacks support. The answer formatter normalizes the final text while the trace retains the raw model output.
+
+\subsection{Data and evaluation protocol}
+
+The pinned ViInfographicVQA single-image test split contains 192 images and 1,374 questions. The broader benchmark also has a multi-image test set with 636 questions, which is outside the main course comparison. We sample 300 single-image questions proportionally by answer source with seed 42. \cite{viinfographic}
+The 300-question split has 78 image-span, 74 multi-span, 75 non-extractive, and 73 question-span questions. Image-span items use a contiguous source fragment. Multi-span items combine several fragments. Question-span items select an option in the question. Non-extractive items include counts, arithmetic, and other numeric answers.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Systems and fixed evaluation sets.}
+\label{tab:protocol}
+\begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}Y@{}}
+\toprule
+\textbf{Item} & \textbf{Definition} \\
+\midrule
+B1 (E-01) & Qwen3-VL-4B generates a direct answer from the original image and question. \\
+B2 (E-02) & Nemotron answers in one pass using cached image evidence. \\
+B3 (E-03) & The full pipeline uses planning, cached evidence, and the crop and arithmetic tools. \\
+Course split & 300 fixed questions. B1 results exist for the entire split. \\
+Original gate & 50 fixed questions on 46 images. Used to compare B1 and B3 and diagnose failures. \\
+Fresh validation & 50 fixed questions on 35 images, drawn from the remaining course questions. The split excludes images from the original gate and recorded development and review sets. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The B3 candidate is frozen after development and evaluated on the separate fresh set. One early planner-design review mentions 60 questions whose IDs were not archived, so overlap with that review could not be audited. All 50 fresh IDs have matching saved B1 records. The gate and fresh images together require 81 version-matched perception records for the revised B3 evaluation.
+
+The benchmark score gives partial credit for string similarity. The project scorer normalizes case and selected punctuation, then uses normalized insertion/deletion similarity. For prediction \(p\) and reference \(g\), this is \(2\,\operatorname{LCS}(p,g)/(|p|+|g|)\), where \(\operatorname{LCS}\) is the longest common subsequence length. ANLS takes the best similarity across accepted references and sets it to zero below \(0.5\). The final mean gives each question equal weight. Correctly predicting the abstention token scores full credit on unanswerable items in the separate planned test. \cite{stvqa}
+
+\subsection{Results}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Main course split and paired development results. The 50-question results must be compared within their own cohort.}
+\label{tab:main-results}
+\begin{tabularx}{\linewidth}{@{}Yrrp{0.21\linewidth}@{}}
+\toprule
+\textbf{System and cohort} & \textbf{Questions} & \textbf{Mean ANLS} & \textbf{Run} \\
+\midrule
+B1, course split & 300 & 61.16\% & \code{abc0e4da} \\
+B2, course split & 300 & \pending & E-02 \\
+B3, course split & 300 & \pending & E-03 \\
+\addlinespace
+B1, original gate & 50 & 61.86\% & \code{abc0e4da} subset \\
+B3, original gate & 50 & 48.41\% & \code{2d3f5b7f} \\
+B3 with T-020 formatting, original gate & 50 & \metric{62.80\%} & \code{e6145dda} \\
+Revised B3, fresh validation & 50 & \pending & T-029 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Original gate by answer source. ANLS is shown as a percentage. Delta is formatted B3 minus B1 in percentage points.}
+\label{tab:by-source}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Answer source} & \(\boldsymbol{n}\) & \textbf{B1} & \textbf{Original B3} &
+ \textbf{B3 + formatter} & \textbf{Delta} \\
+\midrule
+Image-span & 12 & 63.29 & 65.04 & 60.59 & \(-2.71\) \\
+Multi-span & 13 & 50.16 & 45.72 & 40.64 & \(-9.52\) \\
+Non-extractive & 12 & 65.46 & 12.50 & \metric{86.46} & \(+21.00\) \\
+Question-span & 13 & 68.91 & 68.91 & 65.18 & \(-3.73\) \\
+\midrule
+Overall & 50 & 61.86 & 48.41 & \metric{62.80} & \(+0.95\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The original B3 run lost 13.45 percentage points to B1 on the paired gate. The live rerun with T-020 formatting won 15 pairs, tied 24, and lost 11. Most of its gain came from non-extractive questions, where answer formatting can turn a correct count with extra words into a benchmark match. Applying the same formatter offline to the original saved predictions raised their mean ANLS to \(63.23\%\) with no new model inference. The \(62.80\%\) entry is a separate live rerun, so its difference from the original also includes changes in what the reasoner produced on the new calls.
+
+The formatter rerun still recorded five token-limit errors and five abstentions. All 13 crop requests in that rerun failed with CUDA out-of-memory errors across 10 questions. The separate crop-recovery replay then produced valid regions for all six of its requests. Those six questions improved from \(30.56\%\) to \(47.22\%\) raw mean ANLS, reaching \(63.89\%\) with the saved formatted answers. The replay focused on earlier failure cases and is reported separately from the gate.
+
+Direct Qwen took a mean of \(3.45\) seconds of generation time per question on the 300-question run. The two gate B3 runs logged \(12.85\) and \(14.90\) mean seconds of API time per question and total OpenRouter costs of USD \(0.350\) and USD \(0.450\), respectively. These timers cover different stages. B3 API time excludes local perception and crop inference, and the OpenRouter cost excludes GPU runtime.
+
+\subsection{Worked arithmetic trace}
+
+Question \code{66173} asks for the total percentage contribution of labor productivity and healthcare. The cached infographic supplies \(19\) and \(28\). The B3 plan requests numeric aggregation, and the tool expression \code{19 + 28} returns \(47\). The formatter-run record answers \code{47} and cites \code{vig\_6996\_r20}, \code{vig\_6996\_r23}, \code{vig\_6996\_r46}, and \code{vig\_6996\_r49}. B1 answered \code{47\%} on the same item. Both express the same numeric quantity, while the benchmark reference \code{47} gives B3 the exact string match. This example distinguishes correct arithmetic, evidence citations, and answer style.
+
+\subsection{Error analysis and demonstration}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{crop-recovery.png}
+\caption{Replay excerpts from the pinned benchmark. Orange marks the requested box and teal the inspected area. The wider crops reach the currency sign (left) and the year axis (center). The right crop still covers a bar below the vaccination illustration. \cite{visource}}
+\label{fig:crops}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Three inspected cases in Figure~\ref{fig:crops}.}
+\label{tab:error-cases}
+\begin{tabularx}{\linewidth}{@{}p{0.15\linewidth}YY@{}}
+\toprule
+\textbf{QID} & \textbf{Observed result} & \textbf{Explanation} \\
+\midrule
+\code{10618} & B3 recovered the expected dollar sign. &
+The original request covered the heading. The wider crop reached the money bag. \\
+\code{11093} & The final answer \code{8} matched the reference after formatting. &
+The wider crop showed all eight dates from 2011 to 2018. The earlier run reached the token limit after a failed crop. \\
+\code{106764} & B3 read \code{96,91\%}. The reference describes a person receiving a vaccine. &
+The requested box was over the first chart bar. Padding preserved the same wrong panel. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two other failure modes matter for interpreting the gate. A valid crop can still attach a value to the wrong series, as in the comparison of mortality values for QID \code{109613}. A response can also run out of tokens before making any tool call. The observed multi-span gap motivates checking completeness and answer language separately from numeric formatting. The 20-case course error study is pending.
+
+\clearpage
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{invoice-totals.png}
+\caption{Actual invoice evidence from T-018. The highlighted total is recovered from embedded words in the digital PDF (left) and Qwen transcription in the scanned PDF (right).}
+\label{fig:invoices}
+\end{figure}
+
+The digital and scanned PDFs both returned \code{1.250.000 VND} and passed the 400 DPI crop check. The two examples demonstrate the document pipeline on mock invoices. The planned Gradio interface will show an upload, answer, box overlay, and tool trace. Interface screenshots are pending.
+
+\subsection{Verification tests and remaining evaluation}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Planned evidence and reliability tests.}
+\label{tab:verification}
+\begin{tabularx}{\linewidth}{@{}p{0.12\linewidth}Yp{0.16\linewidth}@{}}
+\toprule
+\textbf{Test} & \textbf{Measurement} & \textbf{Status} \\
+\midrule
+E-04 & Share of answered questions whose cited evidence supports the answer or every operand. & \pending \\
+E-05 & Answer change or abstention after masking cited regions on 50 answered questions. & \pending \\
+E-06 & B1 and B3 abstention rates on 20 deliberately unanswerable questions. & \pending \\
+E-07 & Answer agreement across paraphrases of the same question. & Optional \\
+E-08 & Agreement when logged arithmetic is re-executed. & Optional \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The v2 evidence review found better hospital-caption boxes, but it also found missing chart text and mislabeled numbers in dense charts. For example, a v2 summary attributed the U.K.\ value of \(34{,}636\) deaths to the U.S.\ in \code{vig\_12522}. T-029 will use v2 for both cohorts. At the time of this draft, \cachevalid{} of \cachetotal{} required v2 image records are verified. The final T-029 comparison will reflect both the B3 changes and the different evidence version.
+
+\subsection{Reproducibility}
+
+The dataset revision is \nolinkurl{587be24db1adaeef8e090f0699522cd99af147f8}. YAML run settings, prompt contents, and question manifests determine the run hash. Public benchmark images are streamed and vision inference uses a pinned Qwen checkpoint in FP16 on a CUDA GPU. Evidence records are cached by prompt version and image ID. Completed experiments save per-question JSONL answers and tool traces, and partial runs can resume from a checkpoint.
+
+\begin{tabularx}{\linewidth}{@{}p{0.32\linewidth}Y@{}}
+\toprule
+\textbf{Artifact} & \textbf{Repository location} \\
+\midrule
+Frozen question IDs & \path{data/splits/course_300.txt}, \path{data/splits/gate_50.txt}, \path{data/splits/fresh_50.txt} \\
+Original and formatted gate & \path{results/T-021/summary.md} and the paired files under \path{results/E-03/} \\
+Crop and PDF checks & \path{results/T-022-T-023/summary.md} and \path{results/T-018/checks.json} \\
+Version review and validation audit & \path{results/T-027/summary.md} and \path{results/T-028/summary.md} \\
+\bottomrule
+\end{tabularx}
+
+\section{Conclusion}
+
+VietVisionQA separates perception, textual reasoning, and answer verification so that failures can be traced to a region, a tool call, or the final answer. The first paired gate showed that the original agent fell behind direct visual answering. Answer formatting recovered much of the gap on the same questions, and targeted crop replays demonstrated specific localization gains. The fresh paired comparison and planned grounding tests are needed to establish how often the revised system helps beyond those development cases. The paper roadmap includes multi-image evaluation, grounding labels, and distillation into a smaller local vision-language model.
+
+\begin{thebibliography}{9}
+\bibitem{clip}
+A. Radford et al.
+\newblock \emph{Learning Transferable Visual Models From Natural Language Supervision}.
+\newblock Proceedings of ICML, 2021.
+\href{https://proceedings.mlr.press/v139/radford21a.html}{PMLR paper}.
+
+\bibitem{qwen3vl}
+Qwen Team.
+\newblock \emph{Qwen3-VL Technical Report}.
+\newblock arXiv:2511.21631, 2025.
+\href{https://arxiv.org/abs/2511.21631}{Technical report}.
+
+\bibitem{nemotron}
+NVIDIA.
+\newblock \emph{NVIDIA Nemotron 3 Ultra 550B-A55B Model Card}.
+\newblock \href{https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b/modelcard}{Model card}.
+
+\bibitem{viinfographic}
+T.-T. Van-Dinh, H.-D. Tran, T.-B. Duong, M.-H. Pham, B.-N. Le-Nguyen, and Q.-T. Nguyen.
+\newblock \emph{ViInfographicVQA: A Benchmark for Single and Multi-image Visual Question Answering on Vietnamese Infographics}.
+\newblock arXiv:2512.12424, 2025.
+\href{https://arxiv.org/abs/2512.12424}{Benchmark paper}.
+
+\bibitem{visource}
+VLAI AI Vietnam.
+\newblock \emph{ViInfographicVQA dataset release}.
+\newblock \href{https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/tree/587be24db1adaeef8e090f0699522cd99af147f8}{Pinned dataset revision}.
+Source JPEGs \href{https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/1018.jpg}{1018},
+\href{https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/1063.jpg}{1063}, and
+\href{https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/14253.jpg}{14253}.
+
+\bibitem{stvqa}
+A. F. Biten et al.
+\newblock \emph{Scene Text Visual Question Answering}.
+\newblock Proceedings of ICCV, 2019.
+\href{https://arxiv.org/abs/1905.13648}{Paper}.
+\end{thebibliography}
+
+\end{document}

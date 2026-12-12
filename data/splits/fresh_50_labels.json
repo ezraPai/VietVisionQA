@@ -1,0 +1,202 @@
+{
+  "112624": {
+    "answer_source": "non-extractive",
+    "image_id": "vig_14886"
+  },
+  "113052": {
+    "answer_source": "question-span",
+    "image_id": "vig_14932"
+  },
+  "128105": {
+    "answer_source": "multi-span",
+    "image_id": "vig_16467"
+  },
+  "13560": {
+    "answer_source": "question-span",
+    "image_id": "vig_1302"
+  },
+  "145213": {
+    "answer_source": "image-span",
+    "image_id": "vig_18087"
+  },
+  "146761": {
+    "answer_source": "non-extractive",
+    "image_id": "vig_18239"
+  },
+  "146762": {
+    "answer_source": "image-span",
+    "image_id": "vig_18239"
+  },
+  "150708": {
+    "answer_source": "non-extractive",
+    "image_id": "vig_18657"
+  },
+  "151818": {
+    "answer_source": "multi-span",
+    "image_id": "vig_18784"
+  },
+  "151820": {
+    "answer_source": "question-span",
+    "image_id": "vig_18784"
+  },
+  "152585": {
+    "answer_source": "non-extractive",
+    "image_id": "vig_18882"
+  },
+  "152591": {
+    "answer_source": "non-extractive",
+    "image_id": "vig_18882"
+  },
+  "154933": {
+    "answer_source": "image-span",
+    "image_id": "vig_19152"
+  },
+  "160837": {
+    "answer_source": "image-span",
+    "image_id": "vig_19766"
+  },
+  "16188": {
+    "answer_source": "non-extractive",
+    "image_id": "vig_1559"
+  },
+  "165706": {
+    "answer_source": "multi-span",
+    "image_id": "vig_20293"
+  },
+  "20618": {
+    "answer_source": "question-span",
+    "image_id": "vig_2012"
+  },
+  "20625": {
+    "answer_source": "multi-span",
+    "image_id": "vig_2012"
+  },
+  "25786": {
+    "answer_source": "non-extractive",
+    "image_id": "vig_2554"
+  },
+  "2729": {
+    "answer_source": "image-span",
+    "image_id": "vig_261"
+  },
+  "2733": {
+    "answer_source": "question-span",
+    "image_id": "vig_261"
+  },
+  "31159": {
+    "answer_source": "image-span",
+    "image_id": "vig_3142"
+  },
+  "31164": {
+    "answer_source": "question-span",
+    "image_id": "vig_3142"
+  },
+  "31166": {
+    "answer_source": "non-extractive",
+    "image_id": "vig_3142"
+  },
+  "3294": {
+    "answer_source": "multi-span",
+    "image_id": "vig_315"
+  },
+  "36976": {
+    "answer_source": "multi-span",
+    "image_id": "vig_3733"
+  },
+  "37812": {
+    "answer_source": "image-span",
+    "image_id": "vig_3814"
+  },
+  "37813": {
+    "answer_source": "question-span",
+    "image_id": "vig_3814"
+  },
+  "45350": {
+    "answer_source": "multi-span",
+    "image_id": "vig_4582"
+  },
+  "45351": {
+    "answer_source": "non-extractive",
+    "image_id": "vig_4582"
+  },
+  "46352": {
+    "answer_source": "non-extractive",
+    "image_id": "vig_4681"
+  },
+  "53062": {
+    "answer_source": "image-span",
+    "image_id": "vig_5472"
+  },
+  "53577": {
+    "answer_source": "question-span",
+    "image_id": "vig_5535"
+  },
+  "53580": {
+    "answer_source": "image-span",
+    "image_id": "vig_5535"
+  },
+  "54993": {
+    "answer_source": "multi-span",
+    "image_id": "vig_5707"
+  },
+  "54996": {
+    "answer_source": "question-span",
+    "image_id": "vig_5707"
+  },
+  "58688": {
+    "answer_source": "non-extractive",
+    "image_id": "vig_6172"
+  },
+  "64923": {
+    "answer_source": "image-span",
+    "image_id": "vig_6871"
+  },
+  "64924": {
+    "answer_source": "question-span",
+    "image_id": "vig_6871"
+  },
+  "64932": {
+    "answer_source": "non-extractive",
+    "image_id": "vig_6871"
+  },
+  "64966": {
+    "answer_source": "question-span",
+    "image_id": "vig_6875"
+  },
+  "64967": {
+    "answer_source": "multi-span",
+    "image_id": "vig_6875"
+  },
+  "64968": {
+    "answer_source": "non-extractive",
+    "image_id": "vig_6875"
+  },
+  "65700": {
+    "answer_source": "image-span",
+    "image_id": "vig_6950"
+  },
+  "75838": {
+    "answer_source": "image-span",
+    "image_id": "vig_8087"
+  },
+  "79725": {
+    "answer_source": "image-span",
+    "image_id": "vig_8519"
+  },
+  "80477": {
+    "answer_source": "non-extractive",
+    "image_id": "vig_8596"
+  },
+  "81186": {
+    "answer_source": "multi-span",
+    "image_id": "vig_8667"
+  },
+  "83261": {
+    "answer_source": "question-span",
+    "image_id": "vig_8893"
+  },
+  "91546": {
+    "answer_source": "image-span",
+    "image_id": "vig_12574"
+  }
+}
