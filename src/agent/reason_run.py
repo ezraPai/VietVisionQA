@@ -113,7 +113,8 @@ EMPTY_USAGE = {**{k: 0 for k in USAGE_KEYS}, "providers": []}
 def run_question(q: dict, client, prompt: str, prompt_version: str, *,
                  crop_generate=None, crop_image_dir: Path | None = None,
                  plan_prompt: str = "plan_v1", temperature: float = 0.0,
-                 max_rounds: int = 3, prompt_texts: dict[str, str] | None = None) -> tuple[dict, dict]:
+                 max_rounds: int = 3, prompt_texts: dict[str, str] | None = None,
+                 crop_recovery: bool = False) -> tuple[dict, dict]:
     """Return (answers record, traces record). Never raises, except BudgetExceeded."""
     wall = time.perf_counter()
     prompt_texts = prompt_texts or {}
@@ -147,11 +148,12 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
             if crop_generate is not None:
                 crop_tool = make_crop_tool(
                     evidence, crop_generate, image_dir=crop_image_dir, prompt_text=prompt_texts.get("crop"),
+                    recover=crop_recovery,
                 )
             r = reason(
                 q["question"], plan, evidence, client, default_tools(crop_tool),
                 prompt=prompt, temperature=temperature, max_rounds=max_rounds,
-                prompt_text=prompt_texts.get("reason"),
+                prompt_text=prompt_texts.get("reason"), stop_after_crop_failure=crop_recovery,
             )
             record.update(pred_raw=r.pred_raw, cited_regions=r.cited_regions, dropped_citations=r.dropped_citations,
                           tool_calls=r.tool_calls, n_rounds=r.n_rounds, abstained=r.abstained, error=r.error)
@@ -159,6 +161,8 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
                 record["pred"] = format_answer(r.pred_raw, plan)
             reason_usage = _usage_dict(r.usage)
             traces.append(r.trace)
+            if r.fallback_trace is not None:
+                traces.append(r.fallback_trace)
     record["usage"] = {"plan": plan_usage, "reason": reason_usage, "total": _sum_usage(plan_usage, reason_usage)}
     record["latency_s"] = record["usage"]["total"]["latency_s"]  # time spent in API calls
     record["wall_s"] = round(time.perf_counter() - wall, 3)

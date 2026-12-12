@@ -119,17 +119,23 @@ class ReasonResult:
     n_rounds: int = 0
     abstained: bool = False
     trace: dict = field(default_factory=lambda: {"stage": "reason", "messages": []})
+    fallback_trace: dict | None = None
     usage: Usage = field(default_factory=Usage)
     error: str | None = None
 
 
-def _run_tool(name: str, raw_arguments, tools: dict, evidence_ids: set, crops: dict, crop_ids: set) -> tuple[dict, dict]:
-    """Return (args as sent, result). Never raises."""
+def _parse_tool_args(raw_arguments) -> dict | None:
     try:
         args = json.loads(raw_arguments) if isinstance(raw_arguments, str) else raw_arguments
     except ValueError:
-        args = None
-    if not isinstance(args, dict):
+        return None
+    return args if isinstance(args, dict) else None
+
+
+def _run_tool(name: str, raw_arguments, tools: dict, evidence_ids: set, crops: dict, crop_ids: set) -> tuple[dict, dict]:
+    """Return (args as sent, result). Never raises except on budget exhaustion."""
+    args = _parse_tool_args(raw_arguments)
+    if args is None:
         return {"_unparsed": raw_arguments}, {"error": f"arguments are not a JSON object: {str(raw_arguments)[:200]!r}"}
     if name not in tools or name not in INPUT_VALIDATORS:
         return args, {"error": f"unknown tool {name!r}; available: {sorted(tools)}"}
@@ -168,7 +174,8 @@ def parse_final(text: str) -> tuple[str, list[str]]:
 
 def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None = None, *,
            prompt: str = "reason_v1", max_rounds: int = 3, temperature: float | None = None,
-           max_tokens: int | None = None, prompt_text: str | None = None) -> ReasonResult:
+           max_tokens: int | None = None, prompt_text: str | None = None,
+           stop_after_crop_failure: bool = False) -> ReasonResult:
     """``evidence`` maps image_id -> evidence (see ``load_evidence``); a single evidence dict is accepted too."""
     if plan.get("answerable") is False:
         return ReasonResult(ABSTAIN, abstained=True)
@@ -188,6 +195,7 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
         crops: dict[str, int] = {}
         crop_ids: set[str] = set()
         final, finish = None, None
+        failed_crop = False
         for step in range(max_rounds + 1):
             last = step == max_rounds
             extra = dict(base)
@@ -214,18 +222,55 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
             result.n_rounds += 1
             for tc in tcs:
                 fn = tc.get("function") or {}
-                args, res = _run_tool(fn.get("name"), fn.get("arguments") or "", tools, evidence_ids, crops, crop_ids)
-                result.tool_calls.append({"tool": fn.get("name"), "args": args, "result": res})
+                name = fn.get("name")
+                if failed_crop:
+                    raw = fn.get("arguments")
+                    args = _parse_tool_args(raw)
+                    if args is None:
+                        args = {"_unparsed": raw}
+                    res = {"error": "Tool skipped after crop recovery failed."}
+                else:
+                    args, res = _run_tool(name, fn.get("arguments") or "", tools, evidence_ids, crops, crop_ids)
+                    failed_crop = stop_after_crop_failure and name == "crop_and_ask" and "error" in res
+                result.tool_calls.append({"tool": name, "args": args, "result": res})
                 messages.append({"role": "tool", "tool_call_id": tc.get("id"),
                                  "content": json.dumps(res, ensure_ascii=False)})
+            if failed_crop:
+                successful = [entry for entry in result.tool_calls if "error" not in entry["result"]]
+                fallback = [*messages[:2], {
+                    "role": "user",
+                    "content": "Crop recovery failed. Give the final answer now using the available evidence "
+                               "and cite its region IDs. Reply <ABSTAIN> if the answer is unsupported. "
+                               "Use the same answer format and make no more tool calls. Completed tool results: "
+                               + json.dumps(successful, ensure_ascii=False),
+                }]
+                call = client.chat(fallback, **base)
+                result.usage.add(call)
+                final, finish = ABSTAIN, call.finish_reason
+                if call.ok:
+                    msg = call.message
+                    fallback.append({"role": "assistant", **msg})
+                    if finish == "length":
+                        result.error = "final answer after failed crop reached finish_reason=length"
+                    elif msg.get("tool_calls"):
+                        result.error = "model requested a tool during answer-only crop fallback"
+                    else:
+                        final = msg.get("content") or ABSTAIN
+                else:
+                    result.error = f"HTTP {call.http}: {call.error} during answer-only crop fallback"
+                result.fallback_trace = trace("reason", fallback)
+                break
         if final is not None:
             pred, ids = parse_final(final)
             allowed = valid_citations | crop_ids
             result.pred_raw = pred
             result.cited_regions = list(dict.fromkeys(i for i in ids if i in allowed))
             result.dropped_citations = list(dict.fromkeys(i for i in ids if i not in allowed))
-            result.abstained = pred == ABSTAIN
-            if not pred:
+            if failed_crop and (pred == ABSTAIN or not pred or not result.cited_regions):
+                result.pred_raw = ABSTAIN
+                result.cited_regions.clear()
+            result.abstained = result.pred_raw == ABSTAIN
+            if not result.pred_raw:
                 result.error = f"empty final answer (finish_reason={finish})"
         elif result.error is None:
             result.error = f"no final answer (finish_reason={finish})"

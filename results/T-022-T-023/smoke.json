@@ -1,0 +1,28 @@
+{
+  "qid": "147131",
+  "args": {
+    "image_id": "vig_18277",
+    "bbox": [
+      31,
+      276,
+      1320,
+      544
+    ],
+    "question": "Theo bảng lịch thi đấu, ngày 8 tháng 2 có những nội dung thi đấu nào?"
+  },
+  "result": {
+    "region_id": "vig_18277_c01",
+    "kind": "table",
+    "bbox": [
+      0,
+      0,
+      1351,
+      1370
+    ],
+    "text": "Tranh huy chương, Trượt tuyết do, Thi đấu, Khieu vui trên bảng: Ngàn, Thi đấu đồng đội, Khieu vui trên bảng: Tự do, Gala",
+    "origin": "crop"
+  },
+  "expected": "bài thi ngắn",
+  "gpu_crop_passed": true,
+  "expected_text_match": false
+}

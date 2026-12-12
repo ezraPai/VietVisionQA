@@ -92,6 +92,9 @@ def main(argv: list[str] | None = None) -> int:
 
     prompts = config["prompts"]
     model = config["model"]
+    crop_recovery = config.get("crop_recovery", False)
+    if type(crop_recovery) is not bool:
+        parser.error("crop_recovery must be true or false.")
     rounds = config["max_rounds"]
     if prompts.get("crop") != CROP_PROMPT_VERSION:
         parser.error(f"The current crop tool uses {CROP_PROMPT_VERSION}.")
@@ -116,6 +119,7 @@ def main(argv: list[str] | None = None) -> int:
             load_evidence(evidence_ids, config["evidence"])
             crop_generate = qwen_crop_generator(
                 model_dir=args.crop_model_dir, gpu=args.crop_gpu, revision=config["crop_model_revision"],
+                load_on_cpu=crop_recovery,
             )
             budget = Budget(args.budget)
             with closing(OpenRouterClient(
@@ -128,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
                             question, client, prompts["reason"], config["evidence"],
                             crop_generate=crop_generate, crop_image_dir=args.crop_image_dir,
                             plan_prompt=prompts["plan"], temperature=model["temperature"],
-                            max_rounds=rounds, prompt_texts=run.prompt_texts,
+                            max_rounds=rounds, prompt_texts=run.prompt_texts, crop_recovery=crop_recovery,
                         )
                         output.save(database, result_from_reasoning(raw, run), trace)
                         print(f"Saved {question['qid']}. Spend this invocation: {budget.spent:.5f} USD.", flush=True)

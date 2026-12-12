@@ -106,17 +106,22 @@ def _load_generator(args: argparse.Namespace):
     processor = AutoProcessor.from_pretrained(model_source, **options)
     processor.image_processor.size = {
         "shortest_edge": 64 * 32 * 32,
-        "longest_edge": MODEL_MAX_PIXELS,
+        "longest_edge": getattr(args, "max_pixels", MODEL_MAX_PIXELS),
     }
     print(f"Loading {MODEL_ID} in FP16 on {torch.cuda.get_device_name(args.gpu)} ({device}).", flush=True)
+    load_on_cpu = getattr(args, "load_on_cpu", False)
     model = Qwen3VLForConditionalGeneration.from_pretrained(
         model_source,
         **options,
         use_safetensors=True,
         dtype=torch.float16,
-        device_map={"": args.gpu},
+        device_map={"": "cpu" if load_on_cpu else args.gpu},
         attn_implementation="sdpa",
-    ).eval()
+    )
+    if load_on_cpu:
+        # Transfer the loaded FP16 parameters once to keep GPU loading memory bounded.
+        model.to(device)
+    model.eval()
     if model.dtype != torch.float16 or model.device != device:
         raise RuntimeError(f"Expected FP16 on {device}. Found {model.dtype} on {model.device}.")
 

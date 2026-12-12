@@ -138,6 +138,40 @@ class ReasonerTests(unittest.TestCase):
         self.assertEqual(r.cited_regions, ["vig_123_r03"])
         self.assertEqual(r.dropped_citations, ["vig_123_r99", "vig_123_c01"])
 
+    def test_failed_crop_stops_tools_and_attempts_one_grounded_answer(self):
+        attempted = []
+
+        def oom(args, *, region_id):
+            attempted.append(args)
+            raise RuntimeError("CUDA out of memory during crop model loading")
+
+        crop = ("crop_and_ask", {"image_id": "vig_123", "bbox": [1, 1, 10, 10], "question": "What is visible?"})
+        r, client = run([
+            tool_reply(crop, crop), text_reply("42\ncited_regions: [vig_123_r03]"),
+        ], tools={"crop_and_ask": oom}, stop_after_crop_failure=True)
+        self.assertEqual(len(attempted), 1)
+        self.assertIn("CUDA out of memory", r.tool_calls[0]["result"]["error"])
+        self.assertIn("skipped", r.tool_calls[1]["result"]["error"])
+        self.assertTrue(all(TOOL_CALL.is_valid(entry) for entry in r.tool_calls))
+        self.assertEqual(r.pred_raw, "42")
+        self.assertEqual(r.cited_regions, ["vig_123_r03"])
+        self.assertEqual(len(client.requests), 2)
+        self.assertNotIn("tools", client.requests[-1])
+        self.assertNotIn("tool_choice", client.requests[-1])
+        self.assertEqual([msg["role"] for msg in client.requests[-1]["messages"]], ["system", "user", "user"])
+        self.assertEqual(r.fallback_trace["messages"][:-1], client.requests[-1]["messages"])
+
+    def test_crop_fallback_abstains_if_no_answer_or_valid_citation(self):
+        crop = ("crop_and_ask", {"image_id": "vig_123", "bbox": [1, 1, 10, 10], "question": "What is visible?"})
+        for reply in (text_reply("guess"), CallResult(http=200, finish_reason="length"), tool_reply(crop)):
+            with self.subTest(reply=reply):
+                r, _ = run([tool_reply(crop), reply], stop_after_crop_failure=True)
+                self.assertEqual(r.pred_raw, "<ABSTAIN>")
+                self.assertTrue(r.abstained)
+                self.assertEqual(r.cited_regions, [])
+                if reply.finish_reason == "length":
+                    self.assertIn("finish_reason=length", r.error)
+
     def test_stub_crop_error(self):
         args = {"image_id": "vig_123", "bbox": [112, 1180, 1540, 1310], "question": "Số ca của TP.HCM?"}
         r, _ = run([tool_reply(("crop_and_ask", args)), text_reply("a\ncited_regions: [vig_123_c01]")])

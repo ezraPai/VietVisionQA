@@ -17,6 +17,8 @@ CROP_PROMPT = ROOT / "prompts" / f"{CROP_PROMPT_VERSION}.txt"
 PDF_CROP_DPI = 400
 MAX_CROP_PIXELS = 384 * 32 * 32
 CROP_MAX_NEW_TOKENS = 128
+CROP_NOT_VISIBLE = "The requested answer is not visible in the crop."
+CROP_PADDING = 0.15
 
 
 def _local_source(path: str) -> Path:
@@ -95,16 +97,33 @@ def _fit_for_model(image, *, upscale: bool):
     return padded
 
 
+def _padded_bbox(bbox: list[int], size: tuple[int, int]) -> list[int]:
+    x0, y0, x1, y1 = bbox
+    width, height = size
+    pad_x = ceil((x1 - x0) * CROP_PADDING)
+    pad_y = ceil((y1 - y0) * CROP_PADDING)
+    return [max(0, x0 - pad_x), max(0, y0 - pad_y), min(width, x1 + pad_x), min(height, y1 + pad_y)]
+
+
+def _matching_half(bbox: list[int], size: tuple[int, int]) -> list[int]:
+    """Expand toward the nearest half along the longer axis and keep the original area."""
+    width, height = size
+    axis = 1 if height >= width else 0
+    limit = size[axis]
+    overlap = ceil(limit / 2 * CROP_PADDING)
+    expanded = [0, 0, width, height]
+    if bbox[axis] + bbox[axis + 2] <= limit:
+        expanded[axis + 2] = max(bbox[axis + 2], min(limit, ceil(limit / 2) + overlap))
+    else:
+        expanded[axis] = min(bbox[axis], max(0, limit // 2 - overlap))
+    return expanded
+
+
 def make_crop_tool(evidence: dict[str, dict], generate, *, image_dir: Path | None = None,
-                   prompt_text: str | None = None):
+                   prompt_text: str | None = None, recover: bool = False):
     """Bind the question's evidence and a reusable Qwen generator to the crop tool."""
 
-    def crop_and_ask(args: dict, *, region_id: str) -> dict:
-        record = evidence[args["image_id"]]
-        bbox = args["bbox"]
-        size = record["width"], record["height"]
-        _check_bbox(bbox, size)
-        source = record["source"]
+    def inspect(source: dict, bbox: list[int], size: tuple[int, int], question: str, region_id: str) -> dict:
         is_image = source["type"] == "image"
         if is_image:
             crop = _image_crop(source["path"], bbox, size, image_dir)
@@ -113,12 +132,12 @@ def make_crop_tool(evidence: dict[str, dict], generate, *, image_dir: Path | Non
 
         with _fit_for_model(crop, upscale=is_image) as view:
             template = CROP_PROMPT.read_text(encoding="utf-8") if prompt_text is None else prompt_text
-            answer = parse_json(generate(view, template.format(question=args["question"])))
+            answer = parse_json(generate(view, template.format(question=question)))
         if not isinstance(answer, dict) or not isinstance(answer.get("text"), str):
             raise ValueError("Qwen must return a JSON object with a text string.")
         text = nfc(answer["text"].strip())
         if not text or text == ABSTAIN:
-            return {"error": "The requested answer is not visible in the crop."}
+            return {"error": CROP_NOT_VISIBLE}
         return {
             "region_id": region_id,
             "kind": answer.get("kind"),
@@ -127,19 +146,50 @@ def make_crop_tool(evidence: dict[str, dict], generate, *, image_dir: Path | Non
             "origin": "crop",
         }
 
+    def crop_and_ask(args: dict, *, region_id: str) -> dict:
+        record = evidence[args["image_id"]]
+        bbox = args["bbox"]
+        size = record["width"], record["height"]
+        _check_bbox(bbox, size)
+        source, question = record["source"], args["question"]
+        if not recover:
+            return inspect(source, bbox, size, question, region_id)
+        padded = _padded_bbox(bbox, size)
+        result = inspect(source, padded, size, question, region_id)
+        if result.get("error") != CROP_NOT_VISIBLE:
+            return result
+        expanded = _matching_half(padded, size)
+        if expanded == padded:
+            return {"error": f"{CROP_NOT_VISIBLE} Inspected bbox {padded}."}
+        result = inspect(source, expanded, size, question, region_id)
+        if result.get("error") == CROP_NOT_VISIBLE:
+            return {"error": f"{CROP_NOT_VISIBLE} Inspected bboxes {padded} and {expanded}."}
+        return result
+
     return crop_and_ask
 
 
-def qwen_crop_generator(*, model_dir: Path | None = None, gpu: int = 0, revision: str | None = None):
+def qwen_crop_generator(*, model_dir: Path | None = None, gpu: int = 0, revision: str | None = None,
+                        load_on_cpu: bool = False):
     """Load the FP16 model on the first crop and reuse it for the rest of the run."""
 
     @cache
     def load():
-        return _load_generator(Namespace(
-            model_dir=model_dir, gpu=gpu, max_new_tokens=CROP_MAX_NEW_TOKENS, revision=revision,
-        ))
+        args = Namespace(model_dir=model_dir, gpu=gpu, max_new_tokens=CROP_MAX_NEW_TOKENS, revision=revision)
+        if load_on_cpu:
+            args.load_on_cpu = True
+            args.max_pixels = MAX_CROP_PIXELS
+        return _load_generator(args)
 
     def generate(image, prompt: str) -> str:
-        return load()(image, prompt)
+        stage = "model loading"
+        try:
+            model_generate = load()
+            stage = "generation"
+            return model_generate(image, prompt)
+        except RuntimeError as exc:
+            if "cuda out of memory" not in str(exc).casefold():
+                raise
+            raise RuntimeError(f"CUDA out of memory during crop {stage}: {exc}") from exc
 
     return generate

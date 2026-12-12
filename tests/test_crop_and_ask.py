@@ -72,6 +72,24 @@ class CropToolTests(unittest.TestCase):
         self.assertIn("error", result)
         self.assertNotIn("region_id", result)
 
+    def test_recovery_pads_and_retries_once_with_source_coordinates(self):
+        generate = Mock(side_effect=['{"text":""}', '{"kind":"text","text":"42"}'])
+        crop = crop_and_ask.make_crop_tool({"vig_123": self.image_evidence()}, generate, recover=True)
+        bbox = [0, 10, 20, 30]
+        result = crop({"image_id": "vig_123", "bbox": bbox, "question": "Where?"}, region_id="vig_123_c01")
+        self.assertEqual(bbox, [0, 10, 20, 30])
+        self.assertEqual(result["bbox"], [0, 0, 69, 80])
+        self.assertEqual(result["region_id"], "vig_123_c01")
+        self.assertEqual(generate.call_count, 2)
+
+    def test_recovery_avoids_retry_after_cuda_oom(self):
+        generate = Mock(side_effect=RuntimeError("CUDA out of memory during crop generation"))
+        crop = crop_and_ask.make_crop_tool({"vig_123": self.image_evidence()}, generate, recover=True)
+        args = {"image_id": "vig_123", "bbox": [0, 10, 20, 30], "question": "Where?"}
+        with self.assertRaisesRegex(RuntimeError, "CUDA out of memory"):
+            crop(args, region_id="vig_123_c01")
+        generate.assert_called_once()
+
     def test_pdf_clip_renders_at_400_dpi_in_display_coordinates(self):
         dpi = 144
         target = pymupdf.Rect(30, 20, 80, 49)

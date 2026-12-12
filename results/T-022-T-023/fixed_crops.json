@@ -1,0 +1,132 @@
+[
+  {
+    "qid": "109934",
+    "args": {
+      "image_id": "vig_14591",
+      "bbox": [
+        200,
+        250,
+        500,
+        400
+      ],
+      "question": "Có vòng tròn màu tím lớn không? Dòng chữ nào được in trên vòng tròn đó?"
+    },
+    "before": {
+      "region_id": "vig_14591_c01",
+      "kind": "figure",
+      "bbox": [
+        200,
+        250,
+        500,
+        400
+      ],
+      "text": "Có, có vòng tròn màu tím lớn. Dòng chữ trên vòng tròn là \"3.201 ca mắc\".",
+      "origin": "crop"
+    },
+    "after": {
+      "region_id": "vig_14591_c01",
+      "kind": "figure",
+      "bbox": [
+        155,
+        227,
+        545,
+        423
+      ],
+      "text": "Có, vòng tròn màu tím lớn có dòng chữ \"3.201 ca mắc COVID-19\" được in trên vòng tròn đó.",
+      "origin": "crop"
+    }
+  },
+  {
+    "qid": "11093",
+    "args": {
+      "image_id": "vig_1063",
+      "bbox": [
+        100,
+        1150,
+        1251,
+        1225
+      ],
+      "question": "Các năm nào được hiển thị trên trục hoành của biểu đồ này?"
+    },
+    "before": {
+      "error": "The requested answer is not visible in the crop."
+    },
+    "after": {
+      "region_id": "vig_1063_c01",
+      "kind": "chart",
+      "bbox": [
+        0,
+        0,
+        2501,
+        1590
+      ],
+      "text": "2011 2012 2013 2014 2015 2016 2017 2018",
+      "origin": "crop"
+    }
+  },
+  {
+    "qid": "10618",
+    "args": {
+      "image_id": "vig_1018",
+      "bbox": [
+        0,
+        0,
+        2500,
+        500
+      ],
+      "question": "Ở phần trên cùng của hình ảnh, có túi tiền nào không? Nếu có, biểu tượng tiền tệ nào được hiển thị trên túi tiền đó?"
+    },
+    "before": {
+      "error": "The requested answer is not visible in the crop."
+    },
+    "after": {
+      "region_id": "vig_1018_c01",
+      "kind": "figure",
+      "bbox": [
+        0,
+        0,
+        2500,
+        1704
+      ],
+      "text": "Có, biểu tượng tiền tệ được hiển thị là đô la Mỹ ($).",
+      "origin": "crop"
+    }
+  },
+  {
+    "qid": "106764",
+    "args": {
+      "image_id": "vig_14253",
+      "bbox": [
+        1000,
+        438,
+        1170,
+        550
+      ],
+      "question": "Hình ảnh ở góc trên bên phải của biểu đồ là gì? Nó thể hiện điều gì?"
+    },
+    "before": {
+      "region_id": "vig_14253_c01",
+      "kind": "chart",
+      "bbox": [
+        1000,
+        438,
+        1170,
+        550
+      ],
+      "text": "96,91%",
+      "origin": "crop"
+    },
+    "after": {
+      "region_id": "vig_14253_c01",
+      "kind": "chart",
+      "bbox": [
+        974,
+        421,
+        1196,
+        567
+      ],
+      "text": "Hình ảnh ở góc trên bên phải của biểu đồ là một thanh màu xanh dương với giá trị 96,91%.",
+      "origin": "crop"
+    }
+  }
+]
