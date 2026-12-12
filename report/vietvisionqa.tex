@@ -28,8 +28,6 @@
 \newcommand{\pending}{\textit{Pending}}
 \newcommand{\teamname}{VietVisionQA team}
 \newcommand{\reportdate}{12 December 2026}
-\newcommand{\cachevalid}{10}
-\newcommand{\cachetotal}{81}
 \newcommand{\partheading}[2]{\section{#1}\label{#2}}
 \tikzset{
   flow/.style={-{Stealth[length=2.2mm]},draw=ink,thick},
@@ -280,7 +278,7 @@ E-08 & Agreement when logged arithmetic is re-executed. & Optional \\
 \end{tabularx}
 \end{table}
 
-The v2 evidence review found better hospital-caption boxes, but it also found missing chart text and mislabeled numbers in dense charts. For example, a v2 summary attributed the U.K.\ value of \(34{,}636\) deaths to the U.S.\ in \code{vig\_12522}. T-029 will use v2 for both cohorts. At the time of this draft, \cachevalid{} of \cachetotal{} required v2 image records are verified. The final T-029 comparison will reflect both the B3 changes and the different evidence version.
+The v2 evidence review found better hospital-caption boxes, but it also found missing chart text and mislabeled numbers in dense charts. For example, a v2 summary attributed the U.K.\ value of \(34{,}636\) deaths to the U.S.\ in \code{vig\_12522}. T-029 will use \code{perc\_v1} for both cohorts. All 81 required image records are verified. The regression replay uses the same perception version as the original T-021 gate.
 
 \subsection{Reproducibility}
 

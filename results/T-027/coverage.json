@@ -1,16 +1,13 @@
 {
   "original_gate": {
-    "valid": 23,
+    "valid": 26,
     "total": 46,
     "missing": [
       "vig_16707",
       "vig_18174",
       "vig_19138",
       "vig_402",
-      "vig_4382",
-      "vig_4467",
       "vig_5016",
-      "vig_5349",
       "vig_553",
       "vig_5598",
       "vig_5988",
@@ -29,21 +26,10 @@
     ]
   },
   "fresh_validation": {
-    "valid": 12,
+    "valid": 23,
     "total": 35,
     "missing": [
       "vig_18784",
-      "vig_2012",
-      "vig_20293",
-      "vig_2554",
-      "vig_261",
-      "vig_3142",
-      "vig_315",
-      "vig_3733",
-      "vig_3814",
-      "vig_4582",
-      "vig_4681",
-      "vig_5472",
       "vig_5535",
       "vig_5707",
       "vig_6172",
