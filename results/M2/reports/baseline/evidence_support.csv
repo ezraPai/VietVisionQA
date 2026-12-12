@@ -1,0 +1,301 @@
+﻿qid,supported,reason,cited_regions,prediction
+101549,True,Answer appears in the cited text.,"vig_13631_r09, vig_13631_r10, vig_13631_r11, vig_13631_r12, vig_13631_r13, vig_13631_r14, vig_13631_r15","Ngũ mạn, tốt nhất nên là mạn tâm hóa chất diệt muỗi, Sử dụng biện pháp diệt muỗi như hun khói, đốt hương muỗi, Đi làm ở vùng rừng núi cần mang theo mền để ngủ, Trước khi đi nên đến cơ sở y tế để được cấp thuốc phòng bệnh và khi trở về nên đến cơ sở y tế để được khám, xét nghiệm, Loại trừ các ống lỏng quảng bằng cách san lấp các ao tù, vũng nước, khơi thông dòng chảy hoặc thả cá vào bể, chum, vại chứa nước để cá ăn ống quảng, Phát quang bụi rậm quanh nhà, đơn đẹp nhà của sạch sẽ để loại bỏ nơi ẩn trú của muỗi, Khi thấy các triệu chứng của bệnh sốt rét cần đến ngay cơ sở y tế gần nhất để được chẩn đoán và điều trị kịp thời"
+101552,True,Answer appears in the cited text.,vig_13631_c01,da
+102888,True,All data operands appear in the cited text.,vig_13796_r04,59.000 tấn
+102890,True,Answer appears in the cited text.,"vig_13796_r08, vig_13796_r09, vig_13796_r10, vig_13796_r11, vig_13796_r12, vig_13796_r13, vig_13796_r14","cấp thuốc điều trị cho ~ 77.000 người, Lấy mẫu xét nghiệm cho ~ 361.000 người, Cấp cứu ~ 6.500 ca, Tiêm vaccine ~ 122.000 người, Tư vấn sức khỏe ~ 97.000 người, Vận chuyển 422 tấn, Lương thực phẩm, hàng nông sản hỗ trợ các tỉnh phía Nam phòng, chống dịch"
+102891,True,All data operands appear in the cited text.,"vig_13796_r04, vig_13796_r13",59422 tấn
+105913,False,A required span is missing from cited text.,"vig_14156_r04, vig_14156_r08, vig_14156_r09, vig_14156_r11, vig_14156_r12, vig_14156_r13, vig_14156_r14, vig_14156_r17","chỉ sử dụng thuốc khi có đơn của bác sĩ, mức độ nhẹ đến trung bình ở người trưởng thành, Dương tính với xét nghiệm chẩn đoán SARS-CoV-2, Có ít nhất một yếu tố nguy cơ làm bệnh tiến triển nặng, Thời gian khởi phát triệu chứng dưới 5 ngày"
+10616,True,Answer appears in the cited text.,vig_1018_r72,6/1990 - Luật được s lần đầu tiên
+10618,True,Answer appears in the cited text.,vig_1018_c01,$
+106756,False,Calculated inputs missing from citations: [1].,vig_14253_r02,(Số liệu cập nhật đến ngày 2/11/2021)
+106759,True,All data operands appear in the cited text.,vig_14253_r05,"16,91"
+106763,True,All data operands appear in the cited text.,vig_14253_r05,39
+106764,True,Answer appears in the cited text.,vig_14253_r03,COVID-19 VACCINE
+106865,True,Answer appears in the cited text.,vig_14265_r01,CHỦ ĐỘNG PHÒNG CHỐNG Sốt xuất huyết
+109613,False,A required span is missing from cited text.,"vig_14557_r04, vig_14557_c01, vig_14557_c02","-17,88"
+109928,True,Each answer item appears in cited text.,vig_14591_r10,"1.997, 496, 189, 119, 79, 76, 50, 46, 46, 17"
+109930,True,Answer appears in the cited text.,"vig_14591_r03, vig_14591_c01",ca ghi nhận trong nước
+109934,True,Answer appears in the cited text.,"vig_14591_r06, vig_14591_c01",3.201
+110885,False,A required span is missing from cited text.,vig_14691_r19,nhỏ
+110886,True,Answer appears in the cited text.,"vig_14691_r02, vig_14691_r03, vig_14691_r19","667 ca do lây nhiễm trong nước, 342 ca nhập cảnh được cách ly ngay, Người mắc 1.009, Bình phục 547, Tử vong 25, Cách ly 104.793, Đang điều trị 436, Dương tính 298, Âm tính 138 (trong đó có 97 người âm tính lần 2 trở lên)"
+11093,False,A required span is missing from cited text.,"vig_1063_c01, vig_1063_r09, vig_1063_r11",8
+112145,,No answer.,,<ABSTAIN>
+112148,,No answer.,,<ABSTAIN>
+112149,True,Answer appears in the cited text.,"vig_14833_c01, vig_14833_r03, vig_14833_r06, vig_14833_r07",5
+112624,True,All data operands appear in the cited text.,"vig_14886_r03, vig_14886_r06, vig_14886_r07",1595214
+112626,False,A required span is missing from cited text.,"vig_14886_r03, vig_14886_r06, vig_14886_r07",theo chiều ngang
+112686,True,Each answer item appears in cited text.,"vig_14893_r06, vig_14893_r07, vig_14893_r04, vig_14893_r05","4.825.209, 496.630"
+112687,True,All data operands appear in the cited text.,"vig_14893_r05, vig_14893_r07, vig_14893_r08",100
+112688,False,A required span is missing from cited text.,vig_14893_r01,307.273 liều
+112835,True,All data operands appear in the cited text.,"vig_14910_r10, vig_14910_r11, vig_14910_r12, vig_14910_r06",1.045 ca
+112837,True,All data operands appear in the cited text.,"vig_14910_r22, vig_14910_r23",243499732
+112838,False,Calculated inputs missing from citations: [1000].,"vig_14910_r20, vig_14910_r18",260256000
+112839,True,Answer appears in the cited text.,"vig_14910_r13, vig_14910_r15",0 ca
+112841,True,All data operands appear in the cited text.,"vig_14910_r10, vig_14910_r03, vig_14910_r04",1218
+112843,True,Answer appears in the cited text.,vig_14910_c01,màu sắc tối
+113051,True,All data operands appear in the cited text.,"vig_14932_r08, vig_14932_r03, vig_14932_r02",493
+113052,True,Answer appears in the cited text.,vig_14932_r13,0 ca
+113226,True,Answer appears in the cited text.,vig_14953_r07,635 ca
+114900,True,Answer appears in the cited text.,vig_15133_c01,giảm
+114904,True,Answer appears in the cited text.,vig_15133_c01,Đỏ
+114906,False,A required span is missing from cited text.,"vig_15133_c01, vig_15133_c02",2
+115235,False,A required span is missing from cited text.,"vig_15167_r05, vig_15167_r06",147.309 liều
+115238,True,All data operands appear in the cited text.,vig_15167_r19,43233892
+115434,True,Answer appears in the cited text.,vig_15187_r02,210.107.957 liều vaccine
+115441,True,Answer appears in the cited text.,"vig_15187_r09, vig_15187_r10","18 tuổi trở lên, 12 - 17 tuổi"
+115442,True,Each answer item appears in cited text.,vig_15187_r10,"15.086.305, 36.198.865"
+115443,True,All data operands appear in the cited text.,vig_15187_r10,139969258
+116496,False,A required span is missing from cited text.,"vig_15294_r02, vig_15294_r03",263.287.066 liều
+116499,False,A required span is missing from cited text.,"vig_15294_r21, vig_15294_r22",3
+116501,True,All data operands appear in the cited text.,vig_15294_r21,139753346
+116505,True,Answer appears in the cited text.,vig_15294_c01,VACCINE COVID-19
+116506,True,Answer appears in the cited text.,vig_15294_c01,trừu tượng
+118054,,No answer.,,<ABSTAIN>
+121880,True,Answer appears in the cited text.,"vig_15818_r12, vig_15818_r13, vig_15818_r14",12/1967
+121884,True,Answer appears in the cited text.,"vig_15818_r09, vig_15818_r11","Bộ Chính trị, Quân ủy Trung ương họp mở rộng và quyết định chuyển hướng tiến công chiến lược vào các đô thị trên toàn miền Nam."
+122477,,No answer.,,<ABSTAIN>
+122481,True,Answer appears in the cited text.,"vig_15876_r02, vig_15876_r09",năm 2024
+122488,False,Missing or unresolved citation.,,<tool_call>
+123248,True,Each answer item appears in cited text.,"vig_15947_r03, vig_15947_r04","Collins, Soryu, HDW 216"
+124250,False,A required span is missing from cited text.,"vig_16046_r07, vig_16046_r05, vig_16046_r08, vig_16046_r18, vig_16046_r16, vig_16046_r20, vig_16046_r19, vig_16046_r17, vig_16046_r21, vig_16046_r38, vig_16046_r35, vig_16046_r41","Ankara (10/10/2015), Reyhanli (11/5/2013), Gaziantep (20/8/2016), Istanbul (28/6/2016)"
+124251,False,A required span is missing from cited text.,"vig_16046_r14, vig_16046_r18, vig_16046_c02","Reyhanli, Beytussebap"
+124254,False,A required span is missing from cited text.,"vig_16046_r03, vig_16046_r05, vig_16046_r07, vig_16046_r08, vig_16046_r10, vig_16046_r12, vig_16046_r14, vig_16046_r16, vig_16046_r18, vig_16046_r20, vig_16046_r22",Hai quả bom phát nổ bên ngoài Nhà ga Trung tâm Ankara (10/10/2015) gây ra 103 người thiệt mạng; Hai quả bom xe phát nổ ở thị trấn Reyhanli gần biên giới Syria (11/5/2013) gây ra ~50 người thiệt mạng
+124257,True,Answer appears in the cited text.,"vig_16046_r03, vig_16046_r08, vig_16046_r10, vig_16046_r12","103 người thiệt mạng, hai quả bom phát nổ bên ngoài Nhà ga Trung tâm Ankara"
+125689,True,Answer appears in the cited text.,"vig_16190_r03, vig_16190_r04",17
+127092,False,A required span is missing from cited text.,"vig_16347_r14, vig_16347_r15, vig_16347_r16, vig_16347_r18",Chương trình “Đà Nẵng-điểm hẹn mùa hè 2019”
+127094,False,Calculated inputs missing from citations: [8].,"vig_16347_r14, vig_16347_r19, vig_16347_r25, vig_16347_r26, vig_16347_r28, vig_16347_r29, vig_16347_r32, vig_16347_r33, vig_16347_r35, vig_16347_r36, vig_16347_r38, vig_16347_r39, vig_16347_r41, vig_16347_r42",8
+127352,True,Answer appears in the cited text.,"vig_16377_r06, vig_16377_r07",6/2
+127355,False,Missing or unresolved citation.,,5
+127363,True,Answer appears in the cited text.,"vig_16377_r12, vig_16377_r16, vig_16377_r20, vig_16377_r21",15 năm
+128105,True,Each answer item appears in cited text.,"vig_16467_r04, vig_16467_r24, vig_16467_r26","Ủy viên Bộ Chính trị, Bí thư Trung ương Đảng, Ủy viên Trung ương Đảng, Trưởng Ban Tổ chức Trung ương, Giám đốc đầu tiên của Trường Đảng Trung ương Nguyễn Ai Quốc, Thường trực Ban Bí thư"
+128679,True,Answer appears in the cited text.,"vig_16533_r26, vig_16533_r27",200 năm qua
+128680,False,A required span is missing from cited text.,"vig_16533_r42, vig_16533_r43, vig_16533_r44","ngành triết học, chính trị và kinh tế học, 1992"
+128686,True,Answer appears in the cited text.,vig_16533_c01,quốc kỳ Anh
+129881,True,Each answer item appears in cited text.,"vig_16650_r01, vig_16650_r05, vig_16650_r06, vig_16650_r09, vig_16650_r11, vig_16650_r16","Philippines, Việt Nam, miền nam Philippines, Trung Quốc, Brunei., Malaysia, Indonesia, Đài Loan, Mindanao, Hinatuan, Đảo Mindanao, Manila"
+129883,True,Answer appears in the cited text.,"vig_16650_r22, vig_16650_r23","12 km phía tây bắc thị trấn Hinatuan, đảo Mindanao, phía nam Philippines"
+130064,True,Answer appears in the cited text.,"vig_16666_r01, vig_16666_r05",Altônia
+130070,True,Each answer item appears in cited text.,"vig_16666_r64, vig_16666_r62, vig_16666_r60, vig_16666_r63, vig_16666_r50, vig_16666_r69, vig_16666_r55, vig_16666_r38","Đường cao tốc PR-323, thành phố Cafezal do Sul, bang Paraná, Brazil, PR-323, PR-496, PR-490, PR-587, Altônia, Umuarama, Esperança Nova"
+130530,False,A required span is missing from cited text.,"vig_16707_r21, vig_16707_r17",Có
+130531,False,A required span is missing from cited text.,"vig_16707_r21, vig_16707_r38, vig_16707_r39, vig_16707_r46, vig_16707_r85, vig_16707_r105, vig_16707_r108, vig_16707_r119, vig_16707_r124, vig_16707_r126","Tx. Ngã Bảy, Tp. Sóc Trăng, Sóc Trăng, Tx. Vĩnh Châu, Tp. Bạc Liêu, Tp. Vĩ Thanh, Bá Bảy, Báy, Bạc Liêu, Tp. Cà Mau, Cà Mau, Đồng Hải, Gành Hào, Đảo Côn Sơn"
+130535,True,Answer appears in the cited text.,"vig_16707_r02, vig_16707_r51",2 người
+130537,False,A required span is missing from cited text.,"vig_16707_r121, vig_16707_r53, vig_16707_r65","10h, 6/4/2017; 39 người được cứu lên bờ"
+132238,False,A required span is missing from cited text.,"vig_16872_r09, vig_16872_r13, vig_16872_r19","Ninh Thuận, Bình Thuận, Bến Tre"
+134204,False,"Calculated inputs missing from citations: [30, 31].","vig_17061_r02, vig_17061_r04",57
+13560,True,Answer appears in the cited text.,vig_1302_c01,màu xanh lam
+139156,False,A required span is missing from cited text.,vig_17543_r09,tiêu cực
+141907,True,Answer appears in the cited text.,"vig_17778_r88, vig_17778_r109","Hướng di chuyển: Bác, ~20km/h, đi vào đất liền, suy yếu nhanh thành áp thấp nhiệt đới, vùng áp thấp, Vùng nguy hiểm trên Biển Đông (gió mạnh ≥cấp 6, giật cấp ≥8): 14° Vĩ Bắc, 115° Kinh Đông"
+141914,False,Calculated inputs missing from citations: [1].,"vig_17778_r06, vig_17778_r07",Mekkhala
+141915,False,A required span is missing from cited text.,"vig_17778_r87, vig_17778_r88",hướng bắc
+143105,False,A required span is missing from cited text.,"vig_17887_r10, vig_17887_r12, vig_17887_r23, vig_17887_r26","Phường Quan Hoa, quận Cầu Giấy, Phường Dịch Vọng Hậu, quận Cầu Giấy, Phường Cát Linh, quận Đông Đa"
+145213,True,Answer appears in the cited text.,vig_18087_r38,4.134
+146081,True,Answer appears in the cited text.,"vig_18174_r04, vig_18174_r05",38 môn
+146482,True,Answer appears in the cited text.,"vig_18213_r13, vig_18213_r14",THẠCH KIM TUẤN
+146761,False,A required span is missing from cited text.,"vig_18239_c01, vig_18239_c02, vig_18239_c03",1
+146762,True,Answer appears in the cited text.,vig_18239_r03,huấn luyện viên thành công nhất của xứ sở sương mù
+147131,True,Answer appears in the cited text.,"vig_18277_c01, vig_18277_r03",Bài thi ngắn
+147135,True,Answer appears in the cited text.,vig_18277_r03,nội dung đồng đội
+148799,,No answer.,,<ABSTAIN>
+148801,True,Answer appears in the cited text.,"vig_18457_c01, vig_18457_r20",Vô địch
+148802,True,Each answer item appears in cited text.,"vig_18457_r21, vig_18457_r24","Australia mở rộng, Roland Garros, Wimbledon, Mỹ mở rộng"
+148803,True,Answer appears in the cited text.,"vig_18457_r21, vig_18457_r24, vig_18457_r19",4
+148804,True,Answer appears in the cited text.,"vig_18457_r03, vig_18457_r04, vig_18457_r05, vig_18457_r06, vig_18457_r08, vig_18457_r10, vig_18457_r12",Novak Djokovic
+149170,True,Answer appears in the cited text.,vig_18496_r05,Bulacan
+149174,True,Answer appears in the cited text.,vig_18496_r05,Bulacan
+149179,True,All data operands appear in the cited text.,"vig_18496_r06, vig_18496_r07",3
+149684,True,Answer appears in the cited text.,"vig_18548_c01, vig_18548_r07","2,790 tỷ USD"
+149686,True,Answer appears in the cited text.,"vig_18548_r04, vig_18548_r07",Avengers: Endgame
+149692,True,All data operands appear in the cited text.,vig_18548_r07,0001
+150570,True,Answer appears in the cited text.,vig_18643_r03,2014/Nga
+150571,False,A required span is missing from cited text.,vig_18643_r03,Sydney 2000 và Bắc Kinh 2008
+150572,False,Calculated inputs missing from citations: [8].,vig_18643_r03,8
+150580,True,Answer appears in the cited text.,vig_18643_c01,Biểu tượng Olympic Tokyo 2020
+150708,True,All data operands appear in the cited text.,vig_18657_r04,84
+150712,True,Answer appears in the cited text.,vig_18657_r04,3
+151818,True,Answer appears in the cited text.,vig_18784_r15,KHÔNG THỊ HẰNG
+151820,True,Answer appears in the cited text.,"vig_18784_r37, vig_18784_r38",tiền đạo
+152585,True,All data operands appear in the cited text.,"vig_18882_r07, vig_18882_r08, vig_18882_r10",39
+152591,True,Answer appears in the cited text.,vig_18882_c01,3
+15279,True,Answer appears in the cited text.,"vig_1469_r05, vig_1469_r03",3
+15324,True,Answer appears in the cited text.,"vig_1475_r01, vig_1475_r02",666 đồng/lít
+15325,True,Answer appears in the cited text.,"vig_1475_r01, vig_1475_r02",tăng
+15328,False,A required span is missing from cited text.,"vig_1475_r15, vig_1475_r17","giảm 6,02 USD/thùng so với ngày 16/9/2019"
+154797,True,Answer appears in the cited text.,vig_19138_r08,Barcelona
+154802,True,Answer appears in the cited text.,"vig_19138_r06, vig_19138_r08",94 điểm
+154933,True,Answer appears in the cited text.,vig_19152_c01,St Petersburg
+158282,True,Answer appears in the cited text.,vig_19499_c01,3
+158811,True,Answer appears in the cited text.,"vig_19556_r15, vig_19556_r16",4 môn
+160837,True,Answer appears in the cited text.,"vig_19766_r02, vig_19766_r03, vig_19766_r20, vig_19766_r21, vig_19766_r46, vig_19766_r47","KINH TẾ, VẬT LÝ, HÓA HỌC, Y SINH, HÒA BÌNH, VĂN HỌC"
+161038,True,Each answer item appears in cited text.,vig_19788_r03,"GENNADY PADALKA, FYODOR YURCHIKHIN"
+16188,,No answer.,,<ABSTAIN>
+163019,True,Answer appears in the cited text.,vig_20008_r07,≤ 12*
+163020,False,A required span is missing from cited text.,vig_20008_r09,"Thi thực hành các môn Vật lí, Hóa học, Sinh học được thay bằng đề thi viết có câu hỏi đánh giá kỹ năng, năng lực thực hiện thí nghiệm, thực hành của thí sinh"
+163022,True,Answer appears in the cited text.,vig_20008_r03,Thông tư số 17/2023/TT-BGDĐT
+163023,False,A required span is missing from cited text.,vig_20008_r07,tăng
+163026,True,Answer appears in the cited text.,"vig_20008_r11, vig_20008_r13",50%
+164373,False,A required span is missing from cited text.,"vig_20160_r14, vig_20160_r15, vig_20160_r17","Thăng Long, Yên Hòa, Việt Đức, Nguyễn Thị Minh Khai, Nguyễn Gia Thiều, Nhân Chính, Cầu Giấy, Lê Quý Đôn - Đồng Da, Trần Phú - Hoàn Kiếm"
+164747,True,Answer appears in the cited text.,"vig_20198_r04, vig_20198_r09","Bị tai nạn, bị ốm hoặc có việc đột xuất đặc biệt trước ngày thi không quá 10 ngày hoặc ngay trong buổi thi đầu tiên, không thể dự thi, Bị tai nạn, bị ốm hay có việc đột xuất đặc biệt sau khi đã thi ít nhất một bài thi và không thể tiếp tục dự thi"
+16564,True,Each answer item appears in cited text.,"vig_1596_r05, vig_1596_r06","Đường không, Đường biển, Đường bộ"
+16567,False,A required span is missing from cited text.,"vig_1596_r06, vig_1596_r07",nhỏ
+16568,True,All data operands appear in the cited text.,vig_1596_r06,3035
+165706,,No answer.,,<ABSTAIN>
+165708,True,Answer appears in the cited text.,"vig_20293_r09, vig_20293_r10, vig_20293_c02","44,5"
+16611,True,Answer appears in the cited text.,vig_1600_c01,2
+166382,True,Answer appears in the cited text.,vig_20369_c01,1
+20584,True,Answer appears in the cited text.,vig_2009_r03,sự an toàn
+20586,True,Answer appears in the cited text.,vig_2009_c01,3
+20618,True,Answer appears in the cited text.,vig_2012_r02,5%/năm
+20625,False,A required span is missing from cited text.,"vig_2012_r02, vig_2012_r10, vig_2012_r18, vig_2012_r20","5%/năm và 9-9,5%/năm"
+22377,True,Answer appears in the cited text.,"vig_2197_r02, vig_2197_r08, vig_2197_r09, vig_2197_r18","TỔNG THU NSNN, TỔNG MỨC VAY CỦA NSNN, TỔNG CHI NSNN, MỨC BỘI CHI NSNN"
+23243,True,Answer appears in the cited text.,vig_2287_r04,Công nghiệp-Xây dựng
+23246,True,Answer appears in the cited text.,vig_2287_r03,6
+23248,True,Answer appears in the cited text.,"vig_2287_r05, vig_2287_r06","15,93%"
+25779,False,A required span is missing from cited text.,"vig_2554_r06, vig_2554_r08, vig_2554_r09","36,15 tỷ USD"
+25786,True,Answer appears in the cited text.,"vig_2554_r02, vig_2554_r06, vig_2554_r07, vig_2554_r11, vig_2554_r14, vig_2554_r15",5
+2729,True,Answer appears in the cited text.,vig_261_c01,trái phiếu của Trung Quốc
+2733,True,Answer appears in the cited text.,vig_261_c01,tươi sáng
+30061,False,A required span is missing from cited text.,vig_3027_r12,"208,8, 408,44"
+31159,True,Answer appears in the cited text.,"vig_3142_r05, vig_3142_r06, vig_3142_r07, vig_3142_r08","Tên ngân hàng thụ hưởng, Số tài khoản thụ hưởng, Số tiền giao dịch"
+31164,True,Answer appears in the cited text.,vig_3142_r11,trước khi nhấn chuyển
+31166,True,All data operands appear in the cited text.,"vig_3142_r19, vig_3142_r21, vig_3142_r23, vig_3142_r24",2
+32561,True,Answer appears in the cited text.,vig_3286_c01,Litchis Fruits
+3294,True,Answer appears in the cited text.,vig_315_c01,"tỷ lệ phần trăm (%, 0%, 2%, 4%, 6%, 8%)"
+3296,True,Answer appears in the cited text.,vig_315_r02,tháng 9/2013
+3475,False,A required span is missing from cited text.,vig_333_r13,tỷ usd
+3477,True,All data operands appear in the cited text.,"vig_333_c01, vig_333_r22",4385
+35857,True,Answer appears in the cited text.,"vig_3626_r02, vig_3626_r05",Lý Sơn
+35860,False,Calculated inputs missing from citations: [2014].,"vig_3626_r02, vig_3626_r07, vig_3626_r15",21
+36974,True,Answer appears in the cited text.,vig_3733_c01,biểu tượng quốc gia Trung Quốc
+36975,True,Answer appears in the cited text.,vig_3733_c01,đỏ
+36976,True,Answer appears in the cited text.,"vig_3733_r04, vig_3733_r08","GDP CỦA TRUNG QUỐC – Thay đổi theo từng năm, GDP CỦA MỸ – Thay đổi theo từng năm"
+37812,True,Answer appears in the cited text.,vig_3814_r07,triệu lượt người
+37813,False,A required span is missing from cited text.,"vig_3814_r20, vig_3814_r10, vig_3814_r15",dương
+4158,False,A required span is missing from cited text.,"vig_397_r08, vig_397_r14, vig_397_r15, vig_397_r16, vig_397_r17, vig_397_r18, vig_397_r19, vig_397_r20, vig_397_r21, vig_397_r22, vig_397_r23, vig_397_r30",27
+4204,True,Each answer item appears in cited text.,"vig_402_r15, vig_402_r27, vig_402_r30, vig_402_r45, vig_402_c01","Nhà máy đạm Ninh Bình, Nhà máy sản xuất xơ sợi Đình Vũ (Hải Phòng)"
+4209,False,A required span is missing from cited text.,"vig_402_r15, vig_402_r30, vig_402_r33, vig_402_r50, vig_402_r51",5
+43343,True,All data operands appear in the cited text.,"vig_4382_r19, vig_4382_r23",187
+43348,False,A required span is missing from cited text.,vig_4382_r07,số âm
+43350,False,A required span is missing from cited text.,vig_4382_r07,1
+43352,True,Each answer item appears in cited text.,"vig_4382_r04, vig_4382_r12, vig_4382_r13, vig_4382_r17, vig_4382_r18, vig_4382_r22, vig_4382_r24, vig_4382_r25","1986, 1996, 2008, 2010"
+44192,True,Answer appears in the cited text.,vig_4467_c01,"Chỉ số tổng thể, Nền kinh tế, Chất lượng cuộc sống, Thu nhập tiêu chuẩn, Chứng khoán, Lao động"
+45350,True,Each answer item appears in cited text.,vig_4582_r14,"Galaxy/Dove, Ferrero Rocher, Nestle Wafer, Hershey's Kisses, M&M's, Cadbury, Le Conte, Co Co, Snickers, Meiji"
+45351,True,All data operands appear in the cited text.,"vig_4582_r10, vig_4582_r11","4,1"
+46341,True,Answer appears in the cited text.,vig_4681_r06,Bảo hiểm nhân thọ
+46349,True,Answer appears in the cited text.,vig_4681_r05,"1,500"
+46352,True,All data operands appear in the cited text.,"vig_4681_r06, vig_4681_r04",2116.7 tỷ nhân dân tệ
+47437,True,Answer appears in the cited text.,"vig_4813_r74, vig_4813_r72, vig_4813_r76, vig_4813_r79, vig_4813_r77, vig_4813_r81","Đà Nẵng-Bình Thuận, Tây Nguyên, Nam bộ"
+49109,,No answer.,,<ABSTAIN>
+49110,,No answer.,,<ABSTAIN>
+49207,False,A required span is missing from cited text.,"vig_5026_r59, vig_5026_r60, vig_5026_r61, vig_5026_r76",4
+51272,True,Answer appears in the cited text.,vig_5253_c01,18° - 20°C
+52070,True,Answer appears in the cited text.,"vig_5349_c01, vig_5349_r07",Đông Bắc Bộ
+52072,True,Answer appears in the cited text.,vig_5349_r04,26° - 29°C
+53062,True,Answer appears in the cited text.,vig_5472_c01,17° - 24°C
+53576,False,A required span is missing from cited text.,"vig_5535_r04, vig_5535_c01","Đông Bắc Bộ, HÀ NỘI"
+53577,True,Answer appears in the cited text.,vig_5535_c01,Đông Bắc Bộ
+53580,True,Answer appears in the cited text.,vig_5535_c01,12° - 19°C
+53953,True,Answer appears in the cited text.,"vig_5580_r08, vig_5580_r09, vig_5580_r17, vig_5580_r18",Tây Bắc Bộ
+53959,True,Answer appears in the cited text.,vig_5580_c01,7
+54101,True,Answer appears in the cited text.,"vig_5598_r05, vig_5598_c01","Đông Bắc Bộ, Hà Nội, Thanh Hóa - Thừa Thiên Huế"
+54104,False,A required span is missing from cited text.,vig_5598_r07,Tây Nguyên
+54105,True,Answer appears in the cited text.,vig_5598_r04,19° - 22°C
+54993,True,Each answer item appears in cited text.,"vig_5707_c01, vig_5707_r04","20, 20, 20"
+54996,True,Answer appears in the cited text.,vig_5707_c01,Tây Bắc Bộ
+56944,False,A required span is missing from cited text.,"vig_5948_c02, vig_5948_r09",Nam Bộ
+57259,True,Answer appears in the cited text.,"vig_5988_r02, vig_5988_r04",23° - 26°C
+5760,False,A required span is missing from cited text.,"vig_553_r38, vig_553_r58","Lúa gạo chất lượng cao, năng suất cao và Sản phẩm cá da trơn Việt Nam chất lượng cao"
+5765,True,Answer appears in the cited text.,"vig_553_r03, vig_553_r06",12
+57656,True,Each answer item appears in cited text.,vig_6041_c01,"28, 28, 28, 29"
+5768,True,All data operands appear in the cited text.,"vig_553_r07, vig_553_r08",3
+58688,False,A required span is missing from cited text.,vig_6172_c01,2
+59109,True,Each answer item appears in cited text.,"vig_6226_r20, vig_6226_r24, vig_6226_r28","Tây Nguyên, Đà Nẵng - Bình Thuận, Nam bô"
+59111,True,Answer appears in the cited text.,"vig_6226_r09, vig_6226_r10, vig_6226_r28",Đông Bắc Bộ
+59888,True,Answer appears in the cited text.,"vig_6320_r07, vig_6320_r02",68 - 97%
+60167,True,Answer appears in the cited text.,vig_6355_r07,độ ẩm từ 70 - 97%
+60170,False,A required span is missing from cited text.,"vig_6355_r05, vig_6355_r15",18 °C
+60985,False,A required span is missing from cited text.,"vig_6452_r17, vig_6452_r20",Tây Bắc Bộ
+60990,True,All data operands appear in the cited text.,"vig_6452_r05, vig_6452_r11, vig_6452_r17",26
+62148,True,Answer appears in the cited text.,vig_6590_r05,2
+62324,False,A required span is missing from cited text.,"vig_6609_r41, vig_6609_r44, vig_6609_r45, vig_6609_r61, vig_6609_r73, vig_6609_r77, vig_6609_r100","Peter Thiel, Nhà đầu tư mạo hiểm, 1 trong những người đầu tiên nhìn thấy tiềm năng và đầu tư vào công ty mạng xã hội Facebook, PayPal™, Palantir, Cựu đại kiến tướng cờ vua, 1967"
+6269,True,Answer appears in the cited text.,vig_601_c01,vuông
+6270,True,Answer appears in the cited text.,"vig_601_c01, vig_601_c02","Cờ Liên minh châu Âu, Cờ của Nga"
+63799,,No answer.,,<ABSTAIN>
+63802,True,Answer appears in the cited text.,"vig_6755_r23, vig_6755_r24, vig_6755_r31, vig_6755_r34, vig_6755_r25",Trúc Nhân
+647,True,Answer appears in the cited text.,vig_64_r19,Italy
+64923,True,Answer appears in the cited text.,vig_6871_r52,Nhà sản xuất của năm
+64924,False,A required span is missing from cited text.,vig_6871_r04,Thể thao & Văn hóa
+64928,True,Each answer item appears in cited text.,"vig_6871_r17, vig_6871_r18, vig_6871_r19, vig_6871_r20","Album, Chương trình, Nhạc sĩ, Ca sĩ"
+64932,True,Answer appears in the cited text.,"vig_6871_r13, vig_6871_r14, vig_6871_r15, vig_6871_r16, vig_6871_r09, vig_6871_r10, vig_6871_r11, vig_6871_r12",8
+64966,True,Answer appears in the cited text.,"vig_6875_r12, vig_6875_r22, vig_6875_c03",Lần 13 - 2018
+64967,True,Each answer item appears in cited text.,vig_6875_c03,"Mỹ Tâm, Đăng Dương"
+64968,True,Answer appears in the cited text.,"vig_6875_r02, vig_6875_r07",13 mùa giải
+65700,True,Answer appears in the cited text.,"vig_6950_r01, vig_6950_r02, vig_6950_r04, vig_6950_r05",21
+66171,True,Answer appears in the cited text.,"vig_6996_r02, vig_6996_r06, vig_6996_r08",2030
+66173,True,All data operands appear in the cited text.,"vig_6996_r06, vig_6996_r23, vig_6996_r29, vig_6996_r46, vig_6996_r49","37,3"
+6627,False,Calculated inputs missing from citations: [2015].,vig_636_r08,35
+68927,False,Calculated inputs missing from citations: [3].,"vig_7288_r12, vig_7288_r13, vig_7288_r14",3
+68928,True,Answer appears in the cited text.,vig_7288_r12,Khu di tích Ốc Eo-Ba Thê (An Giang)
+68929,True,Answer appears in the cited text.,vig_7288_r02,Nền văn hóa cổ
+69545,True,Answer appears in the cited text.,"vig_7353_r01, vig_7353_r02",đẹp nhất Đông Nam Á
+69546,True,Answer appears in the cited text.,vig_7353_r20,"cỏ đô Huế, Đà Nẵng"
+69550,False,A required span is missing from cited text.,"vig_7353_r02, vig_7353_r06, vig_7353_r12, vig_7353_r16, vig_7353_r17, vig_7353_r19, vig_7353_r20",7
+72806,True,Answer appears in the cited text.,vig_7720_r03,"Đăng ký xe lần đầu, Đăng ký sang tên, Đăng ký tạm thời, Đổi, cấp lại giấy chứng nhận đăng ký xe, biển số xe, Thu hồi giấy chứng nhận đăng ký, biển số xe"
+72810,False,Calculated inputs missing from citations: [7].,"vig_7720_r05, vig_7720_r06",7
+7298,True,Answer appears in the cited text.,vig_700_r05,USD hay euro
+73909,True,Answer appears in the cited text.,"vig_7850_r17, vig_7850_r18, vig_7850_r22, vig_7850_r29, vig_7850_r33, vig_7850_r34","Tôn trọng, tuân thủ pháp luật Việt Nam, Tôn trọng quyền và lợi ích hợp pháp của tổ chức, cá nhân, Hành vi, ứng xử phù hợp với các giá trị đạo đức, văn hóa, truyền thống tốt đẹp của dân tộc Việt Nam, Tuân thủ các quy định và hướng dẫn về bảo vệ an toàn và bảo mật thông tin, Chịu trách nhiệm về các hành vi, ứng xử, Phối hợp với cơ quan chức năng xử lý hành vi, nội dung thông tin vi phạm pháp luật"
+73913,True,Answer appears in the cited text.,"vig_7850_r05, vig_7850_r08, vig_7850_r09","Cơ quan Nhà nước, cán bộ, công chức, viên chức, người lao động trong cơ quan Nhà nước sử dụng MXH, Tổ chức, cá nhân khác sử dụng MXH, Nhà cung cấp dịch vụ MXH tại Việt Nam"
+74066,True,Answer appears in the cited text.,"vig_7873_r24, vig_7873_r25, vig_7873_r26","Các cuộc xung đột, các hình thái thời tiết cực đoan, cú sốc kinh tế và tình trạng bất bình đẳng tiếp tục gia tăng trên thế giới, Giá lương thực, nhiên liệu và phân bón tăng cao do tác động của cuộc xung đột ở Ukraine"
+74069,True,Answer appears in the cited text.,"vig_7873_r24, vig_7873_r25, vig_7873_r26","Các cuộc xung đột, các hình thái thời tiết cực đoan, cú sốc kinh tế và tình trạng bất bình đẳng tiếp tục gia tăng trên thế giới, Giá lương thực, nhiên liệu và phân bón tăng cao do tác động của cuộc xung đột ở Ukraine"
+75838,True,Answer appears in the cited text.,vig_8087_r05,Bánh nướng
+75839,True,Answer appears in the cited text.,vig_8087_r25,sự ấm áp của tinh cảm gia đình và sự đoàn kết trong cộng đồng
+75841,False,Calculated inputs missing from citations: [5].,vig_8087_r17,5
+75842,True,Answer appears in the cited text.,vig_8087_r01,Tết Trung Thu
+76968,True,Answer appears in the cited text.,vig_8218_c01,5
+78118,True,Answer appears in the cited text.,vig_8345_r19,BÚN MẮM
+78119,True,Answer appears in the cited text.,"vig_8345_r05, vig_8345_r06","BÚN CHẢ, PHỞ"
+78120,False,A required span is missing from cited text.,"vig_8345_r06, vig_8345_r05, vig_8345_r08, vig_8345_r11, vig_8345_r14, vig_8345_r17, vig_8345_r18, vig_8345_r19",8
+79660,True,Answer appears in the cited text.,"vig_8513_r11, vig_8513_r25, vig_8513_r31",theo quý
+79661,False,Missing or unresolved citation.,,"ITALY, Y LAP, IRELAND, PHẦN LAN"
+79662,True,Answer appears in the cited text.,"vig_8513_r75, vig_8513_r76",theo năm
+79725,True,Answer appears in the cited text.,vig_8519_r04,90%
+79729,True,Each answer item appears in cited text.,vig_8519_r12,"Đồng bằng sông Hồng, Duyên hải miền Trung, Đông Nam Bộ, Đồng bằng sông Cửu Long"
+79731,True,Answer appears in the cited text.,vig_8519_r03,nước sạch và vệ sinh môi trường nông thôn
+79732,True,Answer appears in the cited text.,vig_8519_r12,Đồng bằng sông Hồng
+80477,True,Answer appears in the cited text.,vig_8596_c01,0
+81071,True,Answer appears in the cited text.,vig_8655_c01,"Thêm 23 tỉnh, thành phố chuyển đổi mã vùng điện thoại cố định"
+81185,True,Answer appears in the cited text.,vig_8667_r04,2-4
+81186,True,Each answer item appears in cited text.,"vig_8667_r05, vig_8667_r06","Trung tâm Đăng kiểm 29.01S, Trung tâm Đăng kiểm 29.02V"
+82435,True,Answer appears in the cited text.,vig_8809_r02,1/3/2016
+82867,True,Answer appears in the cited text.,"vig_8855_r07, vig_8855_r15",dân số vàng
+82872,True,Answer appears in the cited text.,vig_8855_r02,1961-2016
+82874,True,All data operands appear in the cited text.,"vig_8855_r42, vig_8855_r44, vig_8855_r46, vig_8855_r40, vig_8855_r37",40 tuổi
+82998,True,Answer appears in the cited text.,vig_8867_r08,"Hy Lạp, Italy, Tây Ban Nha, Cyprus, Malta"
+83000,True,Answer appears in the cited text.,"vig_8867_r21, vig_8867_c01",ITALY
+83002,True,Each answer item appears in cited text.,"vig_8867_r17, vig_8867_r26, vig_8867_r27","Sicily, HY LẠP"
+83261,True,Answer appears in the cited text.,vig_8893_r04,20/3/2017
+83268,True,Answer appears in the cited text.,"vig_8893_r03, vig_8893_r06",Yemen
+84407,True,Answer appears in the cited text.,vig_11849_r10,Bình Dương
+84408,True,Each answer item appears in cited text.,vig_11849_r10,"Sóc Trăng, Bình Định, Hậu Giang"
+84409,False,A required span is missing from cited text.,"vig_11849_r02, vig_11849_r03, vig_11849_r04, vig_11849_r06, vig_11849_r07","4.937 ca ghi nhận trong nước, 4 ca nhập cảnh"
+84412,True,Answer appears in the cited text.,"vig_11849_r01, vig_11849_r02, vig_11849_r04, vig_11849_r07",4 ca
+8568,True,Answer appears in the cited text.,vig_823_c01,Trung Quốc
+86406,True,Answer appears in the cited text.,vig_12051_r25,"Cụm tòa nhà trung tâm gồm 3 tòa nhà (hai tòa 22 tầng, một tòa 10 tầng) Nhà nội khoa Nhà ngoại khoa, chuyên khoa Nhà kỹ thuật nghiệp vụ cận lâm sàng"
+88436,True,Each answer item appears in cited text.,"vig_12252_r09, vig_12252_r11, vig_12252_r17, vig_12252_r16, vig_12252_r20, vig_12252_r36, vig_12252_r38, vig_12252_r49, vig_12252_r51","Đài Loan (Trung Quốc), Việt Nam, Đức, Anh, Pháp, Australia, Malaysia"
+88441,True,Answer appears in the cited text.,vig_12252_r11,Iran
+88442,False,A required span is missing from cited text.,vig_12252_r11,833 ca
+8877,True,All data operands appear in the cited text.,vig_852_r06,30
+90614,True,Answer appears in the cited text.,vig_12479_c01,"Tập trung tại bệnh viện, Tại nhà, nơi lưu trú"
+90617,False,A required span is missing from cited text.,"vig_12479_r03, vig_12479_r04",Số người cách ly tại Việt Nam qua các ngày
+91023,True,Each answer item appears in cited text.,"vig_12522_r05, vig_12522_r06, vig_12522_r04","Mỹ, Nga, Tây Ban Nha, Anh, Brazil"
+91030,True,All data operands appear in the cited text.,"vig_12522_r14, vig_12522_r15, vig_12522_r16, vig_12522_r17",122302
+91544,False,A required span is missing from cited text.,vig_12574_c01,"Cột màu tím nhạt thể hiện số ca mắc, cột màu vàng thể hiện số ca hồi phục."
+91546,True,Answer appears in the cited text.,"vig_12574_r11, vig_12574_r04",408.734
+91756,False,A required span is missing from cited text.,"vig_12596_r01, vig_12596_r03",328 người
+91757,,No answer.,,<ABSTAIN>
+92057,False,Missing or unresolved citation.,,"<tool_call>, <function=crop_and_ask>, <parameter=image_id>, vig_12628, </parameter>, <parameter=bbox>, [1160, 498, 1800, 1251], </parameter>, <parameter=question>, Các ngày tương ứng với các giá trị trên các cột màu xanh đậm trong biểu đồ này là gì?, </parameter>, </function>, </tool_call>"
+92058,,No answer.,,<ABSTAIN>
+92059,True,Answer appears in the cited text.,"vig_12628_c01, vig_12628_r12, vig_12628_r14, vig_12628_r11","1.465.378, 2.048.831, 2.692.456, 3.490.960, 4.140.341, 4.871.100, 5.493.306, 6.297.052, 7.028.586, 7.611.324"
+92070,True,Answer appears in the cited text.,vig_12628_r12,1/2/2020
+9339,True,Answer appears in the cited text.,"vig_898_r05, vig_898_r06",2
+95012,False,A required span is missing from cited text.,"vig_12934_r05, vig_12934_r07",Bước 1
+96321,True,All data operands appear in the cited text.,vig_13071_r15,2641
+99966,True,Answer appears in the cited text.,vig_13451_r04,5K + VẮC XIN + CÔNG NGHỆ

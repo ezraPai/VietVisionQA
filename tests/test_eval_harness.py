@@ -7,9 +7,11 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
+import httpx
 import yaml
 from PIL import Image
 
+from src.agent.llm import OpenRouterClient
 from src.eval import direct_answer, reasoned_answer
 from src.eval.metrics import anls
 from src.eval.questions import Question
@@ -148,9 +150,57 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(infer.call_args.kwargs["prompt_texts"], load_run(path).prompt_texts)
         output = RunOutput(load_run(path), self.results)
         processed = output.read_complete()
+        self.assertIsNone(output.archive_failed_run())
         self.assertTrue(all(result_validator().is_valid(row) for row in processed))
         self.assertEqual([row["tool_calls"] for row in processed], [row["tool_calls"] for row in results])
         self.assertEqual(read_jsonl(output.traces), traces)
+
+    def test_b3_archives_blank_failures_and_stops_on_the_first_api_error(self):
+        ids = ["one", "two", "three"]
+        path = self.small_config(reasoned_answer.DEFAULT_CONFIG, ids)
+        run = load_run(path)
+        output = RunOutput(run, self.results)
+        questions = {qid: Question(qid, "1018.jpg", "Question?", "answer") for qid in ids}
+        with closing(open_checkpoint(output.checkpoint)) as database:
+            for qid in ids:
+                row = {
+                    "qid": qid, "exp_id": output.exp_id, "system": output.system,
+                    "config_hash": run.config_hash, "question": "Question?", "gold": ["answer"],
+                    "pred": "", "anls": 0, "plan": {}, "cited_regions": [], "tool_calls": [],
+                    "n_rounds": 0, "abstained": False, "latency_s": 0,
+                    "tokens_in": 0, "tokens_out": 0, "cost_usd": 0, "error": "plan failed",
+                }
+                output.save(database, row, {"qid": qid, "calls": []})
+            output.publish(database)
+        original = {f.name: f.read_bytes() for f in (output.output, output.traces, output.checkpoint)}
+        other_run = output.output.with_name("saved-gate.jsonl")
+        other_run.write_bytes(b"saved")
+
+        handler = Mock(return_value=httpx.Response(402, json={"error": {"message": "Mock credit error"}}))
+        client = OpenRouterClient("test-key", transport=httpx.MockTransport(handler))
+        with (
+            patch.object(reasoned_answer, "load_questions", return_value=questions),
+            patch.object(reasoned_answer, "load_evidence"),
+            patch.object(reasoned_answer, "load_env", return_value="test-key"),
+            patch.object(reasoned_answer, "qwen_crop_generator"),
+            patch.object(reasoned_answer, "OpenRouterClient", return_value=client),
+            patch("sys.stderr", new_callable=StringIO) as stderr,
+        ):
+            code = reasoned_answer.main([
+                "--config", str(path), "--results-dir", str(self.results),
+                "--budget", "0.5", "--workers", "8", "--retry-failed-run",
+            ])
+
+        self.assertEqual(code, 1)
+        self.assertEqual(handler.call_count, 1)
+        self.assertIn("Question one: plan failed: HTTP 402:", stderr.getvalue())
+        self.assertIn("Mock credit error", stderr.getvalue())
+        self.assertIsNone(output.read_complete())
+        with closing(open_checkpoint(output.checkpoint)) as database:
+            self.assertEqual(output.pending(database), ids)
+        archive, = (self.results / "failed-runs").iterdir()
+        self.assertEqual({f.name: f.read_bytes() for f in archive.iterdir()}, original)
+        self.assertEqual(other_run.read_bytes(), b"saved")
 
     def test_b3_runner_passes_the_finalize_setting_through(self):
         archived = ROOT / "results/T-017/answers_20261211_084557.jsonl"
