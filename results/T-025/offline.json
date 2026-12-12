@@ -1,0 +1,4045 @@
+{
+ "ts": "2026-12-12T09:13:37+00:00",
+ "calibration": {
+  "a_tokens_per_char": 0.35231094092482484,
+  "b_tokens_per_call": 504.96995437396697,
+  "chars_per_token": 2.8384017747929584,
+  "n": 50,
+  "median_abs_pct_error": 0.08810071317878973,
+  "max_abs_pct_error": 0.25305603299244384
+ },
+ "params": {
+  "k": 2.5,
+  "t_short": 1500,
+  "f_most": 0.8,
+  "min_matches": 2,
+  "chars_per_token": 2.8384017747929584
+ },
+ "totals": {
+  "n": 70,
+  "n_selected": 7,
+  "reasons": {
+   "short": 43,
+   "most_kept": 11,
+   "weak_match": 9,
+   "matched": 3,
+   "widened": 4
+  },
+  "tokens_full_median": 2034.0,
+  "tokens_sel_median": 2034.0,
+  "tokens_saved_total": 3965,
+  "tokens_full_total": 173200,
+  "items_total": 160,
+  "items_full": 125,
+  "items_sel": 125,
+  "n_lost_questions": 0,
+  "lost_multi_or_range": [],
+  "cited_checked": 47,
+  "cited_lost_questions": []
+ },
+ "rows": [
+  {
+   "set": "gate",
+   "qid": "112145",
+   "answer_source": "non-extractive",
+   "tokens_in": 40392,
+   "n_rounds": 3,
+   "anls": 0.875,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_14833",
+   "type": "comparison",
+   "answer_type": "number",
+   "full": {
+    "chars": 5291,
+    "tokens": 1864,
+    "covered": [],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 5291,
+    "tokens": 1864,
+    "covered": [],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 25,
+     "n_matched": 1,
+     "est_tokens_full": 1000,
+     "widen": "type comparison",
+     "n_kept": 25,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_14833_r04",
+    "vig_14833_r07",
+    "vig_14833_r11"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": true
+  },
+  {
+   "set": "gate",
+   "qid": "112686",
+   "answer_source": "multi-span",
+   "tokens_in": 2796,
+   "n_rounds": 0,
+   "anls": 0.782608695652174,
+   "t017": false,
+   "multi": true,
+   "range": false,
+   "n_items": 2,
+   "image_id": "vig_14893",
+   "type": "extractive",
+   "answer_type": "number",
+   "full": {
+    "chars": 4350,
+    "tokens": 1533,
+    "covered": [
+     "4.825.209",
+     "496.630"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 4350,
+    "tokens": 1533,
+    "covered": [
+     "4.825.209",
+     "496.630"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 23,
+     "n_matched": 0,
+     "est_tokens_full": 688,
+     "widen": null,
+     "n_kept": 23,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_14893_r06",
+    "vig_14893_r07",
+    "vig_14893_r04",
+    "vig_14893_r05"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "112835",
+   "answer_source": "image-span",
+   "tokens_in": 2987,
+   "n_rounds": 0,
+   "anls": 0.7692307692307693,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_14910",
+   "type": "numeric_lookup",
+   "answer_type": "number",
+   "full": {
+    "chars": 4851,
+    "tokens": 1709,
+    "covered": [
+     "1.045"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 4851,
+    "tokens": 1709,
+    "covered": [
+     "1.045"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 27,
+     "n_matched": 6,
+     "est_tokens_full": 879,
+     "widen": null,
+     "n_kept": 27,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_14910_r10",
+    "vig_14910_r06"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "114904",
+   "answer_source": "question-span",
+   "tokens_in": 5538,
+   "n_rounds": 1,
+   "anls": 0.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_15133",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 4242,
+    "tokens": 1495,
+    "covered": [],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 4242,
+    "tokens": 1495,
+    "covered": [],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 18,
+     "n_matched": 0,
+     "est_tokens_full": 664,
+     "widen": null,
+     "n_kept": 18,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "121880",
+   "answer_source": "question-span",
+   "tokens_in": 2864,
+   "n_rounds": 0,
+   "anls": 0.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_15818",
+   "type": "extractive",
+   "answer_type": "date",
+   "full": {
+    "chars": 5822,
+    "tokens": 2051,
+    "covered": [
+     "thông qua kế hoạch chiến lược năm 1968"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 5822,
+    "tokens": 2051,
+    "covered": [
+     "thông qua kế hoạch chiến lược năm 1968"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 16,
+     "n_matched": 7,
+     "est_tokens_full": 1135,
+     "widen": "cue 'nao'",
+     "n_kept": 16,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "123248",
+   "answer_source": "multi-span",
+   "tokens_in": 2386,
+   "n_rounds": 0,
+   "anls": 1.0,
+   "t017": false,
+   "multi": true,
+   "range": false,
+   "n_items": 3,
+   "image_id": "vig_15947",
+   "type": "extractive",
+   "answer_type": "list",
+   "full": {
+    "chars": 4449,
+    "tokens": 1567,
+    "covered": [
+     "collins",
+     "hdw 216",
+     "soryu"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 4449,
+    "tokens": 1567,
+    "covered": [
+     "collins",
+     "hdw 216",
+     "soryu"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 9,
+     "n_matched": 2,
+     "est_tokens_full": 716,
+     "widen": "answer_type list",
+     "n_kept": 9,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_15947_r03",
+    "vig_15947_r04"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "124250",
+   "answer_source": "multi-span",
+   "tokens_in": 3983,
+   "n_rounds": 0,
+   "anls": 0.5,
+   "t017": false,
+   "multi": true,
+   "range": false,
+   "n_items": 3,
+   "image_id": "vig_16046",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 6664,
+    "tokens": 2348,
+    "covered": [
+     "ankara",
+     "istanbul",
+     "reyhanli"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 6664,
+    "tokens": 2348,
+    "covered": [
+     "ankara",
+     "istanbul",
+     "reyhanli"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 51,
+     "n_matched": 2,
+     "est_tokens_full": 1491,
+     "widen": "cue 'cac'",
+     "n_kept": 51,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_16046_r05",
+    "vig_16046_r07",
+    "vig_16046_r08",
+    "vig_16046_r16",
+    "vig_16046_r18",
+    "vig_16046_r20",
+    "vig_16046_r17",
+    "vig_16046_r19",
+    "vig_16046_r21",
+    "vig_16046_r35",
+    "vig_16046_r38",
+    "vig_16046_r41"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "127094",
+   "answer_source": "non-extractive",
+   "tokens_in": 4341,
+   "n_rounds": 0,
+   "anls": 0.0,
+   "t017": false,
+   "multi": false,
+   "range": true,
+   "n_items": 1,
+   "image_id": "vig_16347",
+   "type": "counting",
+   "answer_type": "number",
+   "full": {
+    "chars": 8362,
+    "tokens": 2946,
+    "covered": [
+     "6"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 8362,
+    "tokens": 2946,
+    "covered": [
+     "6"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "most_kept",
+     "n_regions": 45,
+     "n_matched": 6,
+     "est_tokens_full": 2100,
+     "widen": "type counting",
+     "n_kept": 45,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "128686",
+   "answer_source": "image-span",
+   "tokens_in": 8430,
+   "n_rounds": 1,
+   "anls": 0.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_16533",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 6951,
+    "tokens": 2449,
+    "covered": [],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 6951,
+    "tokens": 2449,
+    "covered": [],
+    "info": {
+     "mode": "full",
+     "reason": "weak_match",
+     "n_regions": 52,
+     "n_matched": 1,
+     "est_tokens_full": 1611,
+     "widen": "cue 'nao'",
+     "n_kept": 52,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": true,
+   "long": true
+  },
+  {
+   "set": "gate",
+   "qid": "129883",
+   "answer_source": "image-span",
+   "tokens_in": 3373,
+   "n_rounds": 0,
+   "anls": 0.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 2,
+   "image_id": "vig_16650",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 6509,
+    "tokens": 2293,
+    "covered": [
+     "mindanao",
+     "philippines"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 6509,
+    "tokens": 2293,
+    "covered": [
+     "mindanao",
+     "philippines"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 31,
+     "n_matched": 2,
+     "est_tokens_full": 1456,
+     "widen": "cue 'nao'",
+     "n_kept": 31,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "130064",
+   "answer_source": "image-span",
+   "tokens_in": 6564,
+   "n_rounds": 0,
+   "anls": 0.8571428571428571,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_16666",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 12206,
+    "tokens": 4300,
+    "covered": [
+     "altonia"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 12206,
+    "tokens": 4300,
+    "covered": [
+     "altonia"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "most_kept",
+     "n_regions": 86,
+     "n_matched": 7,
+     "est_tokens_full": 3465,
+     "widen": "cue 'nao'",
+     "n_kept": 86,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_16666_r01",
+    "vig_16666_r04",
+    "vig_16666_r05"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "130531",
+   "answer_source": "multi-span",
+   "tokens_in": 8200,
+   "n_rounds": 0,
+   "anls": 0.0,
+   "t017": false,
+   "multi": true,
+   "range": false,
+   "n_items": 6,
+   "image_id": "vig_16707",
+   "type": "extractive",
+   "answer_type": "list",
+   "full": {
+    "chars": 14177,
+    "tokens": 4995,
+    "covered": [
+     "bạc liêu",
+     "sóc trăng",
+     "tp. cà mau",
+     "tp. vị thanh",
+     "tx. ngã bảy",
+     "tx. vĩnh châu"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 14177,
+    "tokens": 4995,
+    "covered": [
+     "bạc liêu",
+     "sóc trăng",
+     "tp. cà mau",
+     "tp. vị thanh",
+     "tx. ngã bảy",
+     "tx. vĩnh châu"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "weak_match",
+     "n_regions": 133,
+     "n_matched": 0,
+     "est_tokens_full": 4166,
+     "widen": "answer_type list",
+     "n_kept": 133,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": true,
+   "long": true
+  },
+  {
+   "set": "gate",
+   "qid": "130537",
+   "answer_source": "multi-span",
+   "tokens_in": 8224,
+   "n_rounds": 0,
+   "anls": 0.7142857142857143,
+   "t017": false,
+   "multi": true,
+   "range": false,
+   "n_items": 3,
+   "image_id": "vig_16707",
+   "type": "extractive",
+   "answer_type": "list",
+   "full": {
+    "chars": 14229,
+    "tokens": 5013,
+    "covered": [
+     "10h",
+     "6/4/2017"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 14229,
+    "tokens": 5013,
+    "covered": [
+     "10h",
+     "6/4/2017"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "weak_match",
+     "n_regions": 133,
+     "n_matched": 0,
+     "est_tokens_full": 4166,
+     "widen": "answer_type list",
+     "n_kept": 133,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_16707_r121",
+    "vig_16707_r53"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": true
+  },
+  {
+   "set": "gate",
+   "qid": "132238",
+   "answer_source": "multi-span",
+   "tokens_in": 7717,
+   "n_rounds": 1,
+   "anls": 0.7169811320754716,
+   "t017": false,
+   "multi": true,
+   "range": false,
+   "n_items": 2,
+   "image_id": "vig_16872",
+   "type": "extractive",
+   "answer_type": "list",
+   "full": {
+    "chars": 6980,
+    "tokens": 2459,
+    "covered": [
+     "bình thuận",
+     "ninh thuận"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 6980,
+    "tokens": 2459,
+    "covered": [
+     "bình thuận",
+     "ninh thuận"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "weak_match",
+     "n_regions": 35,
+     "n_matched": 0,
+     "est_tokens_full": 1635,
+     "widen": "answer_type list",
+     "n_kept": 35,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_16872_r19",
+    "vig_16872_r13",
+    "vig_16872_r09"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "139156",
+   "answer_source": "question-span",
+   "tokens_in": 3171,
+   "n_rounds": 0,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_17543",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 5907,
+    "tokens": 2081,
+    "covered": [],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 5907,
+    "tokens": 2081,
+    "covered": [],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 22,
+     "n_matched": 0,
+     "est_tokens_full": 1248,
+     "widen": null,
+     "n_kept": 22,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_17543_r09"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "143105",
+   "answer_source": "multi-span",
+   "tokens_in": 3093,
+   "n_rounds": 0,
+   "anls": 0.9897959183673469,
+   "t017": false,
+   "multi": true,
+   "range": false,
+   "n_items": 5,
+   "image_id": "vig_17887",
+   "type": "extractive",
+   "answer_type": "list",
+   "full": {
+    "chars": 5073,
+    "tokens": 1787,
+    "covered": [
+     "phường cát linh",
+     "phường dịch vọng hậu",
+     "phường quan hoa",
+     "quận cầu giấy",
+     "quận đống đa"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 5073,
+    "tokens": 1787,
+    "covered": [
+     "phường cát linh",
+     "phường dịch vọng hậu",
+     "phường quan hoa",
+     "quận cầu giấy",
+     "quận đống đa"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 32,
+     "n_matched": 5,
+     "est_tokens_full": 947,
+     "widen": "answer_type list",
+     "n_kept": 32,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_17887_r10",
+    "vig_17887_r12",
+    "vig_17887_r23",
+    "vig_17887_r26"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "146081",
+   "answer_source": "non-extractive",
+   "tokens_in": 7301,
+   "n_rounds": 0,
+   "anls": 0.5,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_18174",
+   "type": "numeric_lookup",
+   "answer_type": "number",
+   "full": {
+    "chars": 14135,
+    "tokens": 4980,
+    "covered": [
+     "38"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 12137,
+    "tokens": 4276,
+    "covered": [
+     "38"
+    ],
+    "info": {
+     "mode": "selected",
+     "reason": "matched",
+     "n_regions": 41,
+     "n_matched": 5,
+     "est_tokens_full": 4140,
+     "widen": null,
+     "n_kept": 31,
+     "n_header_only": 1,
+     "n_omitted": 10
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_18174_r04",
+    "vig_18174_r05"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "147131",
+   "answer_source": "image-span",
+   "tokens_in": 9676,
+   "n_rounds": 1,
+   "anls": 0.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_18277",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 8327,
+    "tokens": 2934,
+    "covered": [
+     "bài thi ngắn"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 8327,
+    "tokens": 2934,
+    "covered": [
+     "bài thi ngắn"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "weak_match",
+     "n_regions": 45,
+     "n_matched": 0,
+     "est_tokens_full": 2092,
+     "widen": "cue 'nao'",
+     "n_kept": 45,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": true,
+   "long": true
+  },
+  {
+   "set": "gate",
+   "qid": "147135",
+   "answer_source": "image-span",
+   "tokens_in": 4278,
+   "n_rounds": 0,
+   "anls": 0.64,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_18277",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 8324,
+    "tokens": 2933,
+    "covered": [
+     "đồng đội"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 8324,
+    "tokens": 2933,
+    "covered": [
+     "đồng đội"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "weak_match",
+     "n_regions": 45,
+     "n_matched": 1,
+     "est_tokens_full": 2097,
+     "widen": null,
+     "n_kept": 45,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_18277_r03"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "148803",
+   "answer_source": "non-extractive",
+   "tokens_in": 3811,
+   "n_rounds": 0,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": true,
+   "n_items": 1,
+   "image_id": "vig_18457",
+   "type": "counting",
+   "answer_type": "number",
+   "full": {
+    "chars": 7435,
+    "tokens": 2619,
+    "covered": [
+     "4"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 7435,
+    "tokens": 2619,
+    "covered": [
+     "4"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "most_kept",
+     "n_regions": 34,
+     "n_matched": 11,
+     "est_tokens_full": 1744,
+     "widen": "type counting",
+     "n_kept": 34,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_18457_r21",
+    "vig_18457_r24",
+    "vig_18457_r19"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "149170",
+   "answer_source": "image-span",
+   "tokens_in": 2325,
+   "n_rounds": 0,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_18496",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 4147,
+    "tokens": 1461,
+    "covered": [
+     "bulacan"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 4147,
+    "tokens": 1461,
+    "covered": [
+     "bulacan"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 13,
+     "n_matched": 0,
+     "est_tokens_full": 636,
+     "widen": null,
+     "n_kept": 13,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_18496_r05"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "150570",
+   "answer_source": "question-span",
+   "tokens_in": 2252,
+   "n_rounds": 0,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_18643",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 3963,
+    "tokens": 1396,
+    "covered": [
+     "2014/nga"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 3963,
+    "tokens": 1396,
+    "covered": [
+     "2014/nga"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 8,
+     "n_matched": 1,
+     "est_tokens_full": 555,
+     "widen": null,
+     "n_kept": 8,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_18643_r03"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "15325",
+   "answer_source": "question-span",
+   "tokens_in": 4385,
+   "n_rounds": 0,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_1475",
+   "type": "comparison",
+   "answer_type": "text",
+   "full": {
+    "chars": 7609,
+    "tokens": 2681,
+    "covered": [
+     "tăng"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 7609,
+    "tokens": 2681,
+    "covered": [
+     "tăng"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "weak_match",
+     "n_regions": 33,
+     "n_matched": 1,
+     "est_tokens_full": 1843,
+     "widen": "type comparison",
+     "n_kept": 33,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_1475_r01",
+    "vig_1475_r02"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "154802",
+   "answer_source": "question-span",
+   "tokens_in": 4593,
+   "n_rounds": 0,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_19138",
+   "type": "comparison",
+   "answer_type": "number",
+   "full": {
+    "chars": 8409,
+    "tokens": 2963,
+    "covered": [
+     "94 điểm"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 8409,
+    "tokens": 2963,
+    "covered": [
+     "94 điểm"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "most_kept",
+     "n_regions": 57,
+     "n_matched": 5,
+     "est_tokens_full": 2077,
+     "widen": "type comparison",
+     "n_kept": 57,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_19138_r06",
+    "vig_19138_r08"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "163023",
+   "answer_source": "question-span",
+   "tokens_in": 3112,
+   "n_rounds": 0,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_20008",
+   "type": "comparison",
+   "answer_type": "list",
+   "full": {
+    "chars": 5879,
+    "tokens": 2071,
+    "covered": [
+     "tăng"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 5879,
+    "tokens": 2071,
+    "covered": [
+     "tăng"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 20,
+     "n_matched": 5,
+     "est_tokens_full": 1196,
+     "widen": "answer_type list",
+     "n_kept": 20,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_20008_r07"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "16611",
+   "answer_source": "non-extractive",
+   "tokens_in": 6909,
+   "n_rounds": 1,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_1600",
+   "type": "counting",
+   "answer_type": "number",
+   "full": {
+    "chars": 6732,
+    "tokens": 2372,
+    "covered": [
+     "8"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 6732,
+    "tokens": 2372,
+    "covered": [
+     "8"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "most_kept",
+     "n_regions": 24,
+     "n_matched": 6,
+     "est_tokens_full": 1512,
+     "widen": "type counting",
+     "n_kept": 24,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_1600_r01",
+    "vig_1600_r02",
+    "vig_1600_r04",
+    "vig_1600_r05",
+    "vig_1600_r06"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "4209",
+   "answer_source": "non-extractive",
+   "tokens_in": 5145,
+   "n_rounds": 0,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_402",
+   "type": "counting",
+   "answer_type": "number",
+   "full": {
+    "chars": 9338,
+    "tokens": 3290,
+    "covered": [
+     "5"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 8359,
+    "tokens": 2945,
+    "covered": [
+     "5"
+    ],
+    "info": {
+     "mode": "selected",
+     "reason": "widened",
+     "n_regions": 67,
+     "n_matched": 7,
+     "est_tokens_full": 2472,
+     "widen": "type counting",
+     "n_kept": 53,
+     "n_header_only": 1,
+     "n_omitted": 14
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_402_r15",
+    "vig_402_r30",
+    "vig_402_r33",
+    "vig_402_r50",
+    "vig_402_r51"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "43348",
+   "answer_source": "question-span",
+   "tokens_in": 3667,
+   "n_rounds": 0,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_4382",
+   "type": "numeric_lookup",
+   "answer_type": "text",
+   "full": {
+    "chars": 6489,
+    "tokens": 2286,
+    "covered": [],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 6489,
+    "tokens": 2286,
+    "covered": [],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 28,
+     "n_matched": 4,
+     "est_tokens_full": 1459,
+     "widen": null,
+     "n_kept": 28,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_4382_r07",
+    "vig_4382_r08"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "44192",
+   "answer_source": "multi-span",
+   "tokens_in": 5316,
+   "n_rounds": 1,
+   "anls": 0.0,
+   "t017": false,
+   "multi": true,
+   "range": false,
+   "n_items": 6,
+   "image_id": "vig_4467",
+   "type": "extractive",
+   "answer_type": "list",
+   "full": {
+    "chars": 4171,
+    "tokens": 1469,
+    "covered": [],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 4171,
+    "tokens": 1469,
+    "covered": [],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 18,
+     "n_matched": 1,
+     "est_tokens_full": 618,
+     "widen": "answer_type list",
+     "n_kept": 18,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "49109",
+   "answer_source": "multi-span",
+   "tokens_in": 6819,
+   "n_rounds": 0,
+   "anls": 0.0,
+   "t017": false,
+   "multi": true,
+   "range": false,
+   "n_items": 11,
+   "image_id": "vig_5016",
+   "type": "multi_hop",
+   "answer_type": "list",
+   "full": {
+    "chars": 12884,
+    "tokens": 4539,
+    "covered": [
+     "chiều tối có mưa rào và dông rải rác",
+     "chiều tối và đêm có mưa rào và dông vài nơi",
+     "ngày nắng",
+     "ngày nắng nóng",
+     "tây nguyên: mây thay đổi",
+     "đêm có mưa rào và dông vài nơi",
+     "đêm không mưa"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 10983,
+    "tokens": 3869,
+    "covered": [
+     "chiều tối có mưa rào và dông rải rác",
+     "chiều tối và đêm có mưa rào và dông vài nơi",
+     "ngày nắng",
+     "ngày nắng nóng",
+     "tây nguyên: mây thay đổi",
+     "đêm có mưa rào và dông vài nơi",
+     "đêm không mưa"
+    ],
+    "info": {
+     "mode": "selected",
+     "reason": "widened",
+     "n_regions": 88,
+     "n_matched": 4,
+     "est_tokens_full": 3660,
+     "widen": "answer_type list",
+     "n_kept": 54,
+     "n_header_only": 2,
+     "n_omitted": 34
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "52072",
+   "answer_source": "image-span",
+   "tokens_in": 2107,
+   "n_rounds": 0,
+   "anls": 0.6666666666666666,
+   "t017": false,
+   "multi": false,
+   "range": true,
+   "n_items": 3,
+   "image_id": "vig_5349",
+   "type": "numeric_lookup",
+   "answer_type": "number",
+   "full": {
+    "chars": 3474,
+    "tokens": 1224,
+    "covered": [
+     "26°",
+     "26°°c",
+     "29°c"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 3474,
+    "tokens": 1224,
+    "covered": [
+     "26°",
+     "26°°c",
+     "29°c"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 11,
+     "n_matched": 2,
+     "est_tokens_full": 378,
+     "widen": null,
+     "n_kept": 11,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_5349_r04"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "54101",
+   "answer_source": "multi-span",
+   "tokens_in": 6362,
+   "n_rounds": 1,
+   "anls": 0.5789473684210527,
+   "t017": false,
+   "multi": true,
+   "range": true,
+   "n_items": 2,
+   "image_id": "vig_5598",
+   "type": "extractive",
+   "answer_type": "list",
+   "full": {
+    "chars": 3725,
+    "tokens": 1312,
+    "covered": [
+     "hà nội",
+     "đông bắc bộ"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 3725,
+    "tokens": 1312,
+    "covered": [
+     "hà nội",
+     "đông bắc bộ"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 11,
+     "n_matched": 0,
+     "est_tokens_full": 439,
+     "widen": "answer_type list",
+     "n_kept": 11,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_5598_r02",
+    "vig_5598_r07"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "57259",
+   "answer_source": "question-span",
+   "tokens_in": 3406,
+   "n_rounds": 0,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": true,
+   "n_items": 3,
+   "image_id": "vig_5988",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 5686,
+    "tokens": 2003,
+    "covered": [
+     "23°",
+     "23°°c",
+     "26°c"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 5686,
+    "tokens": 2003,
+    "covered": [
+     "23°",
+     "23°°c",
+     "26°c"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 36,
+     "n_matched": 3,
+     "est_tokens_full": 1150,
+     "widen": null,
+     "n_kept": 36,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_5988_r01",
+    "vig_5988_r02",
+    "vig_5988_r04"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "5765",
+   "answer_source": "non-extractive",
+   "tokens_in": 5608,
+   "n_rounds": 0,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_553",
+   "type": "counting",
+   "answer_type": "number",
+   "full": {
+    "chars": 11777,
+    "tokens": 4149,
+    "covered": [
+     "12"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 10897,
+    "tokens": 3839,
+    "covered": [
+     "12"
+    ],
+    "info": {
+     "mode": "selected",
+     "reason": "widened",
+     "n_regions": 77,
+     "n_matched": 9,
+     "est_tokens_full": 3273,
+     "widen": "type counting",
+     "n_kept": 62,
+     "n_header_only": 8,
+     "n_omitted": 15
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_553_r03",
+    "vig_553_r06"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "60170",
+   "answer_source": "image-span",
+   "tokens_in": 3090,
+   "n_rounds": 0,
+   "anls": 0.6666666666666666,
+   "t017": false,
+   "multi": false,
+   "range": true,
+   "n_items": 3,
+   "image_id": "vig_6355",
+   "type": "extractive",
+   "answer_type": "number",
+   "full": {
+    "chars": 5151,
+    "tokens": 1815,
+    "covered": [
+     "18°",
+     "18°°c",
+     "21°c"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 5151,
+    "tokens": 1815,
+    "covered": [
+     "18°",
+     "18°°c",
+     "21°c"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 30,
+     "n_matched": 3,
+     "est_tokens_full": 960,
+     "widen": null,
+     "n_kept": 30,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_6355_r01",
+    "vig_6355_r02",
+    "vig_6355_r05"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "62148",
+   "answer_source": "non-extractive",
+   "tokens_in": 2630,
+   "n_rounds": 0,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_6590",
+   "type": "counting",
+   "answer_type": "number",
+   "full": {
+    "chars": 4667,
+    "tokens": 1644,
+    "covered": [
+     "2"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 4667,
+    "tokens": 1644,
+    "covered": [
+     "2"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 9,
+     "n_matched": 0,
+     "est_tokens_full": 805,
+     "widen": "type counting",
+     "n_kept": 9,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_6590_r05"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "6269",
+   "answer_source": "question-span",
+   "tokens_in": 6902,
+   "n_rounds": 1,
+   "anls": 0.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_601",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 5864,
+    "tokens": 2066,
+    "covered": [
+     "vuông"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 5864,
+    "tokens": 2066,
+    "covered": [
+     "vuông"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 23,
+     "n_matched": 0,
+     "est_tokens_full": 1232,
+     "widen": null,
+     "n_kept": 23,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "63799",
+   "answer_source": "multi-span",
+   "tokens_in": 6902,
+   "n_rounds": 0,
+   "anls": 0.0,
+   "t017": false,
+   "multi": true,
+   "range": false,
+   "n_items": 5,
+   "image_id": "vig_6755",
+   "type": "extractive",
+   "answer_type": "list",
+   "full": {
+    "chars": 13760,
+    "tokens": 4848,
+    "covered": [
+     "mỹ tâm",
+     "nguyễn trần trung quân",
+     "phạm toàn thắng",
+     "trúc nhân",
+     "trương thảo nhi"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 13760,
+    "tokens": 4848,
+    "covered": [
+     "mỹ tâm",
+     "nguyễn trần trung quân",
+     "phạm toàn thắng",
+     "trúc nhân",
+     "trương thảo nhi"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "most_kept",
+     "n_regions": 74,
+     "n_matched": 9,
+     "est_tokens_full": 4025,
+     "widen": "answer_type list",
+     "n_kept": 74,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "66171",
+   "answer_source": "image-span",
+   "tokens_in": 5849,
+   "n_rounds": 0,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_6996",
+   "type": "numeric_lookup",
+   "answer_type": "date",
+   "full": {
+    "chars": 10886,
+    "tokens": 3835,
+    "covered": [
+     "2030"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 10886,
+    "tokens": 3835,
+    "covered": [
+     "2030"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "most_kept",
+     "n_regions": 86,
+     "n_matched": 10,
+     "est_tokens_full": 2974,
+     "widen": "cue 'nao'",
+     "n_kept": 86,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_6996_r02",
+    "vig_6996_r06",
+    "vig_6996_r08"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "66173",
+   "answer_source": "non-extractive",
+   "tokens_in": 13940,
+   "n_rounds": 1,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_6996",
+   "type": "numeric_aggregation",
+   "answer_type": "number",
+   "full": {
+    "chars": 10656,
+    "tokens": 3754,
+    "covered": [],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 7724,
+    "tokens": 2721,
+    "covered": [],
+    "info": {
+     "mode": "selected",
+     "reason": "matched",
+     "n_regions": 86,
+     "n_matched": 3,
+     "est_tokens_full": 2904,
+     "widen": null,
+     "n_kept": 43,
+     "n_header_only": 11,
+     "n_omitted": 43
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_6996_r20",
+    "vig_6996_r23",
+    "vig_6996_r46",
+    "vig_6996_r49"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": true
+  },
+  {
+   "set": "gate",
+   "qid": "68927",
+   "answer_source": "non-extractive",
+   "tokens_in": 6423,
+   "n_rounds": 1,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_7288",
+   "type": "counting",
+   "answer_type": "number",
+   "full": {
+    "chars": 5724,
+    "tokens": 2017,
+    "covered": [],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 5724,
+    "tokens": 2017,
+    "covered": [],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 26,
+     "n_matched": 0,
+     "est_tokens_full": 1170,
+     "widen": "type counting",
+     "n_kept": 26,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_7288_r12",
+    "vig_7288_r11",
+    "vig_7288_r14"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "72810",
+   "answer_source": "non-extractive",
+   "tokens_in": 6465,
+   "n_rounds": 1,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_7720",
+   "type": "counting",
+   "answer_type": "number",
+   "full": {
+    "chars": 4158,
+    "tokens": 1465,
+    "covered": [
+     "7"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 4158,
+    "tokens": 1465,
+    "covered": [
+     "7"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 10,
+     "n_matched": 1,
+     "est_tokens_full": 617,
+     "widen": "type counting",
+     "n_kept": 10,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_7720_r05",
+    "vig_7720_r06"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "74069",
+   "answer_source": "question-span",
+   "tokens_in": 3340,
+   "n_rounds": 0,
+   "anls": 0.7405247813411079,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 3,
+   "image_id": "vig_7873",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 6206,
+    "tokens": 2186,
+    "covered": [
+     "các cuộc xung đột",
+     "các hình thái thời tiết cực đoan",
+     "cú sốc kinh tế và tình trạng bất bình đẳng tiếp tục gia tăng trên thế giới"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 6206,
+    "tokens": 2186,
+    "covered": [
+     "các cuộc xung đột",
+     "các hình thái thời tiết cực đoan",
+     "cú sốc kinh tế và tình trạng bất bình đẳng tiếp tục gia tăng trên thế giới"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 29,
+     "n_matched": 3,
+     "est_tokens_full": 1193,
+     "widen": "cue 'nao'",
+     "n_kept": 29,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_7873_r25",
+    "vig_7873_r26"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "78120",
+   "answer_source": "non-extractive",
+   "tokens_in": 2537,
+   "n_rounds": 0,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_8345",
+   "type": "counting",
+   "answer_type": "number",
+   "full": {
+    "chars": 4136,
+    "tokens": 1457,
+    "covered": [],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 4136,
+    "tokens": 1457,
+    "covered": [],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 23,
+     "n_matched": 0,
+     "est_tokens_full": 639,
+     "widen": "type counting",
+     "n_kept": 23,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_8345_r06",
+    "vig_8345_r05",
+    "vig_8345_r07",
+    "vig_8345_r10",
+    "vig_8345_r14",
+    "vig_8345_r16",
+    "vig_8345_r18",
+    "vig_8345_r19"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "79661",
+   "answer_source": "multi-span",
+   "tokens_in": 8275,
+   "n_rounds": 0,
+   "anls": 0.0,
+   "t017": false,
+   "multi": true,
+   "range": false,
+   "n_items": 5,
+   "image_id": "vig_8513",
+   "type": "extractive",
+   "answer_type": "list",
+   "full": {
+    "chars": 15592,
+    "tokens": 5493,
+    "covered": [
+     "eu",
+     "hy lạp",
+     "ireland",
+     "italy",
+     "phần lan"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 15592,
+    "tokens": 5493,
+    "covered": [
+     "eu",
+     "hy lạp",
+     "ireland",
+     "italy",
+     "phần lan"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "most_kept",
+     "n_regions": 124,
+     "n_matched": 17,
+     "est_tokens_full": 4658,
+     "widen": "answer_type list",
+     "n_kept": 124,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": false,
+   "long": true
+  },
+  {
+   "set": "gate",
+   "qid": "79662",
+   "answer_source": "question-span",
+   "tokens_in": 8364,
+   "n_rounds": 0,
+   "anls": 0.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 2,
+   "image_id": "vig_8513",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 15856,
+    "tokens": 5586,
+    "covered": [
+     "phần trăm",
+     "theo năm"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 13896,
+    "tokens": 4896,
+    "covered": [
+     "phần trăm",
+     "theo năm"
+    ],
+    "info": {
+     "mode": "selected",
+     "reason": "matched",
+     "n_regions": 124,
+     "n_matched": 25,
+     "est_tokens_full": 4734,
+     "widen": null,
+     "n_kept": 89,
+     "n_header_only": 13,
+     "n_omitted": 35
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": false,
+   "long": true
+  },
+  {
+   "set": "gate",
+   "qid": "81071",
+   "answer_source": "image-span",
+   "tokens_in": 4590,
+   "n_rounds": 0,
+   "anls": 0.7676767676767676,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 2,
+   "image_id": "vig_8655",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 8811,
+    "tokens": 3104,
+    "covered": [
+     "thêm 23 tỉnh"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 8811,
+    "tokens": 3104,
+    "covered": [
+     "thêm 23 tỉnh"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "weak_match",
+     "n_regions": 43,
+     "n_matched": 0,
+     "est_tokens_full": 2287,
+     "widen": null,
+     "n_kept": 43,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_8655_r03"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "82867",
+   "answer_source": "question-span",
+   "tokens_in": 4533,
+   "n_rounds": 0,
+   "anls": 0.7333333333333333,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_8855",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 8004,
+    "tokens": 2820,
+    "covered": [
+     "dân số vàng"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 7400,
+    "tokens": 2607,
+    "covered": [
+     "dân số vàng"
+    ],
+    "info": {
+     "mode": "selected",
+     "reason": "widened",
+     "n_regions": 56,
+     "n_matched": 8,
+     "est_tokens_full": 1969,
+     "widen": "cue 'nao'",
+     "n_kept": 45,
+     "n_header_only": 2,
+     "n_omitted": 11
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_8855_r07",
+    "vig_8855_r15"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "90617",
+   "answer_source": "image-span",
+   "tokens_in": 2234,
+   "n_rounds": 0,
+   "anls": 0.9032258064516129,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_12479",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 4119,
+    "tokens": 1451,
+    "covered": [],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 4119,
+    "tokens": 1451,
+    "covered": [],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 12,
+     "n_matched": 0,
+     "est_tokens_full": 624,
+     "widen": null,
+     "n_kept": 12,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_12479_r03",
+    "vig_12479_r04"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "gate",
+   "qid": "92057",
+   "answer_source": "multi-span",
+   "tokens_in": 25348,
+   "n_rounds": 3,
+   "anls": 0.0,
+   "t017": false,
+   "multi": true,
+   "range": false,
+   "n_items": 9,
+   "image_id": "vig_12628",
+   "type": "extractive",
+   "answer_type": "list",
+   "full": {
+    "chars": 5676,
+    "tokens": 2000,
+    "covered": [
+     "10.066.890",
+     "11.191.929",
+     "12.161224",
+     "13.038.706",
+     "14.190.534",
+     "15.084.371"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 5676,
+    "tokens": 2000,
+    "covered": [
+     "10.066.890",
+     "11.191.929",
+     "12.161224",
+     "13.038.706",
+     "14.190.534",
+     "15.084.371"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 22,
+     "n_matched": 3,
+     "est_tokens_full": 1110,
+     "widen": "answer_type list",
+     "n_kept": 22,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": false,
+   "long": true
+  },
+  {
+   "set": "T-016",
+   "qid": "101549",
+   "answer_source": "multi-span",
+   "tokens_in": 2298,
+   "n_rounds": 0,
+   "anls": 0.6700924974306269,
+   "t017": false,
+   "multi": true,
+   "range": false,
+   "n_items": 11,
+   "image_id": "vig_13631",
+   "type": "extractive",
+   "answer_type": "list",
+   "full": {
+    "chars": 4656,
+    "tokens": 1640,
+    "covered": [
+     "chum",
+     "dọn dẹp nhà cửa sạch sẽ để loại bỏ nơi trú ẩn của muỗi",
+     "khơi thông dòng chảy hoặc thả cá vào bể",
+     "loại trừ các ổ loăng quăng bằng cách san lấp các ao tù",
+     "ngủ màn",
+     "phát quang bụi rậm quanh nhà",
+     "sử dụng biện pháp diệt muỗi như hun khói",
+     "tốt nhất nên là màn tẩm hóa chất diệt muỗi",
+     "vũng nước",
+     "vại chứa nước để cá ăn loăng quăng",
+     "đốt hương muỗi"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 4656,
+    "tokens": 1640,
+    "covered": [
+     "chum",
+     "dọn dẹp nhà cửa sạch sẽ để loại bỏ nơi trú ẩn của muỗi",
+     "khơi thông dòng chảy hoặc thả cá vào bể",
+     "loại trừ các ổ loăng quăng bằng cách san lấp các ao tù",
+     "ngủ màn",
+     "phát quang bụi rậm quanh nhà",
+     "sử dụng biện pháp diệt muỗi như hun khói",
+     "tốt nhất nên là màn tẩm hóa chất diệt muỗi",
+     "vũng nước",
+     "vại chứa nước để cá ăn loăng quăng",
+     "đốt hương muỗi"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 18,
+     "n_matched": 1,
+     "est_tokens_full": 809,
+     "widen": "answer_type list",
+     "n_kept": 18,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_13631_r09",
+    "vig_13631_r10",
+    "vig_13631_r11",
+    "vig_13631_r12",
+    "vig_13631_r13",
+    "vig_13631_r14",
+    "vig_13631_r15"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "T-016",
+   "qid": "101552",
+   "answer_source": "question-span",
+   "tokens_in": 5275,
+   "n_rounds": 1,
+   "anls": 0.0,
+   "t017": true,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_13631",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 4676,
+    "tokens": 1647,
+    "covered": [],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 4676,
+    "tokens": 1647,
+    "covered": [],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 18,
+     "n_matched": 3,
+     "est_tokens_full": 808,
+     "widen": "cue 'nao'",
+     "n_kept": 18,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "T-016",
+   "qid": "102888",
+   "answer_source": "image-span",
+   "tokens_in": 2502,
+   "n_rounds": 0,
+   "anls": 0.7692307692307693,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_13796",
+   "type": "numeric_lookup",
+   "answer_type": "number",
+   "full": {
+    "chars": 4967,
+    "tokens": 1750,
+    "covered": [
+     "~ 59.000 tấn gạo"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 4967,
+    "tokens": 1750,
+    "covered": [
+     "~ 59.000 tấn gạo"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 19,
+     "n_matched": 1,
+     "est_tokens_full": 913,
+     "widen": "cue 'cac'",
+     "n_kept": 19,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_13796_r04"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "T-016",
+   "qid": "102890",
+   "answer_source": "multi-span",
+   "tokens_in": 2498,
+   "n_rounds": 0,
+   "anls": 0.8941176470588236,
+   "t017": false,
+   "multi": true,
+   "range": false,
+   "n_items": 9,
+   "image_id": "vig_13796",
+   "type": "extractive",
+   "answer_type": "list",
+   "full": {
+    "chars": 4984,
+    "tokens": 1756,
+    "covered": [
+     "chống dịch",
+     "cấp cứu ~ 6.500 ca",
+     "cấp thuốc điều trị cho ~77.000 người",
+     "hàng nông sản hỗ trợ các tỉnh phía nam phòng",
+     "lấy mẫu xét nghiệm cho ~361.000 người",
+     "tiêm vắc xin ~ 122.000 người",
+     "tư vấn sức khỏe ~97.000 người",
+     "vận chuyển 422 tấn"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 4984,
+    "tokens": 1756,
+    "covered": [
+     "chống dịch",
+     "cấp cứu ~ 6.500 ca",
+     "cấp thuốc điều trị cho ~77.000 người",
+     "hàng nông sản hỗ trợ các tỉnh phía nam phòng",
+     "lấy mẫu xét nghiệm cho ~361.000 người",
+     "tiêm vắc xin ~ 122.000 người",
+     "tư vấn sức khỏe ~97.000 người",
+     "vận chuyển 422 tấn"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 19,
+     "n_matched": 1,
+     "est_tokens_full": 911,
+     "widen": "answer_type list",
+     "n_kept": 19,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_13796_r08",
+    "vig_13796_r09",
+    "vig_13796_r10",
+    "vig_13796_r11",
+    "vig_13796_r12",
+    "vig_13796_r13",
+    "vig_13796_r14"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "T-016",
+   "qid": "102891",
+   "answer_source": "non-extractive",
+   "tokens_in": 5367,
+   "n_rounds": 1,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_13796",
+   "type": "numeric_aggregation",
+   "answer_type": "number",
+   "full": {
+    "chars": 5015,
+    "tokens": 1767,
+    "covered": [],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 5015,
+    "tokens": 1767,
+    "covered": [],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 19,
+     "n_matched": 1,
+     "est_tokens_full": 911,
+     "widen": null,
+     "n_kept": 19,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_13796_r04",
+    "vig_13796_r13"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "T-016",
+   "qid": "105913",
+   "answer_source": "multi-span",
+   "tokens_in": 3961,
+   "n_rounds": 0,
+   "anls": 0.7962085308056872,
+   "t017": false,
+   "multi": true,
+   "range": false,
+   "n_items": 3,
+   "image_id": "vig_14156",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 8150,
+    "tokens": 2871,
+    "covered": [],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 8150,
+    "tokens": 2871,
+    "covered": [],
+    "info": {
+     "mode": "full",
+     "reason": "most_kept",
+     "n_regions": 46,
+     "n_matched": 8,
+     "est_tokens_full": 2022,
+     "widen": "cue 'nhung'",
+     "n_kept": 46,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_14156_r07",
+    "vig_14156_r08",
+    "vig_14156_r09",
+    "vig_14156_r11",
+    "vig_14156_r12",
+    "vig_14156_r13",
+    "vig_14156_r14",
+    "vig_14156_r17",
+    "vig_14156_r04"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "T-016",
+   "qid": "10616",
+   "answer_source": "question-span",
+   "tokens_in": 6335,
+   "n_rounds": 0,
+   "anls": 0.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_1018",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 11791,
+    "tokens": 4154,
+    "covered": [
+     "6/1990"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 11791,
+    "tokens": 4154,
+    "covered": [
+     "6/1990"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "most_kept",
+     "n_regions": 97,
+     "n_matched": 17,
+     "est_tokens_full": 3299,
+     "widen": "cue 'cac'",
+     "n_kept": 97,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "T-016",
+   "qid": "10618",
+   "answer_source": "image-span",
+   "tokens_in": 13062,
+   "n_rounds": 1,
+   "anls": 0.0,
+   "t017": true,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_1018",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 11521,
+    "tokens": 4059,
+    "covered": [],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 11521,
+    "tokens": 4059,
+    "covered": [],
+    "info": {
+     "mode": "full",
+     "reason": "weak_match",
+     "n_regions": 97,
+     "n_matched": 0,
+     "est_tokens_full": 3215,
+     "widen": "cue 'nao'",
+     "n_kept": 97,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": true,
+   "long": true
+  },
+  {
+   "set": "T-016",
+   "qid": "106756",
+   "answer_source": "image-span",
+   "tokens_in": 2509,
+   "n_rounds": 0,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_14253",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 4667,
+    "tokens": 1644,
+    "covered": [
+     "(số liệu cập nhật đến ngày 2/11/2021)"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 4667,
+    "tokens": 1644,
+    "covered": [
+     "(số liệu cập nhật đến ngày 2/11/2021)"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 9,
+     "n_matched": 0,
+     "est_tokens_full": 799,
+     "widen": "cue 'nao'",
+     "n_kept": 9,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_14253_r02"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "T-016",
+   "qid": "106759",
+   "answer_source": "non-extractive",
+   "tokens_in": 5286,
+   "n_rounds": 1,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_14253",
+   "type": "comparison",
+   "answer_type": "number",
+   "full": {
+    "chars": 4691,
+    "tokens": 1653,
+    "covered": [
+     "16,91"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 4691,
+    "tokens": 1653,
+    "covered": [
+     "16,91"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 9,
+     "n_matched": 2,
+     "est_tokens_full": 813,
+     "widen": "type comparison",
+     "n_kept": 9,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_14253_r05",
+    "vig_14253_r06"
+   ],
+   "cited_lost": [],
+   "weak": false,
+   "long": false
+  },
+  {
+   "set": "T-016",
+   "qid": "106763",
+   "answer_source": "non-extractive",
+   "tokens_in": 5686,
+   "n_rounds": 1,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_14253",
+   "type": "numeric_lookup",
+   "answer_type": "number",
+   "full": {
+    "chars": 4776,
+    "tokens": 1683,
+    "covered": [],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 4776,
+    "tokens": 1683,
+    "covered": [],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 9,
+     "n_matched": 1,
+     "est_tokens_full": 813,
+     "widen": null,
+     "n_kept": 9,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_14253_r05"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "T-016",
+   "qid": "106764",
+   "answer_source": "image-span",
+   "tokens_in": 2503,
+   "n_rounds": 0,
+   "anls": 0.0,
+   "t017": true,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_14253",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 4634,
+    "tokens": 1633,
+    "covered": [],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 4634,
+    "tokens": 1633,
+    "covered": [],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 9,
+     "n_matched": 0,
+     "est_tokens_full": 799,
+     "widen": null,
+     "n_kept": 9,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "T-016",
+   "qid": "106865",
+   "answer_source": "image-span",
+   "tokens_in": 1935,
+   "n_rounds": 0,
+   "anls": 0.7272727272727273,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_14265",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 3855,
+    "tokens": 1358,
+    "covered": [
+     "chủ động phòng chống"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 3855,
+    "tokens": 1358,
+    "covered": [
+     "chủ động phòng chống"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 14,
+     "n_matched": 0,
+     "est_tokens_full": 528,
+     "widen": null,
+     "n_kept": 14,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_14265_r01"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "T-016",
+   "qid": "109613",
+   "answer_source": "non-extractive",
+   "tokens_in": 17264,
+   "n_rounds": 2,
+   "anls": 0.0,
+   "t017": true,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_14557",
+   "type": "comparison",
+   "answer_type": "number",
+   "full": {
+    "chars": 5312,
+    "tokens": 1871,
+    "covered": [],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 5312,
+    "tokens": 1871,
+    "covered": [],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 13,
+     "n_matched": 0,
+     "est_tokens_full": 986,
+     "widen": "type comparison",
+     "n_kept": 13,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": true,
+   "long": true
+  },
+  {
+   "set": "T-016",
+   "qid": "109928",
+   "answer_source": "multi-span",
+   "tokens_in": 2087,
+   "n_rounds": 0,
+   "anls": 1.0,
+   "t017": false,
+   "multi": true,
+   "range": false,
+   "n_items": 9,
+   "image_id": "vig_14591",
+   "type": "extractive",
+   "answer_type": "list",
+   "full": {
+    "chars": 3888,
+    "tokens": 1370,
+    "covered": [
+     "1.997",
+     "119",
+     "17",
+     "189",
+     "46",
+     "496",
+     "50",
+     "76",
+     "79"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 3888,
+    "tokens": 1370,
+    "covered": [
+     "1.997",
+     "119",
+     "17",
+     "189",
+     "46",
+     "496",
+     "50",
+     "76",
+     "79"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 13,
+     "n_matched": 1,
+     "est_tokens_full": 502,
+     "widen": "answer_type list",
+     "n_kept": 13,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_14591_r10"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "T-016",
+   "qid": "109930",
+   "answer_source": "image-span",
+   "tokens_in": 2044,
+   "n_rounds": 0,
+   "anls": 1.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_14591",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 3724,
+    "tokens": 1312,
+    "covered": [
+     "ca ghi nhận trong nước"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 3724,
+    "tokens": 1312,
+    "covered": [
+     "ca ghi nhận trong nước"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 13,
+     "n_matched": 1,
+     "est_tokens_full": 483,
+     "widen": "cue 'nao'",
+     "n_kept": 13,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": [
+    "vig_14591_r03"
+   ],
+   "cited_lost": [],
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "T-016",
+   "qid": "109934",
+   "answer_source": "image-span",
+   "tokens_in": 5342,
+   "n_rounds": 1,
+   "anls": 0.0,
+   "t017": true,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_14591",
+   "type": "extractive",
+   "answer_type": "text",
+   "full": {
+    "chars": 3721,
+    "tokens": 1311,
+    "covered": [
+     "ca mắc covid-19"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 3721,
+    "tokens": 1311,
+    "covered": [
+     "ca mắc covid-19"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 13,
+     "n_matched": 0,
+     "est_tokens_full": 477,
+     "widen": "cue 'nao'",
+     "n_kept": 13,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "T-016",
+   "qid": "110885",
+   "answer_source": "question-span",
+   "tokens_in": 2645,
+   "n_rounds": 0,
+   "anls": 0.0,
+   "t017": false,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_14691",
+   "type": "comparison",
+   "answer_type": "text",
+   "full": {
+    "chars": 4999,
+    "tokens": 1761,
+    "covered": [],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 4999,
+    "tokens": 1761,
+    "covered": [],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 23,
+     "n_matched": 0,
+     "est_tokens_full": 923,
+     "widen": "type comparison",
+     "n_kept": 23,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "T-016",
+   "qid": "110886",
+   "answer_source": "multi-span",
+   "tokens_in": 2650,
+   "n_rounds": 0,
+   "anls": 0.0,
+   "t017": false,
+   "multi": true,
+   "range": false,
+   "n_items": 3,
+   "image_id": "vig_14691",
+   "type": "extractive",
+   "answer_type": "list",
+   "full": {
+    "chars": 5016,
+    "tokens": 1767,
+    "covered": [
+     "1.009",
+     "436",
+     "547"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 5016,
+    "tokens": 1767,
+    "covered": [
+     "1.009",
+     "436",
+     "547"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "short",
+     "n_regions": 23,
+     "n_matched": 0,
+     "est_tokens_full": 923,
+     "widen": "answer_type list",
+     "n_kept": 23,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": true,
+   "long": false
+  },
+  {
+   "set": "T-016",
+   "qid": "11093",
+   "answer_source": "non-extractive",
+   "tokens_in": 12297,
+   "n_rounds": 1,
+   "anls": 0.0,
+   "t017": true,
+   "multi": false,
+   "range": false,
+   "n_items": 1,
+   "image_id": "vig_1063",
+   "type": "counting",
+   "answer_type": "number",
+   "full": {
+    "chars": 8741,
+    "tokens": 3080,
+    "covered": [
+     "8"
+    ],
+    "info": {
+     "mode": "full"
+    }
+   },
+   "sel": {
+    "chars": 8741,
+    "tokens": 3080,
+    "covered": [
+     "8"
+    ],
+    "info": {
+     "mode": "full",
+     "reason": "most_kept",
+     "n_regions": 42,
+     "n_matched": 11,
+     "est_tokens_full": 2216,
+     "widen": "type counting",
+     "n_kept": 42,
+     "n_omitted": 0
+    }
+   },
+   "lost": [],
+   "gained": [],
+   "cited": null,
+   "cited_lost": null,
+   "weak": false,
+   "long": true
+  }
+ ],
+ "grid": [
+  {
+   "k": 1.0,
+   "t_short": 0,
+   "f_most": 0.7,
+   "n_selected": 18,
+   "tokens_saved_pct": 5.444572748267898,
+   "lost_questions": 3,
+   "lost_multi_or_range": [
+    "52072",
+    "57259",
+    "60170"
+   ],
+   "lost_items": 5,
+   "cited_lost": [
+    "112835",
+    "124250",
+    "52072",
+    "57259",
+    "60170",
+    "66173"
+   ]
+  },
+  {
+   "k": 1.0,
+   "t_short": 0,
+   "f_most": 0.8,
+   "n_selected": 25,
+   "tokens_saved_pct": 6.527713625866051,
+   "lost_questions": 3,
+   "lost_multi_or_range": [
+    "52072",
+    "57259",
+    "60170"
+   ],
+   "lost_items": 5,
+   "cited_lost": [
+    "112835",
+    "124250",
+    "52072",
+    "57259",
+    "60170",
+    "66173"
+   ]
+  },
+  {
+   "k": 1.0,
+   "t_short": 0,
+   "f_most": 0.9,
+   "n_selected": 29,
+   "tokens_saved_pct": 6.856235565819861,
+   "lost_questions": 3,
+   "lost_multi_or_range": [
+    "52072",
+    "57259",
+    "60170"
+   ],
+   "lost_items": 5,
+   "cited_lost": [
+    "112835",
+    "124250",
+    "52072",
+    "57259",
+    "60170",
+    "66173",
+    "105913"
+   ]
+  },
+  {
+   "k": 1.0,
+   "t_short": 1500,
+   "f_most": 0.7,
+   "n_selected": 6,
+   "tokens_saved_pct": 2.9214780600461894,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": [
+    "66173"
+   ]
+  },
+  {
+   "k": 1.0,
+   "t_short": 1500,
+   "f_most": 0.8,
+   "n_selected": 13,
+   "tokens_saved_pct": 4.0046189376443415,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": [
+    "66173"
+   ]
+  },
+  {
+   "k": 1.0,
+   "t_short": 1500,
+   "f_most": 0.9,
+   "n_selected": 16,
+   "tokens_saved_pct": 4.298498845265589,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": [
+    "66173",
+    "105913"
+   ]
+  },
+  {
+   "k": 1.0,
+   "t_short": 3000,
+   "f_most": 0.7,
+   "n_selected": 4,
+   "tokens_saved_pct": 1.8937644341801385,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": []
+  },
+  {
+   "k": 1.0,
+   "t_short": 3000,
+   "f_most": 0.8,
+   "n_selected": 6,
+   "tokens_saved_pct": 2.2979214780600463,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": []
+  },
+  {
+   "k": 1.0,
+   "t_short": 3000,
+   "f_most": 0.9,
+   "n_selected": 7,
+   "tokens_saved_pct": 2.5121247113163974,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": []
+  },
+  {
+   "k": 1.5,
+   "t_short": 0,
+   "f_most": 0.7,
+   "n_selected": 14,
+   "tokens_saved_pct": 4.611431870669746,
+   "lost_questions": 2,
+   "lost_multi_or_range": [
+    "52072",
+    "60170"
+   ],
+   "lost_items": 4,
+   "cited_lost": [
+    "112835",
+    "124250",
+    "52072",
+    "60170",
+    "66173"
+   ]
+  },
+  {
+   "k": 1.5,
+   "t_short": 0,
+   "f_most": 0.8,
+   "n_selected": 21,
+   "tokens_saved_pct": 5.475173210161663,
+   "lost_questions": 2,
+   "lost_multi_or_range": [
+    "52072",
+    "60170"
+   ],
+   "lost_items": 4,
+   "cited_lost": [
+    "112835",
+    "124250",
+    "52072",
+    "60170",
+    "66173"
+   ]
+  },
+  {
+   "k": 1.5,
+   "t_short": 0,
+   "f_most": 0.9,
+   "n_selected": 28,
+   "tokens_saved_pct": 6.174364896073903,
+   "lost_questions": 2,
+   "lost_multi_or_range": [
+    "52072",
+    "60170"
+   ],
+   "lost_items": 4,
+   "cited_lost": [
+    "112835",
+    "124250",
+    "52072",
+    "60170",
+    "66173"
+   ]
+  },
+  {
+   "k": 1.5,
+   "t_short": 1500,
+   "f_most": 0.7,
+   "n_selected": 5,
+   "tokens_saved_pct": 2.3897228637413397,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": [
+    "66173"
+   ]
+  },
+  {
+   "k": 1.5,
+   "t_short": 1500,
+   "f_most": 0.8,
+   "n_selected": 9,
+   "tokens_saved_pct": 3.102771362586605,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": [
+    "66173"
+   ]
+  },
+  {
+   "k": 1.5,
+   "t_short": 1500,
+   "f_most": 0.9,
+   "n_selected": 15,
+   "tokens_saved_pct": 3.783487297921478,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": [
+    "66173"
+   ]
+  },
+  {
+   "k": 1.5,
+   "t_short": 3000,
+   "f_most": 0.7,
+   "n_selected": 4,
+   "tokens_saved_pct": 1.7725173210161662,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": []
+  },
+  {
+   "k": 1.5,
+   "t_short": 3000,
+   "f_most": 0.8,
+   "n_selected": 5,
+   "tokens_saved_pct": 1.9763279445727482,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": []
+  },
+  {
+   "k": 1.5,
+   "t_short": 3000,
+   "f_most": 0.9,
+   "n_selected": 7,
+   "tokens_saved_pct": 2.2869515011547343,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": []
+  },
+  {
+   "k": 2.5,
+   "t_short": 0,
+   "f_most": 0.7,
+   "n_selected": 11,
+   "tokens_saved_pct": 3.2557736720554273,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": [
+    "112835",
+    "124250"
+   ]
+  },
+  {
+   "k": 2.5,
+   "t_short": 0,
+   "f_most": 0.8,
+   "n_selected": 17,
+   "tokens_saved_pct": 4.272517321016166,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": [
+    "112835",
+    "124250"
+   ]
+  },
+  {
+   "k": 2.5,
+   "t_short": 0,
+   "f_most": 0.9,
+   "n_selected": 23,
+   "tokens_saved_pct": 4.910508083140877,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": [
+    "112835",
+    "124250"
+   ]
+  },
+  {
+   "k": 2.5,
+   "t_short": 1500,
+   "f_most": 0.7,
+   "n_selected": 3,
+   "tokens_saved_pct": 1.3816397228637414,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": []
+  },
+  {
+   "k": 2.5,
+   "t_short": 1500,
+   "f_most": 0.8,
+   "n_selected": 7,
+   "tokens_saved_pct": 2.289260969976905,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": []
+  },
+  {
+   "k": 2.5,
+   "t_short": 1500,
+   "f_most": 0.9,
+   "n_selected": 12,
+   "tokens_saved_pct": 2.8689376443418015,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": []
+  },
+  {
+   "k": 2.5,
+   "t_short": 3000,
+   "f_most": 0.7,
+   "n_selected": 2,
+   "tokens_saved_pct": 0.7852193995381063,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": []
+  },
+  {
+   "k": 2.5,
+   "t_short": 3000,
+   "f_most": 0.8,
+   "n_selected": 4,
+   "tokens_saved_pct": 1.3706697459584296,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": []
+  },
+  {
+   "k": 2.5,
+   "t_short": 3000,
+   "f_most": 0.9,
+   "n_selected": 6,
+   "tokens_saved_pct": 1.6431870669745958,
+   "lost_questions": 0,
+   "lost_multi_or_range": [],
+   "lost_items": 0,
+   "cited_lost": []
+  }
+ ]
+}

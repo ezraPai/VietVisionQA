@@ -1,0 +1,22 @@
+{
+ "101549": "multi-span",
+ "101552": "question-span",
+ "102888": "image-span",
+ "102890": "multi-span",
+ "102891": "non-extractive",
+ "105913": "multi-span",
+ "10616": "question-span",
+ "10618": "image-span",
+ "106756": "image-span",
+ "106759": "non-extractive",
+ "106763": "non-extractive",
+ "106764": "image-span",
+ "106865": "image-span",
+ "109613": "non-extractive",
+ "109928": "multi-span",
+ "109930": "image-span",
+ "109934": "image-span",
+ "110885": "question-span",
+ "110886": "multi-span",
+ "11093": "non-extractive"
+}

@@ -179,6 +179,38 @@ class HarnessTests(unittest.TestCase):
                 self.assertEqual((kwargs["finalize"], kwargs["finalize_max_tokens"]),
                                  ("finalize_v1", 2048) if finalize else (None, None))
 
+    def test_b3_runner_passes_evidence_selection_and_rejects_unknown_values(self):
+        archived = ROOT / "results/T-017/answers_20261211_084557.jsonl"
+        results = read_jsonl(archived)[:1]
+        traces = read_jsonl(archived.with_suffix(".traces.jsonl"))[:1]
+        ids = [row["qid"] for row in results]
+        questions = {row["qid"]: Question(row["qid"], "1018.jpg", row["question"], row["gold"][0]) for row in results}
+        hashes = {}
+        for value in (None, "targets_v1"):
+            with self.subTest(selection=value):
+                path = self.small_config(reasoned_answer.DEFAULT_CONFIG, ids)
+                settings = yaml.safe_load(path.read_text(encoding="utf-8"))
+                if value:
+                    settings["evidence_selection"] = value
+                path.write_text(yaml.safe_dump(settings, sort_keys=False), encoding="utf-8")
+                hashes[value] = load_run(path).config_hash
+                with TemporaryDirectory() as out, (
+                    patch.object(reasoned_answer, "load_questions", return_value=questions)), (
+                    patch.object(reasoned_answer, "load_evidence")), (
+                    patch.object(reasoned_answer, "load_env", return_value="test-key")), (
+                    patch.object(reasoned_answer, "qwen_crop_generator")), (
+                    patch.object(reasoned_answer, "OpenRouterClient", return_value=Mock())), (
+                    patch.object(reasoned_answer, "run_question", side_effect=[(results[0], traces[0])])) as infer:
+                    self.assertEqual(reasoned_answer.main(["--config", str(path), "--results-dir", out, "--budget", "0.1"]), 0)
+                self.assertEqual(infer.call_args.kwargs["evidence_selection"], value)
+        self.assertNotEqual(hashes[None], hashes["targets_v1"])
+        path = self.small_config(reasoned_answer.DEFAULT_CONFIG, ["1"])
+        settings = yaml.safe_load(path.read_text(encoding="utf-8"))
+        settings["evidence_selection"] = "targets_v2"
+        path.write_text(yaml.safe_dump(settings, sort_keys=False), encoding="utf-8")
+        with self.assertRaises(SystemExit), patch("sys.stderr", new=StringIO()):
+            reasoned_answer.main(["--config", str(path), "--results-dir", str(self.results), "--budget", "0.1"])
+
     def test_b3_runner_rejects_inconsistent_finalize_settings(self):
         path = self.small_config(reasoned_answer.DEFAULT_CONFIG, ["1"])
         settings = yaml.safe_load(path.read_text(encoding="utf-8"))

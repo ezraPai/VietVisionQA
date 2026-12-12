@@ -101,6 +101,9 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("finalize_max_tokens must be a positive integer when prompts.finalize is set.")
     if finalize is None and finalize_tokens is not None:
         parser.error("finalize_max_tokens needs prompts.finalize.")
+    selection = config.get("evidence_selection")
+    if selection not in (None, "targets_v1"):
+        parser.error("evidence_selection must be omitted or targets_v1.")
     rounds = config["max_rounds"]
     if prompts.get("crop") != CROP_PROMPT_VERSION:
         parser.error(f"The current crop tool uses {CROP_PROMPT_VERSION}.")
@@ -140,6 +143,7 @@ def main(argv: list[str] | None = None) -> int:
                             plan_prompt=prompts["plan"], temperature=model["temperature"],
                             max_rounds=rounds, prompt_texts=run.prompt_texts, crop_recovery=crop_recovery,
                             finalize=finalize, finalize_max_tokens=finalize_tokens,
+                            evidence_selection=selection,
                         )
                         output.save(database, result_from_reasoning(raw, run), trace)
                         print(f"Saved {question['qid']}. Spend this invocation: {budget.spent:.5f} USD.", flush=True)
