@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VietVisionQA demo</title>
+<meta name="claude:search" content="Trang demo hỏi đáp trên ảnh và PDF tiếng Việt. Chọn một ví dụ có sẵn để xem câu trả lời của hệ thống B3 (lập kế hoạch, đọc bằng chứng, gọi công cụ), các vùng bằng chứng vẽ trên ảnh, bảng truy vết từng bước và so sánh với B1 (trả lời trực tiếp). Giao diện dạng bảng điều khiển, tiếng Việt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: left column = example list, question, image with evidence boxes; right column = answers and trace. */
+:root {
+  --bg: #f4f5f2;
+  --panel: #ffffff;
+  --ink: #1b2430;
+  --muted: #5d6877;
+  --line: #dde1e6;
+  --accent: #b4410f;      /* cited evidence */
+  --accent-soft: rgba(180, 65, 15, .14);
+  --ok: #1f7a4d;
+  --warn: #9a6700;
+  --bad: #b3261e;
+  --font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14181d; --panel: #1c2128; --ink: #e7eaee; --muted: #9aa5b4; --line: #2e3640;
+    --accent: #f08a54; --accent-soft: rgba(240, 138, 84, .18);
+    --ok: #5fcf93; --warn: #e0b341; --bad: #ff8a80; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14181d; --panel: #1c2128; --ink: #e7eaee; --muted: #9aa5b4; --line: #2e3640;
+  --accent: #f08a54; --accent-soft: rgba(240, 138, 84, .18);
+  --ok: #5fcf93; --warn: #e0b341; --bad: #ff8a80; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font); }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 20px 16px 48px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 16px; }
+h1 { font-size: 1.35rem; margin: 0; font-weight: 700; text-wrap: balance; }
+.note { color: var(--muted); font-size: .85rem; margin: 0; max-width: 70ch; }
+h2 { font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; min-width: 0; }
+.examples { display: flex; flex-wrap: wrap; gap: 6px; }
+.ex { font: inherit; font-size: .85rem; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); cursor: pointer; text-align: left; }
+.ex:hover { border-color: var(--muted); }
+.ex[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.question { font-size: 1.05rem; font-weight: 500; margin: 0; text-wrap: balance; }
+.stage { position: relative; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #fff; }
+.stage img { display: block; width: 100%; height: auto; }
+.stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage rect { vector-effect: non-scaling-stroke; }
+.box-cited { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.5; }
+.box-all { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; opacity: .7; }
+.box-hot { fill: rgba(30, 110, 220, .16); stroke: #1e6edc; stroke-width: 3; }
+.tag { font: 500 14px var(--mono); fill: var(--accent); paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; font-size: .85rem; color: var(--muted); }
+label.chk { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.answers { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.answers.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 560px) { .answers.two { grid-template-columns: minmax(0, 1fr); } }
+.ans { border-left: 4px solid var(--line); padding: 2px 0 2px 12px; min-width: 0; }
+.ans.ok { border-color: var(--ok); } .ans.abstain { border-color: var(--warn); } .ans.error { border-color: var(--bad); } .ans.none { border-color: var(--line); }
+.sys { font-size: .75rem; font-weight: 600; color: var(--muted); letter-spacing: .04em; }
+.val { font-size: 1.5rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
+.val.small { font-size: 1.05rem; font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 500 .75rem var(--mono); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-variant-numeric: tabular-nums; }
+.chip.ok { color: var(--ok); border-color: var(--ok); } .chip.warn { color: var(--warn); border-color: var(--warn); } .chip.bad { color: var(--bad); border-color: var(--bad); }
+.verdict { margin: 10px 0 0; font-size: .9rem; }
+details.step { border-top: 1px solid var(--line); padding: 10px 0 2px; }
+details.step:first-of-type { border-top: 0; padding-top: 0; }
+summary { cursor: pointer; font-weight: 600; font-size: .92rem; padding: 2px 0 8px; }
+.scroll { overflow-x: auto; max-height: 340px; overflow-y: auto; border: 1px solid var(--line); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: .82rem; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { position: sticky; top: 0; background: var(--panel); font-weight: 600; color: var(--muted); }
+td.id, td.code { font-family: var(--mono); white-space: nowrap; }
+td.txt { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 160px; }
+tr.cited td { background: var(--accent-soft); }
+tr.row { cursor: pointer; } tr.row:hover td { background: rgba(30, 110, 220, .08); }
+dl.plan { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; font-size: .85rem; }
+dl.plan dt { color: var(--muted); } dl.plan dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
+.muted { color: var(--muted); font-size: .85rem; margin: 0; }
+ul.calc { margin: 0; padding-left: 18px; font-family: var(--mono); font-size: .88rem; }
+.hint { font-size: .8rem; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .ex, tr.row td { transition: background-color .12s, border-color .12s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>VietVisionQA demo</h1>
+    <p class="note">Kết quả đã chạy sẵn của hệ thống B3 (lập kế hoạch, đọc bằng chứng, gọi công cụ) trên ảnh và PDF tiếng Việt. Trang này không gọi mô hình; câu hỏi mới cần backend chạy trên máy dự án.</p>
+  </header>
+  <div class="grid">
+    <div class="col">
+      <section class="card" aria-labelledby="h-ex">
+        <h2 id="h-ex">Ví dụ</h2>
+        <div class="examples" id="examples" role="group" aria-label="Danh sách ví dụ"></div>
+      </section>
+      <section class="card" aria-labelledby="h-q">
+        <h2 id="h-q">Câu hỏi</h2>
+        <p class="question" id="question"></p>
+      </section>
+      <section class="card" aria-labelledby="h-img">
+        <h2 id="h-img">Vùng bằng chứng được trích dẫn</h2>
+        <div class="stage" id="stage"></div>
+        <div class="tools">
+          <label class="chk" for="all-regions"><input type="checkbox" id="all-regions"> Hiện mọi vùng evidence</label>
+          <span id="img-meta"></span>
+        </div>
+      </section>
+    </div>
+    <div class="col">
+      <section class="card" aria-labelledby="h-ans">
+        <h2 id="h-ans">Câu trả lời</h2>
+        <div class="answers" id="answers"></div>
+        <p class="verdict" id="verdict"></p>
+        <div class="tools"><label class="chk" for="cmp"><input type="checkbox" id="cmp"> So sánh với B1 (trả lời trực tiếp, không dùng bằng chứng)</label></div>
+      </section>
+      <section class="card" aria-labelledby="h-trace">
+        <h2 id="h-trace">Truy vết B3</h2>
+        <details class="step" open><summary>1. Kế hoạch</summary><div id="plan"></div></details>
+        <details class="step" open>
+          <summary>2. Bằng chứng đã đọc</summary>
+          <label class="chk hint" for="only-cited"><input type="checkbox" id="only-cited" checked> Chỉ hiện vùng được trích dẫn</label>
+          <p class="hint" id="ev-meta" style="margin:6px 0"></p>
+          <div class="scroll"><table><thead><tr><th>Vùng</th><th>Loại</th><th>Nội dung</th></tr></thead><tbody id="evidence"></tbody></table></div>
+        </details>
+        <details class="step" open><summary>3. Cắt ảnh để đọc lại (crop_and_ask)</summary><div id="crops"></div></details>
+        <details class="step" open><summary>4. Tính toán</summary><div id="calc"></div></details>
+      </section>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var data = [], cur = null, hot = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function h(tag, attrs, kids) {
+    var el = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === "text") el.textContent = attrs[k]; else if (k === "class") el.className = attrs[k]; else el.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { el.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return el;
+  }
+  function svg(tag, attrs) {
+    var el = document.createElementNS(NS, tag);
+    Object.keys(attrs).forEach(function (k) { if (k === "text") el.textContent = attrs[k]; else el.setAttribute(k, attrs[k]); });
+    return el;
+  }
+  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+  function money(v) { return "$" + (v || 0).toFixed(4); }
+  function chip(text, kind) { return h("span", { "class": "chip" + (kind ? " " + kind : ""), text: text }); }
+  function shortId(id) { var m = /_(r|c)(\d+)$/.exec(id); return m ? m[1] + m[2] : id; }
+
+  function state(rec) {
+    if (!rec) return "none";
+    if (rec.error) return "error";
+    if (rec.abstained) return "abstain";
+    return "ok";
+  }
+  function answerBlock(rec, name, missing) {
+    var s = state(rec), box = h("div", { "class": "ans " + s });
+    box.appendChild(h("div", { "class": "sys", text: name }));
+    if (s === "none") { box.appendChild(h("p", { "class": "muted", text: missing })); return box; }
+    if (s === "error") { box.appendChild(h("div", { "class": "val small", text: "Không trả lời được: " + rec.error })); return box; }
+    if (s === "abstain") box.appendChild(h("div", { "class": "val small", text: "Từ chối trả lời (<ABSTAIN>): không đủ bằng chứng." }));
+    else box.appendChild(h("div", { "class": "val" + (rec.pred.length > 40 ? " small" : ""), text: rec.pred }));
+    var chips = h("div", { "class": "chips" });
+    if (rec.system === "B3") {
+      chips.appendChild(chip(rec.n_rounds + " vòng"));
+      chips.appendChild(chip(rec.tool_calls.length + " lần gọi công cụ"));
+    }
+    chips.appendChild(chip(rec.latency_s.toFixed(1) + " s"));
+    chips.appendChild(chip(money(rec.cost_usd)));
+    box.appendChild(chips);
+    return box;
+  }
+
+  function renderExamples() {
+    var box = $("examples"); clear(box);
+    data.forEach(function (ex) {
+      var b = h("button", { "class": "ex", type: "button", "aria-pressed": ex === cur ? "true" : "false", text: ex.title });
+      b.addEventListener("click", function () { select(ex.id); });
+      box.appendChild(b);
+    });
+  }
+
+  function renderImage() {
+    var page = cur.pages[0], stage = $("stage"); clear(stage);
+    var img = h("img", { src: page.image, alt: "Ảnh " + page.image_id, width: page.width, height: page.height });
+    stage.appendChild(img);
+    var cited = {}; (cur.B3 ? cur.B3.cited_regions : []).forEach(function (id) { cited[id] = 1; });
+    var s = svg("svg", { viewBox: "0 0 " + page.width + " " + page.height, preserveAspectRatio: "none", "aria-hidden": "true" });
+    var fs = Math.max(14, Math.round(page.width * 0.014));
+    page.regions.forEach(function (r) {
+      var b = r.bbox, isCited = !!cited[r.id], isHot = hot === r.id;
+      if (!isCited && !isHot && !$("all-regions").checked) return;
+      s.appendChild(svg("rect", { x: b[0], y: b[1], width: b[2] - b[0], height: b[3] - b[1], "class": isHot ? "box-hot" : isCited ? "box-cited" : "box-all" }));
+    });
+    page.regions.forEach(function (r) {
+      if (!cited[r.id]) return;
+      var t = svg("text", { x: r.bbox[0] + 6, y: r.bbox[1] + fs + 2, "class": "tag", text: shortId(r.id) });
+      t.setAttribute("style", "font-size:" + fs + "px");
+      s.appendChild(t);
+    });
+    stage.appendChild(s);
+    $("img-meta").textContent = page.width + "×" + page.height + " px · evidence " + page.perception + (page.page !== null ? " · trang " + (page.page + 1) : "");
+  }
+
+  function renderAnswers() {
+    var showB1 = $("cmp").checked, box = $("answers");
+    clear(box); box.className = "answers" + (showB1 ? " two" : "");
+    box.appendChild(answerBlock(cur.B3, "B3 · có bằng chứng và công cụ", "Chưa có kết quả B3."));
+    if (showB1) box.appendChild(answerBlock(cur.B1, "B1 · trả lời trực tiếp", "Ví dụ này không có kết quả B1 đã lưu (B1 cần GPU)."));
+    var v = $("verdict"); v.textContent = "";
+    if (showB1 && cur.B1 && cur.B3 && !cur.B1.error && !cur.B3.error) {
+      var same = cur.B1.pred.trim().toLowerCase() === cur.B3.pred.trim().toLowerCase();
+      v.textContent = same ? "B1 và B3 trả lời giống nhau." : "B1 và B3 trả lời khác nhau.";
+    }
+  }
+
+  function renderTrace() {
+    var rec = cur.B3, page = cur.pages[0];
+    var plan = $("plan"); clear(plan);
+    if (!rec || !rec.plan || !rec.plan.type) plan.appendChild(h("p", { "class": "muted", text: "Không có kế hoạch." }));
+    else {
+      var dl = h("dl", { "class": "plan" });
+      [["loại câu hỏi", rec.plan.type], ["ảnh cần dùng", rec.plan.images_needed.join(", ")], ["đối tượng", rec.plan.targets.join(" · ") || "(không có)"],
+       ["phép toán", rec.plan.operations.join(" → ")], ["kiểu đáp án", rec.plan.answer_type], ["đơn vị", rec.plan.unit || "(không có)"],
+       ["trả lời được", rec.plan.answerable ? "có" : "không"]].forEach(function (p) {
+        dl.appendChild(h("dt", { text: p[0] })); dl.appendChild(h("dd", { text: p[1] }));
+      });
+      plan.appendChild(dl);
+    }
+    var cited = {}; (rec ? rec.cited_regions : []).forEach(function (id) { cited[id] = 1; });
+    var only = $("only-cited").checked, tb = $("evidence"); clear(tb);
+    var shown = 0;
+    page.regions.forEach(function (r) {
+      if (only && !cited[r.id]) return;
+      shown++;
+      var tr = h("tr", { "class": "row" + (cited[r.id] ? " cited" : "") }, [
+        h("td", { "class": "id", text: shortId(r.id) }), h("td", { text: r.kind }), h("td", { "class": "txt", text: r.text })]);
+      tr.addEventListener("mouseenter", function () { hot = r.id; renderImage(); });
+      tr.addEventListener("mouseleave", function () { hot = null; renderImage(); });
+      tb.appendChild(tr);
+    });
+    $("ev-meta").textContent = "Hiện " + shown + " trong " + page.regions.length + " vùng. Tóm tắt ảnh (evidence): " + page.summary.slice(0, 220) + (page.summary.length > 220 ? "…" : "");
+    if (!shown) tb.appendChild(h("tr", {}, [h("td", { colspan: 3, "class": "muted", text: "Không có vùng nào được trích dẫn." })]));
+
+    var crops = (rec ? rec.tool_calls : []).filter(function (c) { return c.tool === "crop_and_ask"; });
+    var cbox = $("crops"); clear(cbox);
+    if (!crops.length) cbox.appendChild(h("p", { "class": "muted", text: "Không dùng bước này. Công cụ cắt ảnh cần GPU nên chưa chạy trong các ví dụ này." }));
+    else crops.forEach(function (c) {
+      cbox.appendChild(h("p", { "class": "muted", text: "bbox " + JSON.stringify(c.args.bbox) + " — " + (c.result.error ? "lỗi: " + c.result.error : c.result.text) }));
+    });
+    var calcs = (rec ? rec.tool_calls : []).filter(function (c) { return c.tool === "calculate"; });
+    var kbox = $("calc"); clear(kbox);
+    if (!calcs.length) kbox.appendChild(h("p", { "class": "muted", text: "Không dùng bước này." }));
+    else {
+      var ul = h("ul", { "class": "calc" });
+      calcs.forEach(function (c) {
+        ul.appendChild(h("li", { text: c.args.expression + " = " + (c.result.error ? "lỗi: " + c.result.error : c.result.value) }));
+      });
+      kbox.appendChild(ul);
+    }
+  }
+
+  function render() {
+    renderExamples();
+    $("question").textContent = cur.question;
+    renderImage(); renderAnswers(); renderTrace();
+  }
+  function select(id) {
+    var ex = data.filter(function (e) { return e.id === id; })[0] || data[0];
+    cur = ex; hot = null;
+    if (location.hash !== "#" + ex.id.replace(/_/g, "-")) history.replaceState(null, "", "#" + ex.id.replace(/_/g, "-"));
+    render();
+  }
+
+  $("all-regions").addEventListener("change", renderImage);
+  $("cmp").addEventListener("change", renderAnswers);
+  $("only-cited").addEventListener("change", renderTrace);
+  window.addEventListener("hashchange", function () { select(location.hash.slice(1).replace(/-/g, "_")); });
+
+  fetch("examples.json").then(function (r) {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).then(function (rows) {
+    data = rows;
+    var first = data.filter(function (e) { return e.id === "demo_sum"; })[0] || data[0];
+    var fromHash = location.hash.slice(1).replace(/-/g, "_");
+    select(data.some(function (e) { return e.id === fromHash; }) ? fromHash : first.id);
+  }).catch(function (err) {
+    $("question").textContent = "Không tải được dữ liệu ví dụ (" + err.message + "). Tải lại trang để thử lại.";
+  });
+})();
+</script>
+</body>
+</html>

@@ -14,13 +14,11 @@ from PIL import Image
 from src.agent import reason_run
 from src.agent.llm import BudgetExceeded, CallResult
 from src.agent.reasoner import load_evidence
-from src.app import app as appmod
 from src.app import backend as be
-from src.app import fake_backend as fb
 from src.app.errors import BackendError
 
 SCHEMAS = Path(__file__).resolve().parents[2] / "schemas"
-# Every key the UI (views.py, app.py) reads from a record. Both facades must provide all of them.
+# Every key the artifact exporter (export_artifact.py) reads from a record.
 UI_RECORD_KEYS = {"qid", "system", "question", "image_ids", "plan", "pred", "cited_regions", "tool_calls",
                   "n_rounds", "abstained", "error", "usage", "latency_s"}
 
@@ -100,15 +98,6 @@ def _calc_call(expr):
 def _crop_call(iid):
     args = {"image_id": iid, "bbox": [0, 0, 100, 100], "question": "Số ca?"}
     return {"id": "c2", "type": "function", "function": {"name": "crop_and_ask", "arguments": json.dumps(args)}}
-
-
-# ------------------------------------------------------------------ errors module
-def test_error_class_is_shared():
-    assert fb.BackendError is BackendError is appmod.BackendError
-
-
-def test_select_backend_real():
-    assert appmod.select_backend("real") is be
 
 
 # ------------------------------------------------------------------ evidence and ingest
@@ -307,37 +296,33 @@ def test_load_example_pdf_page_is_rendered_at_evidence_dpi(env):
     assert (page["page"], page["doc_id"]) == (0, "inv")
 
 
-# ------------------------------------------------------------------ contract: fake and real give the UI the same shape
-def _check_record(rec, trace):
-    assert UI_RECORD_KEYS <= set(rec), UI_RECORD_KEYS - set(rec)
-    assert {"latency_s", "cost_usd"} <= set(rec["usage"]["total"])
-    assert trace["qid"] == rec["qid"] and isinstance(trace["calls"], list)
-    if rec["plan"]:
-        jsonschema.Draft202012Validator(json.loads((SCHEMAS / "plan.schema.json").read_text("utf-8"))).validate(rec["plan"])
-
-
-def test_contract_records_fake_and_real(env, monkeypatch):
-    monkeypatch.setenv("FAKE_LATENCY_S", "0")
+# ------------------------------------------------------------------ contract with the exporter
+def test_record_shape_for_exporter(env, monkeypatch):
     pages = [{"image_id": "vig_1018", "image_path": "x", "width": 800, "height": 1000, "page": None, "doc_id": None}]
     _put(env, "perc_v1", _evidence("vig_1018"))
     _write_e01(env, "101", "1018.jpg", "Tổng số ca là bao nhiêu?", "3.700")
     _client(monkeypatch, ScriptedClient(_plan(["vig_1018"]), "3801\ncited_regions: [vig_1018_r01]", [_calc_call("1+2")]))
-    for backend in (fb, be):
-        for system in ("B3", "B1"):
-            _check_record(*backend.answer("Tổng số ca là bao nhiêu?", pages, system))
+    for system in ("B3", "B1"):
+        rec, trace = be.answer("Tổng số ca là bao nhiêu?", pages, system)
+        assert UI_RECORD_KEYS <= set(rec), UI_RECORD_KEYS - set(rec)
+        assert {"latency_s", "cost_usd", "tokens_in", "tokens_out"} <= set(rec["usage"]["total"])
+        assert trace["qid"] == rec["qid"] and isinstance(trace["calls"], list)
+        if rec["plan"]:
+            jsonschema.Draft202012Validator(json.loads((SCHEMAS / "plan.schema.json").read_text("utf-8"))).validate(rec["plan"])
 
 
-def test_real_backend_drives_the_ui_handlers(env, monkeypatch):
-    """Load a cached example, ask a new question, then compare with B1, all through app.Handlers."""
-    _image(env / "data" / "raw" / "images" / "vig_1018.png")
-    _put(env, "perc_v1", _evidence("vig_1018"))
-    _write_e01(env, "101", "1018.jpg", "Tổng số ca là bao nhiêu?", "3.700")
-    _client(monkeypatch, ScriptedClient(_plan(["vig_1018"]), "3801\ncited_regions: [vig_1018_r01]", [_calc_call("1+2")]))
-    be.save_example("ex1", "Ví dụ", "Tổng số ca là bao nhiêu?", ["vig_1018"], {"B3": None, "B1": None})
-    h = appmod.Handlers(be)
-    session = list(h.on_load_example("ex1", None))[-1][0]
-    assert session["pages"][0]["image_id"] == "vig_1018"
-    session, status, answer, overlay, _ = list(h.on_ask("Tổng số ca là bao nhiêu?", session))[-1]
-    assert "3801" in answer and overlay[1] and "Xong" in status
-    session, _, b1_status, b1_answer, line = list(h.on_toggle_compare(True, session))[-1]
-    assert "3.700" in b1_answer and "khác" in line
+def test_export_artifact_writes_examples_and_images(env, monkeypatch):
+    from src.app import export_artifact as ex
+    _image(env / "data" / "raw" / "images" / "vig_1.png", (3000, 2000))
+    _put(env, "perc_v1", _evidence("vig_1", width=3000, height=2000))
+    _client(monkeypatch, ScriptedClient(_plan(["vig_1"]), "3801\ncited_regions: [vig_1_r01]", [_calc_call("1+2")]))
+    be.save_example("ex1", "Ví dụ", "Tổng?", ["vig_1"], {"B3": be.answer("Tổng?", [{"image_id": "vig_1"}]), "B1": None})
+    monkeypatch.setattr(ex, "OUT", env / "artifact")
+    assert ex.main() == 0
+    rows = json.loads((env / "artifact" / "examples.json").read_text("utf-8"))
+    assert [r["id"] for r in rows] == ["ex1"] and rows[0]["B1"] is None
+    assert rows[0]["B3"]["pred"] == "3801" and rows[0]["B3"]["tool_calls"][0]["tool"] == "calculate"
+    page = rows[0]["pages"][0]
+    assert page["width"] == 3000 and page["regions"][0]["bbox"] == [10, 10, 400, 300]
+    with Image.open(env / "artifact" / page["image"]) as im:
+        assert max(im.size) == 1400

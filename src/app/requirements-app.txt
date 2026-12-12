@@ -1,2 +1,0 @@
-# UI harness (C10). Install: py -3.13 -m pip install -r src/app/requirements-app.txt
-gradio==6.33.0
