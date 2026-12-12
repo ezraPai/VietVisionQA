@@ -1,0 +1,19 @@
+{
+  "name": "vietvisionqa-demo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "VietVisionQA demo page (artifact/) with the local Python API (src/app/server.py)",
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,green \"npm:api\" \"npm:web\"",
+    "api": "py -3.13 -m src.app.server",
+    "web": "vite artifact",
+    "build": "vite build artifact",
+    "preview": "vite preview artifact",
+    "export": "py -3.13 -m src.app.export_artifact",
+    "test": "py -3.13 -m pytest src/app -q"
+  },
+  "devDependencies": {
+    "concurrently": "9.1.2",
+    "vite": "6.3.5"
+  }
+}

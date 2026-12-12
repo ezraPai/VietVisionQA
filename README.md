@@ -33,6 +33,27 @@ python -m unittest discover -s tests
 
 For T-003, import the [Qwen3-VL smoke notebook](notebooks/t003_qwen3_vl_smoke.ipynb) into Kaggle and run it with the T4 x2 accelerator. The archived run includes the evidence JSON, raw response, and overlay. [T-003 run outputs](results/qwan3_vl_smoke_output/).
 
+## T-040 demo page
+
+The demo page is `artifact/index.html`. It shows 7 cached B3 examples (answer, cited evidence boxes on the image, plan → evidence → crops → calculation, B1 comparison). On claude.ai it is read-only: [https://claude.ai/artifact/651iNoFKY3J56d9JSSYZzN](https://claude.ai/artifact/651iNoFKY3J56d9JSSYZzN).
+
+Run it locally with live questions (needs Node 18+, Python 3.13 and `OPENROUTER_API_KEY` in `.env`):
+
+```
+npm install
+npm run dev        # Python API on 127.0.0.1:8765 + Vite on http://127.0.0.1:5173
+```
+
+When the page finds the local API (`src/app/server.py`) it shows a question box and an upload button. A question runs B3 through OpenRouter on cached evidence ($0.002–0.01, 5–60 s; cap with `VVQA_BUDGET_USD`, default 2.0). Limits on this machine (SPEC D-15): uploads answer only when their evidence is already cached (an upload named `1018.jpg` maps to `vig_1018`), `crop_and_ask` and live B1 need the Qwen3-VL GPU (B1 shows saved E-01 answers only).
+
+Refresh the cached examples and the published page:
+
+```
+py -3.13 -m src.app.build_examples   # runs B3 once per example (a few cents)
+npm run export                       # artifact/public/examples.json + images
+npm run build                        # artifact/dist, publish these files as the artifact
+```
+
 ## T-005 dataset streaming
 
 Run the following command from the repository root with Internet access. It streams the

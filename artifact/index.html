@@ -92,6 +92,20 @@ dl.plan dt { color: var(--muted); } dl.plan dd { margin: 0; font-family: var(--m
 .muted { color: var(--muted); font-size: .85rem; margin: 0; }
 ul.calc { margin: 0; padding-left: 18px; font-family: var(--mono); font-size: .88rem; }
 .hint { font-size: .8rem; color: var(--muted); }
+.live { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.live[hidden], .question[hidden], #page-tabs[hidden] { display: none; }
+textarea { font: inherit; font-size: 1rem; width: 100%; min-height: 64px; resize: vertical; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.btn { font: inherit; font-size: .9rem; font-weight: 600; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+.btn:disabled { opacity: .55; cursor: progress; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); font-weight: 500; }
+.upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.upload:focus-within .btn { outline: 2px solid var(--accent); outline-offset: 2px; }
+.status { font-size: .85rem; margin: 0; color: var(--muted); }
+.status.error { color: var(--bad); } .status.loading { color: var(--warn); }
+.mode { font: 500 .72rem var(--mono); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.mode.on { color: var(--ok); border-color: var(--ok); }
+#page-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
 @media (prefers-reduced-motion: no-preference) { .ex, tr.row td { transition: background-color .12s, border-color .12s; } }
 </style>
 </head>
@@ -99,7 +113,8 @@ ul.calc { margin: 0; padding-left: 18px; font-family: var(--mono); font-size: .8
 <div class="wrap">
   <header>
     <h1>VietVisionQA demo</h1>
-    <p class="note">Kết quả đã chạy sẵn của hệ thống B3 (lập kế hoạch, đọc bằng chứng, gọi công cụ) trên ảnh và PDF tiếng Việt. Trang này không gọi mô hình; câu hỏi mới cần backend chạy trên máy dự án.</p>
+    <span class="mode" id="mode">Chỉ xem kết quả có sẵn</span>
+    <p class="note" id="mode-note">Kết quả đã chạy sẵn của hệ thống B3 (lập kế hoạch, đọc bằng chứng, gọi công cụ) trên ảnh và PDF tiếng Việt. Trang này không gọi mô hình; muốn hỏi câu mới, chạy <code>npm run dev</code> trên máy dự án.</p>
   </header>
   <div class="grid">
     <div class="col">
@@ -110,9 +125,19 @@ ul.calc { margin: 0; padding-left: 18px; font-family: var(--mono); font-size: .8
       <section class="card" aria-labelledby="h-q">
         <h2 id="h-q">Câu hỏi</h2>
         <p class="question" id="question"></p>
+        <form class="live" id="live" hidden>
+          <label class="hint" for="q-input">Hỏi B3 trên ảnh đang chọn (gọi OpenRouter, khoảng $0.002–0.01 một câu, 5–60 giây)</label>
+          <textarea id="q-input" rows="2"></textarea>
+          <div class="actions">
+            <button class="btn" type="submit" id="ask">Hỏi B3</button>
+            <label class="upload" for="upload"><input type="file" id="upload" accept=".png,.jpg,.jpeg,.pdf"><span class="btn ghost">Tải ảnh/PDF lên</span></label>
+          </div>
+          <p class="status" id="live-status" role="status"></p>
+        </form>
       </section>
       <section class="card" aria-labelledby="h-img">
         <h2 id="h-img">Vùng bằng chứng được trích dẫn</h2>
+        <div id="page-tabs" role="group" aria-label="Trang" hidden></div>
         <div class="stage" id="stage"></div>
         <div class="tools">
           <label class="chk" for="all-regions"><input type="checkbox" id="all-regions"> Hiện mọi vùng evidence</label>
@@ -146,7 +171,7 @@ ul.calc { margin: 0; padding-left: 18px; font-family: var(--mono); font-size: .8
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
-  var data = [], cur = null, hot = null;
+  var data = [], cur = null, hot = null, curPage = 0, live = false, liveN = 0, busy = false;
   var $ = function (id) { return document.getElementById(id); };
 
   function h(tag, attrs, kids) {
@@ -179,7 +204,7 @@ ul.calc { margin: 0; padding-left: 18px; font-family: var(--mono); font-size: .8
     if (s === "none") { box.appendChild(h("p", { "class": "muted", text: missing })); return box; }
     if (s === "error") { box.appendChild(h("div", { "class": "val small", text: "Không trả lời được: " + rec.error })); return box; }
     if (s === "abstain") box.appendChild(h("div", { "class": "val small", text: "Từ chối trả lời (<ABSTAIN>): không đủ bằng chứng." }));
-    else box.appendChild(h("div", { "class": "val" + (rec.pred.length > 40 ? " small" : ""), text: rec.pred }));
+    else box.appendChild(h("div", { "class": "val" + ((rec.pred || "").length > 40 ? " small" : ""), text: rec.pred || "(trống)" }));
     var chips = h("div", { "class": "chips" });
     if (rec.system === "B3") {
       chips.appendChild(chip(rec.n_rounds + " vòng"));
@@ -201,7 +226,13 @@ ul.calc { margin: 0; padding-left: 18px; font-family: var(--mono); font-size: .8
   }
 
   function renderImage() {
-    var page = cur.pages[0], stage = $("stage"); clear(stage);
+    var page = cur.pages[curPage], stage = $("stage"); clear(stage);
+    var tabs = $("page-tabs"); clear(tabs); tabs.hidden = cur.pages.length < 2;
+    cur.pages.forEach(function (p, i) {
+      var b = h("button", { "class": "ex", type: "button", "aria-pressed": i === curPage ? "true" : "false", text: "Trang " + (i + 1) });
+      b.addEventListener("click", function () { curPage = i; hot = null; renderImage(); renderTrace(); });
+      tabs.appendChild(b);
+    });
     var img = h("img", { src: page.image, alt: "Ảnh " + page.image_id, width: page.width, height: page.height });
     stage.appendChild(img);
     var cited = {}; (cur.B3 ? cur.B3.cited_regions : []).forEach(function (id) { cited[id] = 1; });
@@ -219,23 +250,27 @@ ul.calc { margin: 0; padding-left: 18px; font-family: var(--mono); font-size: .8
       s.appendChild(t);
     });
     stage.appendChild(s);
-    $("img-meta").textContent = page.width + "×" + page.height + " px · evidence " + page.perception + (page.page !== null ? " · trang " + (page.page + 1) : "");
+    $("img-meta").textContent = page.width + "×" + page.height + " px · " + (page.evidence === false ? "chưa có evidence (cần chạy perception trên GPU), B3 không trả lời được" : "evidence " + page.perception) + (page.page !== null ? " · trang " + (page.page + 1) : "");
   }
 
   function renderAnswers() {
     var showB1 = $("cmp").checked, box = $("answers");
     clear(box); box.className = "answers" + (showB1 ? " two" : "");
     box.appendChild(answerBlock(cur.B3, "B3 · có bằng chứng và công cụ", "Chưa có kết quả B3."));
-    if (showB1) box.appendChild(answerBlock(cur.B1, "B1 · trả lời trực tiếp", "Ví dụ này không có kết quả B1 đã lưu (B1 cần GPU)."));
+    if (showB1) {
+      if (live && cur.B1 === undefined && cur.B3) loadB1(cur);
+      box.appendChild(answerBlock(cur.B1 || null, "B1 · trả lời trực tiếp",
+        cur.B1 === undefined ? "Đang tìm kết quả B1 đã lưu…" : cur.b1Missing || "Ví dụ này không có kết quả B1 đã lưu (B1 cần GPU)."));
+    }
     var v = $("verdict"); v.textContent = "";
     if (showB1 && cur.B1 && cur.B3 && !cur.B1.error && !cur.B3.error) {
-      var same = cur.B1.pred.trim().toLowerCase() === cur.B3.pred.trim().toLowerCase();
+      var same = (cur.B1.pred || "").trim().toLowerCase() === (cur.B3.pred || "").trim().toLowerCase();
       v.textContent = same ? "B1 và B3 trả lời giống nhau." : "B1 và B3 trả lời khác nhau.";
     }
   }
 
   function renderTrace() {
-    var rec = cur.B3, page = cur.pages[0];
+    var rec = cur.B3, page = cur.pages[curPage];
     var plan = $("plan"); clear(plan);
     if (!rec || !rec.plan || !rec.plan.type) plan.appendChild(h("p", { "class": "muted", text: "Không có kế hoạch." }));
     else {
@@ -259,7 +294,7 @@ ul.calc { margin: 0; padding-left: 18px; font-family: var(--mono); font-size: .8
       tr.addEventListener("mouseleave", function () { hot = null; renderImage(); });
       tb.appendChild(tr);
     });
-    $("ev-meta").textContent = "Hiện " + shown + " trong " + page.regions.length + " vùng. Tóm tắt ảnh (evidence): " + page.summary.slice(0, 220) + (page.summary.length > 220 ? "…" : "");
+    $("ev-meta").textContent = "Hiện " + shown + " trong " + page.regions.length + " vùng." + (page.summary ? " Tóm tắt ảnh (evidence): " + page.summary.slice(0, 220) + (page.summary.length > 220 ? "…" : "") : "");
     if (!shown) tb.appendChild(h("tr", {}, [h("td", { colspan: 3, "class": "muted", text: "Không có vùng nào được trích dẫn." })]));
 
     var crops = (rec ? rec.tool_calls : []).filter(function (c) { return c.tool === "crop_and_ask"; });
@@ -282,15 +317,81 @@ ul.calc { margin: 0; padding-left: 18px; font-family: var(--mono); font-size: .8
 
   function render() {
     renderExamples();
-    $("question").textContent = cur.question;
+    $("question").textContent = cur.question || "(chưa có câu hỏi)";
+    $("question").hidden = live;
+    if (live && document.activeElement !== $("q-input")) $("q-input").value = cur.question || "";
     renderImage(); renderAnswers(); renderTrace();
   }
   function select(id) {
     var ex = data.filter(function (e) { return e.id === id; })[0] || data[0];
-    cur = ex; hot = null;
-    if (location.hash !== "#" + ex.id.replace(/_/g, "-")) history.replaceState(null, "", "#" + ex.id.replace(/_/g, "-"));
+    cur = ex; hot = null; curPage = 0;
+    var tag = "#" + ex.id.replace(/_/g, "-");
+    if (ex.live) tag = "";
+    if (tag && location.hash !== tag) history.replaceState(null, "", tag);
     render();
   }
+
+  // ---- live mode: only when the local API (npm run dev) answers /api/health
+  function api(path, opts) {
+    return fetch(path, opts).then(function (r) {
+      var ct = r.headers.get("content-type") || "";
+      if (ct.indexOf("application/json") < 0) throw { code: "no_api", message: "API không trả JSON (HTTP " + r.status + ")." };
+      return r.json().then(function (j) { if (!r.ok) throw j.error || { code: "http", message: "HTTP " + r.status }; return j; });
+    }, function () { throw { code: "network", message: "Không kết nối được API. Server Python còn chạy không?" }; });
+  }
+  function setStatus(kind, text) { var el = $("live-status"); el.className = "status " + (kind || ""); el.textContent = text || ""; }
+  function setBusy(on) { busy = on; $("ask").disabled = on; $("upload").disabled = on; }
+  function probe() {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 2500);
+    return api("/api/health", ctl ? { signal: ctl.signal } : {}).then(function (j) {
+      clearTimeout(timer);
+      if (!j.ok) return;
+      live = true;
+      $("mode").textContent = "Đang nối backend local"; $("mode").className = "mode on";
+      $("mode-note").textContent = "Đang chạy với API Python trên máy này: hỏi câu mới gọi B3 thật qua OpenRouter (giới hạn $" + j.budget_usd + " mỗi lần chạy server). Ảnh tải lên chỉ trả lời được nếu đã có evidence trong cache.";
+      $("live").hidden = false;
+      render();
+    }).catch(function () { clearTimeout(timer); });
+  }
+  function addLive(ex) { data.unshift(ex); select(ex.id); }
+  function loadB1(ex) {
+    if (ex.b1Loading) return;
+    ex.b1Loading = true;
+    api("/api/b1", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: ex.question, image_ids: ex.pages.map(function (p) { return p.image_id; }) }) })
+      .then(function (j) { ex.B1 = j.B1; }, function (e) { ex.B1 = null; ex.b1Missing = e.message; })
+      .then(function () { ex.b1Loading = false; if (cur === ex) renderAnswers(); });
+  }
+  $("live").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var q = $("q-input").value.trim();
+    if (busy) return;
+    if (!q) { setStatus("error", "Chưa nhập câu hỏi."); return; }
+    var base = cur, t0 = Date.now();
+    setBusy(true); setStatus("loading", "B3 đang chạy (lập kế hoạch, đọc bằng chứng, gọi công cụ)… thường 5–60 giây.");
+    api("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: q, image_ids: base.pages.map(function (p) { return p.image_id; }) }) })
+      .then(function (j) {
+        liveN++;
+        addLive({ id: "live_" + liveN, live: true, title: "Câu hỏi mới " + liveN, kind: base.kind, question: q, pages: base.pages, B3: j.B3, B1: undefined });
+        setStatus("", "Xong sau " + ((Date.now() - t0) / 1000).toFixed(1) + " s, chi phí $" + (j.B3.cost_usd || 0).toFixed(4) + ".");
+      }, function (e) { setStatus("error", e.message + (e.code === "evidence_missing" ? " Chọn ảnh có evidence hoặc chạy perception trước." : "")); })
+      .then(function () { setBusy(false); });
+  });
+  $("upload").addEventListener("change", function () {
+    var f = $("upload").files[0];
+    if (!f || busy) return;
+    setBusy(true); setStatus("loading", "Đang đọc " + f.name + "…");
+    api("/api/upload", { method: "POST", headers: { "X-Filename": encodeURIComponent(f.name), "Content-Type": "application/octet-stream" }, body: f })
+      .then(function (j) {
+        liveN++;
+        addLive({ id: "live_" + liveN, live: true, title: f.name, kind: /\.pdf$/i.test(f.name) ? "pdf" : "image", question: "", pages: j.pages, B3: null, B1: undefined });
+        var ok = j.pages.filter(function (p) { return p.evidence; }).length;
+        setStatus(ok ? "" : "error", "Đã đọc " + j.pages.length + " trang; " + ok + " trang có evidence." + (ok ? " Nhập câu hỏi rồi bấm Hỏi B3." : " B3 chưa trả lời được trên file này (cần chạy perception trên GPU)."));
+      }, function (e) { setStatus("error", e.message); })
+      .then(function () { setBusy(false); $("upload").value = ""; });
+  });
 
   $("all-regions").addEventListener("change", renderImage);
   $("cmp").addEventListener("change", renderAnswers);
@@ -305,6 +406,7 @@ ul.calc { margin: 0; padding-left: 18px; font-family: var(--mono); font-size: .8
     var first = data.filter(function (e) { return e.id === "demo_sum"; })[0] || data[0];
     var fromHash = location.hash.slice(1).replace(/-/g, "_");
     select(data.some(function (e) { return e.id === fromHash; }) ? fromHash : first.id);
+    return probe();
   }).catch(function (err) {
     $("question").textContent = "Không tải được dữ liệu ví dụ (" + err.message + "). Tải lại trang để thử lại.";
   });
