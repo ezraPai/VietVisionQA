@@ -1,0 +1,23 @@
+exp_id: E-03
+system: B3
+dataset:
+  id: VLAI-AIVN/ViInfographicVQA
+  revision: 587be24db1adaeef8e090f0699522cd99af147f8
+  split: single_test
+  questions: data/splits/gate_50.txt
+  count: 50
+model:
+  id: nvidia/nemotron-3-ultra-550b-a55b
+  temperature: 0.0
+  max_tokens: 8192
+prompts:
+  plan: plan_v1
+  reason: reason_v2
+  crop: crop_v1
+  finalize: finalize_v1
+evidence: perc_v1
+max_rounds: 3
+crop_model_revision: ebb281ec70b05090aa6165b016eac8ec08e71b17
+answer_formatter: t020
+crop_recovery: true
+finalize_max_tokens: 8192

@@ -1,0 +1,201 @@
+﻿cohort,arm,qid,anls,pred,textual_support,reason,cited_regions
+original_gate,B3 baseline,112145,0.0,1200643,True,All data operands appear in the cited text.,"vig_14833_r04, vig_14833_r13, vig_14833_r05"
+original_gate,B3 baseline,112686,1.0,"4.825.209, 496.630",True,Answer appears in the cited text.,"vig_14893_r07, vig_14893_r05"
+original_gate,B3 baseline,112835,0.7692307692307693,1.045 ca,True,Answer appears in the cited text.,"vig_14910_r10, vig_14910_r11, vig_14910_r12, vig_14910_r06"
+original_gate,B3 baseline,114904,0.5,Đỏ,True,Answer appears in the cited text.,vig_15133_c01
+original_gate,B3 baseline,121880,0.0,12/1967,True,Answer appears in the cited text.,"vig_15818_r12, vig_15818_r13, vig_15818_r14"
+original_gate,B3 baseline,123248,1.0,"Collins, Soryu, HDW 216",True,Each answer item appears in cited text.,"vig_15947_r03, vig_15947_r04"
+original_gate,B3 baseline,124250,0.8253968253968254,"Ankara, Reyhanli, Gaziantep, Istanbul",True,Answer appears in the cited text.,"vig_16046_r07, vig_16046_r18, vig_16046_r19, vig_16046_r38, vig_16046_r08, vig_16046_r20, vig_16046_r21, vig_16046_r41"
+original_gate,B3 baseline,127094,0.0,8,False,A required span is missing from cited text.,"vig_16347_r14, vig_16347_r19, vig_16347_r25, vig_16347_r26, vig_16347_r28, vig_16347_r29, vig_16347_r32, vig_16347_r33, vig_16347_r36, vig_16347_r35, vig_16347_r38, vig_16347_r39, vig_16347_r42, vig_16347_r41"
+original_gate,B3 baseline,128686,0.64,quốc kỳ Anh,True,Answer appears in the cited text.,vig_16533_c01
+original_gate,B3 baseline,129883,0.0,"12 km phía tây bắc thị trấn Hinatuan, đảo Mindanao, phía nam Philippines",False,A required span is missing from cited text.,"vig_16650_r23, vig_16650_r24"
+original_gate,B3 baseline,130064,0.8571428571428571,Altônia,True,Answer appears in the cited text.,"vig_16666_r01, vig_16666_r05"
+original_gate,B3 baseline,130531,0.5,"Bạc Liêu, Sóc Trăng, Vĩnh Châu, Ngã Bảy, Vĩ Thanh, Cà Mau, Đồng Hải, n Hào, Côn Sơn, Bá Bảy",True,Each answer item appears in cited text.,"vig_16707_r85, vig_16707_r68, vig_16707_r86, vig_16707_r41, vig_16707_r46, vig_16707_r105, vig_16707_r124, vig_16707_r126, vig_16707_r38"
+original_gate,B3 baseline,130537,0.7142857142857143,"10h, 6/4/2017, 39 người",False,A required span is missing from cited text.,"vig_16707_r121, vig_16707_r44, vig_16707_r53, vig_16707_r56, vig_16707_r61, vig_16707_r65, vig_16707_r73, vig_16707_r74, vig_16707_r76"
+original_gate,B3 baseline,132238,0.7169811320754716,"Bến Tre, Bình Thuận, Ninh Thuận",False,A required span is missing from cited text.,"vig_16872_r19, vig_16872_r13, vig_16872_r09"
+original_gate,B3 baseline,139156,1.0,tiêu cực,False,A required span is missing from cited text.,"vig_17543_r08, vig_17543_r09"
+original_gate,B3 baseline,143105,0.9897959183673469,"Phường Quan Hoa, quận Cầu Giấy, Phường Dịch Vọng Hậu, quận Cầu Giấy, Phường Cát Linh, quận Đông Đa",False,A required span is missing from cited text.,"vig_17887_r10, vig_17887_r12, vig_17887_r23, vig_17887_r26"
+original_gate,B3 baseline,146081,0.5,38 môn,True,Answer appears in the cited text.,"vig_18174_r04, vig_18174_r05"
+original_gate,B3 baseline,147131,1.0,Bài thi ngắn,True,Answer appears in the cited text.,"vig_18277_c01, vig_18277_r03"
+original_gate,B3 baseline,147135,0.64,nội dung đồng đội,True,Answer appears in the cited text.,vig_18277_r03
+original_gate,B3 baseline,148803,1.0,4,True,Answer appears in the cited text.,"vig_18457_r21, vig_18457_r24, vig_18457_r19"
+original_gate,B3 baseline,149170,1.0,Bulacan,True,Answer appears in the cited text.,vig_18496_r05
+original_gate,B3 baseline,150570,1.0,2014/Nga,True,Answer appears in the cited text.,vig_18643_r03
+original_gate,B3 baseline,15325,1.0,tăng,True,Answer appears in the cited text.,"vig_1475_r01, vig_1475_r02"
+original_gate,B3 baseline,154802,1.0,94 điểm,True,Answer appears in the cited text.,"vig_19138_r06, vig_19138_r08"
+original_gate,B3 baseline,163023,1.0,tăng,False,A required span is missing from cited text.,vig_20008_r07
+original_gate,B3 baseline,16611,1.0,8,True,Answer appears in the cited text.,vig_1600_c01
+original_gate,B3 baseline,4209,1.0,5,False,A required span is missing from cited text.,"vig_402_r15, vig_402_r30, vig_402_r33, vig_402_r50, vig_402_r51"
+original_gate,B3 baseline,43348,1.0,số âm,False,A required span is missing from cited text.,vig_4382_r07
+original_gate,B3 baseline,44192,1.0,"Chỉ số tổng thể, Nền kinh tế, Chất lượng cuộc sống, Thu nhập tiêu chuẩn, Chứng khoán, Lao động",True,Answer appears in the cited text.,vig_4467_c02
+original_gate,B3 baseline,49109,0.5846774193548387,"Thuận | Tây Nguyên: Mây thay đổi, ngày nắng, chiều tối có mưa rào và dòng rải rác, đêm có mưa rào và dòng vài nơi. Gió tây nam cấp 2 – 3. Trong con dòng có khả năng xảy ra tố lốc và gió giật mạnh. Nhiệt độ: Thấp từ: 21° - 24°C Cao từ: 29° - 32°C, Nam bộ: Mây thay đổi, ngày nắng, chiều tối có mưa rào và dòng rải rác, đêm có mưa rào và dòng vài nơi. Gió tây nam cấp 2 – 3. Trong còn dòng có khả năng xảy ra tố lốc và gió giật mạnh, Đà Nẵng-Bình Thuận: Mây thay đổi, ngày nắng nóng, chiều tối và đêm có mưa rào và dòng vài nơi. Gió tây nam cấp 2 – 3",False,A required span is missing from cited text.,"vig_5016_r70, vig_5016_r74, vig_5016_r69, vig_5016_r75"
+original_gate,B3 baseline,52072,1.0,26° - 29°C,True,Answer appears in the cited text.,"vig_5349_r02, vig_5349_r04"
+original_gate,B3 baseline,54101,0.5757575757575758,"Đông Bắc Bộ, Hà Nội, Thanh Hóa - Thừa Thiên Huế",True,Answer appears in the cited text.,vig_5598_c02
+original_gate,B3 baseline,57259,1.0,23° - 26°C,True,Answer appears in the cited text.,"vig_5988_r02, vig_5988_r04"
+original_gate,B3 baseline,5765,1.0,12,True,Answer appears in the cited text.,"vig_553_r03, vig_553_r04, vig_553_r06"
+original_gate,B3 baseline,60170,0.6666666666666666,18 °C,False,A required span is missing from cited text.,"vig_6355_r01, vig_6355_r02, vig_6355_r05"
+original_gate,B3 baseline,62148,1.0,2,True,Answer appears in the cited text.,vig_6590_r05
+original_gate,B3 baseline,6269,0.6666666666666666,hình vuông,True,Answer appears in the cited text.,vig_601_c01
+original_gate,B3 baseline,63799,0.0,"Phạm Thu Hà, Quốc Trung, Mỹ Tâm, Tùng Dương, Hương Trâm",True,Each answer item appears in cited text.,vig_6755_r41
+original_gate,B3 baseline,66171,1.0,2030,True,Answer appears in the cited text.,"vig_6996_r01, vig_6996_r02, vig_6996_r08"
+original_gate,B3 baseline,66173,0.0,<tool_call>,False,Missing or unresolved citation.,
+original_gate,B3 baseline,68927,1.0,3,False,A required span is missing from cited text.,"vig_7288_r12, vig_7288_r11, vig_7288_r14"
+original_gate,B3 baseline,72810,1.0,7,False,Calculated inputs missing from citations: [1].,"vig_7720_r05, vig_7720_r06"
+original_gate,B3 baseline,74069,0.7405247813411079,"Các cuộc xung đột, các hình thái thời tiết cực đoan, cú sốc kinh tế và tình trạng bất bình đẳng tiếp tục gia tăng trên thế giới, Giá lương thực, nhiên liệu và phân bón tăng cao do tác động của cuộc xung đột ở Ukraine",True,Answer appears in the cited text.,"vig_7873_r25, vig_7873_r26"
+original_gate,B3 baseline,78120,1.0,8,False,A required span is missing from cited text.,"vig_8345_r05, vig_8345_r06, vig_8345_r07, vig_8345_r10, vig_8345_r14, vig_8345_r16, vig_8345_r18, vig_8345_r19"
+original_gate,B3 baseline,79661,0.7088607594936709,"ITALY, Y LAP, PHẦN LAN, IRELAND, EU, EMU-18",True,Each answer item appears in cited text.,"vig_8513_r13, vig_8513_r26, vig_8513_r27, vig_8513_r57, vig_8513_r73, vig_8513_r74, vig_8513_r76, vig_8513_r77, vig_8513_r78, vig_8513_r54, vig_8513_r56, vig_8513_r75, vig_8513_r103, vig_8513_r116, vig_8513_r107"
+original_gate,B3 baseline,79662,0.5925925925925926,theo năm,True,Answer appears in the cited text.,"vig_8513_c01, vig_8513_r76"
+original_gate,B3 baseline,81071,0.7676767676767676,"Thêm 23 tỉnh, thành chuyển đổi mã vùng",True,Answer appears in the cited text.,vig_8655_r03
+original_gate,B3 baseline,82867,0.0,Việt Nam đang ở thời kỳ dân số vàng,True,Answer appears in the cited text.,"vig_8855_r07, vig_8855_r15"
+original_gate,B3 baseline,90617,1.0,SỐ NGƯỜI CÁCH LY TẠI VIỆT NAM QUA CÁC NGÀY,False,A required span is missing from cited text.,"vig_12479_r03, vig_12479_r04"
+original_gate,B3 baseline,92057,0.0,"<tool_call>, <function=crop_and_ask>, <parameter=image_id>, vig_12628, </parameter>, <parameter=bbox>, [0, 2236, 1254, 2778], </parameter>, <parameter=question>, Các nhãn ngày/tháng trên trục x của biểu đồ này là gì?, </parameter>, </function>, </tool_call>",False,Missing or unresolved citation.,
+original_gate,B3 with verify,112145,0.0,<ABSTAIN>,,No answer.,
+original_gate,B3 with verify,112686,0.0,<ABSTAIN>,,No answer.,
+original_gate,B3 with verify,112835,0.7692307692307693,1.045 ca,False,A required span is missing from cited text.,"vig_14910_r10, vig_14910_r06, vig_14910_r11, vig_14910_r12"
+original_gate,B3 with verify,114904,1.0,màu đỏ,True,Answer appears in the cited text.,vig_15133_c01
+original_gate,B3 with verify,121880,0.0,12/1967,True,Answer appears in the cited text.,"vig_15818_r12, vig_15818_r13, vig_15818_r14"
+original_gate,B3 with verify,123248,1.0,"Collins, Soryu, HDW 216",True,Each answer item appears in cited text.,"vig_15947_r03, vig_15947_r04"
+original_gate,B3 with verify,124250,0.8253968253968254,"Ankara, Reyhanli, Gaziantep, Istanbul",False,A required span is missing from cited text.,"vig_16046_r07, vig_16046_r08, vig_16046_r18, vig_16046_r20, vig_16046_r19, vig_16046_r21, vig_16046_r38, vig_16046_r41"
+original_gate,B3 with verify,127094,0.0,8,False,A required span is missing from cited text.,"vig_16347_r14, vig_16347_r18, vig_16347_r19, vig_16347_r23, vig_16347_r25, vig_16347_r26, vig_16347_r28, vig_16347_r29, vig_16347_r32, vig_16347_r33, vig_16347_r36, vig_16347_r35, vig_16347_r38, vig_16347_r39, vig_16347_r42, vig_16347_r41"
+original_gate,B3 with verify,128686,0.64,Quốc kỳ Anh,True,Answer appears in the cited text.,"vig_16533_c03, vig_16533_r23"
+original_gate,B3 with verify,129883,0.0,"12 km phía tây bắc thị trấn Hinatuan, đảo Mindanao, phía nam Philippines",True,Answer appears in the cited text.,"vig_16650_r22, vig_16650_r23"
+original_gate,B3 with verify,130064,0.8571428571428571,Altônia,True,Answer appears in the cited text.,"vig_16666_r01, vig_16666_r04"
+original_gate,B3 with verify,130531,0.0,<ABSTAIN>,,No answer.,
+original_gate,B3 with verify,130537,0.0,<ABSTAIN>,,No answer.,
+original_gate,B3 with verify,132238,0.6792452830188679,"Bình Thuận, Ninh Thuận, Bến Tre",True,Answer appears in the cited text.,vig_16872_c03
+original_gate,B3 with verify,139156,1.0,tiêu cực,False,A required span is missing from cited text.,vig_17543_r09
+original_gate,B3 with verify,143105,0.0,<ABSTAIN>,,No answer.,
+original_gate,B3 with verify,146081,0.5,38 môn,True,Answer appears in the cited text.,"vig_18174_r04, vig_18174_r05"
+original_gate,B3 with verify,147131,1.0,Bài thi ngắn,True,Answer appears in the cited text.,"vig_18277_r03, vig_18277_c01"
+original_gate,B3 with verify,147135,0.6666666666666666,Thi đấu đồng đội,True,Answer appears in the cited text.,vig_18277_r03
+original_gate,B3 with verify,148803,0.0,<ABSTAIN>,,No answer.,
+original_gate,B3 with verify,149170,1.0,Bulacan,True,Answer appears in the cited text.,vig_18496_r05
+original_gate,B3 with verify,150570,1.0,2014/Nga,True,Answer appears in the cited text.,vig_18643_r03
+original_gate,B3 with verify,15325,1.0,tăng,True,Answer appears in the cited text.,"vig_1475_r01, vig_1475_r02"
+original_gate,B3 with verify,154802,1.0,94 điểm,True,Answer appears in the cited text.,"vig_19138_r06, vig_19138_r08"
+original_gate,B3 with verify,163023,0.0,<ABSTAIN>,,No answer.,
+original_gate,B3 with verify,16611,0.0,<ABSTAIN>,,No answer.,
+original_gate,B3 with verify,4209,1.0,5,False,A required span is missing from cited text.,"vig_402_r15, vig_402_r30, vig_402_r33, vig_402_r50, vig_402_r51"
+original_gate,B3 with verify,43348,1.0,số âm,False,A required span is missing from cited text.,vig_4382_r07
+original_gate,B3 with verify,44192,1.0,"Chỉ số tổng thể, Nền kinh tế, Chất lượng cuộc sống, Thu nhập tiêu chuẩn, Chứng khoán, Lao động",True,Answer appears in the cited text.,vig_4467_c01
+original_gate,B3 with verify,49109,0.0,<ABSTAIN>,,No answer.,
+original_gate,B3 with verify,52072,0.6666666666666666,26 °C,False,A required span is missing from cited text.,vig_5349_r04
+original_gate,B3 with verify,54101,0.0,<ABSTAIN>,,No answer.,
+original_gate,B3 with verify,57259,1.0,23° - 26°C,True,Answer appears in the cited text.,vig_5988_r04
+original_gate,B3 with verify,5765,0.0,<ABSTAIN>,,No answer.,
+original_gate,B3 with verify,60170,0.6666666666666666,18 °C,False,A required span is missing from cited text.,vig_6355_r05
+original_gate,B3 with verify,62148,1.0,2,True,Answer appears in the cited text.,"vig_6590_r04, vig_6590_r05"
+original_gate,B3 with verify,6269,1.0,vuông,True,Answer appears in the cited text.,vig_601_c01
+original_gate,B3 with verify,63799,0.0,"Phạm Thu Hà, Quốc Trung, Mỹ Tâm, Tùng Dương, Hương Trâm",True,Each answer item appears in cited text.,vig_6755_r41
+original_gate,B3 with verify,66171,1.0,2030,True,Answer appears in the cited text.,"vig_6996_r02, vig_6996_r08"
+original_gate,B3 with verify,66173,0.0,<ABSTAIN>,,No answer.,
+original_gate,B3 with verify,68927,1.0,3,False,A required span is missing from cited text.,"vig_7288_r12, vig_7288_r11, vig_7288_r14"
+original_gate,B3 with verify,72810,1.0,7,False,A required span is missing from cited text.,"vig_7720_r05, vig_7720_r06"
+original_gate,B3 with verify,74069,0.7405247813411079,"Các cuộc xung đột, các hình thái thời tiết cực đoan, cú sốc kinh tế và tình trạng bất bình đẳng tiếp tục gia tăng trên thế giới, Giá lương thực, nhiên liệu và phân bón tăng cao do tác động của cuộc xung đột ở Ukraine",True,Answer appears in the cited text.,"vig_7873_r25, vig_7873_r26"
+original_gate,B3 with verify,78120,1.0,8,False,A required span is missing from cited text.,"vig_8345_r06, vig_8345_r05, vig_8345_r07, vig_8345_r10, vig_8345_r14, vig_8345_r16, vig_8345_r18, vig_8345_r19"
+original_gate,B3 with verify,79661,0.0,<ABSTAIN>,,No answer.,
+original_gate,B3 with verify,79662,0.5925925925925926,theo năm,True,Answer appears in the cited text.,"vig_8513_r56, vig_8513_r60, vig_8513_r64, vig_8513_r75, vig_8513_r76"
+original_gate,B3 with verify,81071,0.7676767676767676,"Thêm 23 tỉnh, thành chuyển đổi mã vùng",True,Answer appears in the cited text.,vig_8655_r03
+original_gate,B3 with verify,82867,0.7333333333333333,thời kỳ dân số vàng,True,Answer appears in the cited text.,"vig_8855_r07, vig_8855_r15"
+original_gate,B3 with verify,90617,0.6942148760330579,SỐ NGƯỜI CÁCH LY TẠI VIỆT NAM QUA CÁC NGÀY (từ ngày 17/3 đến hết ngày 1/5/2020),False,A required span is missing from cited text.,"vig_12479_r03, vig_12479_r04, vig_12479_r06, vig_12479_r05"
+original_gate,B3 with verify,92057,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 baseline,112624,0.875,1595214,True,All data operands appear in the cited text.,"vig_14886_r03, vig_14886_r06, vig_14886_r07"
+fresh_validation,B3 baseline,113052,1.0,0 ca,True,Answer appears in the cited text.,vig_14932_r13
+fresh_validation,B3 baseline,128105,0.0,"Ủy viên Bộ Chính trị (Khóa II, IV), Bí thư Trung ương Đảng (Khóa II, III), Ủy viên Trung ương Đảng (Khóa I, II, III, IV, V), Trưởng Ban Tổ chức Trung ương (1948-1956 và 1973-1976), Thường trực Ban Bí thư, Giám đốc đầu tiên của Trường Đảng Trung ương Nguyễn Ai Quốc (1949-1956)",True,Each answer item appears in cited text.,"vig_16467_r04, vig_16467_r24, vig_16467_r26"
+fresh_validation,B3 baseline,13560,1.0,màu xanh lam,True,Answer appears in the cited text.,vig_1302_c01
+fresh_validation,B3 baseline,145213,0.0,23 người chết,True,All data operands appear in the cited text.,"vig_18087_r10, vig_18087_r05"
+fresh_validation,B3 baseline,146761,0.0,hai đội bóng,True,Answer appears in the cited text.,vig_18239_c01
+fresh_validation,B3 baseline,146762,0.8095238095238095,huấn luyện viên thành công nhất của xứ sở sương mù,True,Answer appears in the cited text.,vig_18239_r03
+fresh_validation,B3 baseline,150708,1.0,84,True,Answer appears in the cited text.,vig_18657_r04
+fresh_validation,B3 baseline,151818,0.0,KHÔNG THỊ HẰNG,True,Answer appears in the cited text.,"vig_18784_r05, vig_18784_r15"
+fresh_validation,B3 baseline,151820,0.0,TIỀN ĐẠO,True,Answer appears in the cited text.,"vig_18784_r37, vig_18784_r38"
+fresh_validation,B3 baseline,152585,1.0,39,True,Answer appears in the cited text.,"vig_18882_r07, vig_18882_r09"
+fresh_validation,B3 baseline,152591,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 baseline,154933,1.0,St Petersburg,True,Answer appears in the cited text.,vig_19152_c01
+fresh_validation,B3 baseline,160837,1.0,"Kinh tế, Vật lý, Hóa học, Y sinh, Hòa bình, Văn học",True,Answer appears in the cited text.,"vig_19766_r02, vig_19766_r03, vig_19766_r20, vig_19766_r21, vig_19766_r46, vig_19766_r47"
+fresh_validation,B3 baseline,16188,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 baseline,165706,0.9076923076923077,"LÊ QUÝ ĐÔN - HÀ ĐỒNG, NGUYỄN GIA THIỀU, NGUYỄN THỊ MINH KHAI",True,Each answer item appears in cited text.,"vig_20293_r09, vig_20293_r10"
+fresh_validation,B3 baseline,20618,1.0,5%/năm,True,Answer appears in the cited text.,vig_2012_r02
+fresh_validation,B3 baseline,20625,0.5714285714285714,"5% và 9-9,5%",False,A required span is missing from cited text.,"vig_2012_r02, vig_2012_r20"
+fresh_validation,B3 baseline,25786,1.0,5,True,All data operands appear in the cited text.,"vig_2554_r02, vig_2554_r06, vig_2554_r07, vig_2554_r11, vig_2554_r14, vig_2554_r15"
+fresh_validation,B3 baseline,2729,0.0,trái phiếu của Trung Quốc,True,Answer appears in the cited text.,vig_261_c01
+fresh_validation,B3 baseline,2733,0.6923076923076923,màu sắc tươi sáng,True,Answer appears in the cited text.,"vig_261_c01, vig_261_r16"
+fresh_validation,B3 baseline,31159,0.5168539325842697,"Tên ngân hàng thụ hưởng, Số tài khoản thụ hưởng, Số tiền giao dịch",True,Answer appears in the cited text.,"vig_3142_r06, vig_3142_r07, vig_3142_r08"
+fresh_validation,B3 baseline,31164,0.0,trước khi nhấn chuyển,True,Answer appears in the cited text.,vig_3142_r11
+fresh_validation,B3 baseline,31166,1.0,2,True,Answer appears in the cited text.,"vig_3142_r19, vig_3142_r21, vig_3142_r23"
+fresh_validation,B3 baseline,3294,0.0,"lãi suất cơ bản (đơn vị: %). Các nhãn trên trục tung là 8%, 6%, 4%, 2%, 0%.",True,Answer appears in the cited text.,vig_315_c01
+fresh_validation,B3 baseline,36976,0.6703296703296703,"Trung Quốc tăng trưởng GDP khớp với dự báo trong 15 quý liên tiếp, GDP CỦA MỸ – Thay đổi theo từng năm",True,Answer appears in the cited text.,"vig_3733_r01, vig_3733_r08"
+fresh_validation,B3 baseline,37812,0.9411764705882353,triệu lượt người,True,Answer appears in the cited text.,vig_3814_r07
+fresh_validation,B3 baseline,37813,0.0,dương,False,A required span is missing from cited text.,vig_3814_r20
+fresh_validation,B3 baseline,45350,1.0,"Galaxy/Dove, Ferrero Rocher, Nestle Wafer, Hershey's Kisses, M&M's, Cadbury, Le Conte, Co Co, Snickers, Meiji",True,Each answer item appears in cited text.,vig_4582_r14
+fresh_validation,B3 baseline,45351,1.0,"4,1",True,All data operands appear in the cited text.,"vig_4582_r10, vig_4582_r11"
+fresh_validation,B3 baseline,46352,0.0,"2.116,7 tỷ nhân dân tệ",True,All data operands appear in the cited text.,"vig_4681_r06, vig_4681_r04"
+fresh_validation,B3 baseline,53062,1.0,17° - 24°C,True,Answer appears in the cited text.,vig_5472_c01
+fresh_validation,B3 baseline,53577,1.0,Đông Bắc Bộ,True,Answer appears in the cited text.,vig_5535_c01
+fresh_validation,B3 baseline,53580,0.8888888888888888,12° - 19°C,True,Answer appears in the cited text.,vig_5535_c01
+fresh_validation,B3 baseline,54993,0.0,"20, 20, 20",True,Each answer item appears in cited text.,vig_5707_c01
+fresh_validation,B3 baseline,54996,0.0,<ABSTAIN>,,No answer.,vig_5707_c01
+fresh_validation,B3 baseline,58688,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 baseline,64923,1.0,Nhà sản xuất của năm,True,Answer appears in the cited text.,vig_6871_r52
+fresh_validation,B3 baseline,64924,1.0,Thể thao & Văn hóa,True,Answer appears in the cited text.,"vig_6871_r04, vig_6871_r05"
+fresh_validation,B3 baseline,64932,1.0,8,True,All data operands appear in the cited text.,"vig_6871_r13, vig_6871_r14, vig_6871_r15, vig_6871_r16, vig_6871_r09, vig_6871_r10, vig_6871_r11, vig_6871_r12"
+fresh_validation,B3 baseline,64966,1.0,Lần 13 - 2018,True,Answer appears in the cited text.,"vig_6875_r22, vig_6875_r12, vig_6875_c01"
+fresh_validation,B3 baseline,64967,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 baseline,64968,0.0,13 mùa giải,True,Answer appears in the cited text.,"vig_6875_r02, vig_6875_r07, vig_6875_r11, vig_6875_r12"
+fresh_validation,B3 baseline,65700,0.0,21 lần,False,A required span is missing from cited text.,"vig_6950_r01, vig_6950_r02, vig_6950_r04, vig_6950_r05"
+fresh_validation,B3 baseline,75838,0.6666666666666666,"Bánh nướng, bánh dẻo",True,Answer appears in the cited text.,vig_8087_r05
+fresh_validation,B3 baseline,79725,1.0,90%,True,Answer appears in the cited text.,vig_8519_r04
+fresh_validation,B3 baseline,80477,1.0,7,True,Answer appears in the cited text.,vig_8596_c01
+fresh_validation,B3 baseline,81186,1.0,"Trung tâm Đăng kiểm 29.01S, Trung tâm Đăng kiểm 29.02V",True,Each answer item appears in cited text.,"vig_8667_r05, vig_8667_r06"
+fresh_validation,B3 baseline,83261,0.6666666666666666,20/3/2017,True,Answer appears in the cited text.,"vig_8893_r04, vig_8893_r03"
+fresh_validation,B3 baseline,91546,0.6666666666666666,408.734 người,False,A required span is missing from cited text.,vig_12574_r11
+fresh_validation,B3 with verify,112624,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 with verify,113052,1.0,0 ca,True,Answer appears in the cited text.,vig_14932_r13
+fresh_validation,B3 with verify,128105,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 with verify,13560,0.8,Xanh lam,True,Answer appears in the cited text.,vig_1302_c01
+fresh_validation,B3 with verify,145213,1.0,4.134,True,Answer appears in the cited text.,"vig_18087_r38, vig_18087_r43"
+fresh_validation,B3 with verify,146761,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 with verify,146762,0.5964912280701754,Sir Alex Ferguson được coi là huấn luyện viên thành công nhất của xứ sở sương mù,True,Answer appears in the cited text.,vig_18239_r03
+fresh_validation,B3 with verify,150708,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 with verify,151818,0.5185185185185185,KHỔNG THỊ HẰNG,True,Answer appears in the cited text.,"vig_18784_r15, vig_18784_r17"
+fresh_validation,B3 with verify,151820,0.0,TIỀN ĐẠO,True,Answer appears in the cited text.,"vig_18784_r37, vig_18784_r38"
+fresh_validation,B3 with verify,152585,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 with verify,152591,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 with verify,154933,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 with verify,160837,1.0,"Kinh tế, Vật lý, Hóa học, Y sinh, Hòa bình, Văn học",True,Answer appears in the cited text.,"vig_19766_r02, vig_19766_r03, vig_19766_r20, vig_19766_r21, vig_19766_r46, vig_19766_r47"
+fresh_validation,B3 with verify,16188,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 with verify,165706,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 with verify,20618,1.0,5%/năm,True,Answer appears in the cited text.,vig_2012_r02
+fresh_validation,B3 with verify,20625,0.5714285714285714,"5% và 9-9,5%",False,A required span is missing from cited text.,"vig_2012_r02, vig_2012_r10, vig_2012_r12, vig_2012_r18, vig_2012_r20"
+fresh_validation,B3 with verify,25786,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 with verify,2729,0.0,Việc nói lỏng các quy định trái phiếu của Trung Quốc,True,Answer appears in the cited text.,vig_261_c02
+fresh_validation,B3 with verify,2733,0.6923076923076923,màu sắc tươi sáng,True,Answer appears in the cited text.,vig_261_c01
+fresh_validation,B3 with verify,31159,0.5168539325842697,"Tên ngân hàng thụ hưởng, Số tài khoản thụ hưởng, Số tiền giao dịch",True,Answer appears in the cited text.,"vig_3142_r06, vig_3142_r07, vig_3142_r08"
+fresh_validation,B3 with verify,31164,0.0,trước khi nhấn chuyển,True,Answer appears in the cited text.,vig_3142_r11
+fresh_validation,B3 with verify,31166,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 with verify,3294,0.0,"Lãi suất repo, các nhãn 0%, 2%, 4%, 6%, 8%",False,A required span is missing from cited text.,vig_315_c01
+fresh_validation,B3 with verify,36976,0.6703296703296703,"Trung Quốc tăng trưởng GDP khớp với dự báo trong 15 quý liên tiếp, GDP CỦA MỸ – Thay đổi theo từng năm",True,Answer appears in the cited text.,"vig_3733_r01, vig_3733_r08"
+fresh_validation,B3 with verify,37812,0.9411764705882353,triệu lượt người,True,Answer appears in the cited text.,vig_3814_r07
+fresh_validation,B3 with verify,37813,0.0,dương,False,A required span is missing from cited text.,vig_3814_r20
+fresh_validation,B3 with verify,45350,1.0,"Galaxy/Dove, Ferrero Rocher, Nestle Wafer, Hershey's Kisses, M&M's, Cadbury, Le Conte, Co Co, Snickers, Meiji",True,Each answer item appears in cited text.,vig_4582_r14
+fresh_validation,B3 with verify,45351,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 with verify,46352,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 with verify,53062,1.0,17° - 24°C,True,Answer appears in the cited text.,vig_5472_c01
+fresh_validation,B3 with verify,53577,1.0,Đông Bắc Bộ,True,Answer appears in the cited text.,vig_5535_c01
+fresh_validation,B3 with verify,53580,0.8888888888888888,12° - 19°C,True,Answer appears in the cited text.,vig_5535_c01
+fresh_validation,B3 with verify,54993,0.0,"20, 20, 20",True,Each answer item appears in cited text.,vig_5707_c01
+fresh_validation,B3 with verify,54996,1.0,Tây Bắc Bộ,True,Answer appears in the cited text.,vig_5707_c01
+fresh_validation,B3 with verify,58688,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 with verify,64923,1.0,Nhà sản xuất của năm,True,Answer appears in the cited text.,vig_6871_r52
+fresh_validation,B3 with verify,64924,1.0,Thể thao & Văn hóa,True,Answer appears in the cited text.,"vig_6871_r04, vig_6871_r05"
+fresh_validation,B3 with verify,64932,1.0,8,True,Answer appears in the cited text.,"vig_6871_r13, vig_6871_r14, vig_6871_r15, vig_6871_r16, vig_6871_r09, vig_6871_r10, vig_6871_r11, vig_6871_r12"
+fresh_validation,B3 with verify,64966,1.0,lần 13 - 2018,True,Answer appears in the cited text.,"vig_6875_r22, vig_6875_r12"
+fresh_validation,B3 with verify,64967,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 with verify,64968,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 with verify,65700,0.0,21,True,All data operands appear in the cited text.,vig_6950_r02
+fresh_validation,B3 with verify,75838,1.0,Bánh nướng,True,Answer appears in the cited text.,vig_8087_r05
+fresh_validation,B3 with verify,79725,1.0,90%,True,Answer appears in the cited text.,vig_8519_r04
+fresh_validation,B3 with verify,80477,0.0,<ABSTAIN>,,No answer.,
+fresh_validation,B3 with verify,81186,1.0,"Trung tâm Đăng kiểm 29.01S, Trung tâm Đăng kiểm 29.02V",True,Each answer item appears in cited text.,"vig_8667_r05, vig_8667_r06"
+fresh_validation,B3 with verify,83261,0.6666666666666666,20/3/2017,True,Answer appears in the cited text.,vig_8893_r04
+fresh_validation,B3 with verify,91546,0.5833333333333334,408.734,True,Answer appears in the cited text.,vig_12574_r11
