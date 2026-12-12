@@ -10,7 +10,8 @@
     "build": "vite build artifact",
     "preview": "vite preview artifact",
     "export": "py -3.13 -m src.app.export_artifact",
-    "test": "py -3.13 -m pytest src/app -q"
+    "test": "py -3.13 -m pytest src/app -q",
+    "gpu-check": "py -3.13 -m src.app.gpu_check"
   },
   "devDependencies": {
     "concurrently": "9.1.2",

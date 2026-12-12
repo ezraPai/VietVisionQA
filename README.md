@@ -52,6 +52,8 @@ On a machine with an NVIDIA GPU (about 10 GB VRAM, CUDA PyTorch, `pip install -r
 VVQA_CROP_MODEL_DIR=/path/to/Qwen3-VL-4B-Instruct VVQA_GPU=0 npm run dev
 ```
 
+Check the GPU path first with `npm run gpu-check` (or `py -3.13 -m src.app.gpu_check`). It reads `.env` like the server, checks CUDA torch, torchvision, transformers and the checkpoint folder, then loads the model through the backend and reads one generated image. Each failure names the fix. `--skip-load` stops before loading the model. It makes no OpenRouter calls.
+
 One FP16 model loads on first use (30–60 s) and serves both `crop_and_ask` inside B3 and perception for uploads without evidence (images `perc_v1`, PDFs `perc_v2` with the text layer, 1–2 min a page). GPU calls run one at a time. Uploads are kept in `data/raw/uploads/` so the crop tool can reopen them; new evidence goes to `cache/evidence/`. Crops share the perception output cap (2048 tokens) instead of the evaluation's 128.
 
 Refresh the cached examples and the published page:
