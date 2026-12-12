@@ -1,7 +1,13 @@
 # CUDA-enabled PyTorch is provided by the Kaggle GPU image.
+# On your own machine, install torch and torchvision from the PyTorch index for your CUDA version
+# before this file, for example:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+# A plain `pip install torchvision` from PyPI can replace a CUDA torch with a CPU build.
 accelerate>=1.0,<2
 httpx>=0.28,<1
 jsonschema>=4.18,<5
 Pillow>=10.1
 PyMuPDF>=1.24,<2
+# Qwen3-VL's processor needs torchvision (Kaggle ships it; a local install often lacks it).
+torchvision
 transformers>=4.57.1,<6

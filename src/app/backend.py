@@ -19,13 +19,18 @@ Env (read at call time):
   VVQA_BUDGET_USD      OpenRouter spend cap for this process (default 2.0)
   VVQA_CROP_MODEL_DIR  Qwen3-VL-4B-Instruct checkpoint folder (with config.json); turns the GPU parts on
   VVQA_GPU             CUDA device index (default 0)
+  USE_HUB_KERNELS      set to NO here unless already set: transformers 5 otherwise loads Hub kernels
+                       (Liger) that import Triton, which Windows lacks, and Qwen fails on its first call
 """
 from __future__ import annotations
+
+import os
+
+os.environ.setdefault("USE_HUB_KERNELS", "NO")  # before anything imports transformers
 
 import hashlib
 import itertools
 import json
-import os
 import re
 import tempfile
 import threading

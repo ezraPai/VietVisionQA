@@ -163,6 +163,10 @@ def make_server(port: int = 8765) -> ThreadingHTTPServer:
 
 
 def main() -> int:
+    try:  # .env first, so VVQA_CROP_MODEL_DIR and friends there count from the start (set variables win)
+        be.load_env()
+    except be.MissingKeyError:
+        pass  # questions report no_api_key; uploads with cached evidence still work
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=int(os.environ.get("VVQA_API_PORT", "8765")))
     args = ap.parse_args()
