@@ -1,6 +1,6 @@
 # T-027 perception evidence review
 
-**Use `perc_v2` for B3 in T-029.** The review below explains the quality trade-offs. The first validated cache export covers 10 of 81 evaluation images. The remaining 71 are pending.
+**Use `perc_v2` for B3 in T-029.** The review below explains the quality trade-offs. The combined validation cache covers 35 of 81 evaluation images. The remaining 46 are pending.
 
 ## Review
 
@@ -40,10 +40,12 @@ The revised B3 run changes the evidence version as well as the B3 pipeline. Reco
 
 | Set | Valid `perc_v2` | Required | Remaining |
 | --- | ---: | ---: | ---: |
-| T-021 original gate | 7 | 46 | 39 |
-| T-028 fresh validation | 3 | 35 | 32 |
-| Total | 10 | 81 | 71 |
+| T-021 original gate | 23 | 46 | 23 |
+| T-028 fresh validation | 12 | 35 | 23 |
+| Total | 35 | 81 | 46 |
 
-The verification checked the image IDs, pinned source URLs, dimensions, region bounds, prompt version, and generation settings. The export logged one CUDA out-of-memory attempt for `vig_1302`.
+The second export added 25 records to the 10 previously imported records. Its generation settings match the first export. Verification checked the pinned source URLs, image dimensions, region bounds, and prompt version.
+
+The combined log records six CUDA out-of-memory attempts across five images. A later attempt recovered `vig_1302`. Four images with logged GPU memory failures are still pending: `vig_16707`, `vig_18174`, `vig_18784`, and `vig_19138`.
 
 [Coverage and missing IDs](coverage.json) · [Generation settings](generation_settings.json) · [Batch failure log](evidence_cache_failures.jsonl)
