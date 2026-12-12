@@ -67,7 +67,7 @@ Fill in names here: A = ______, B = ______.
 | T-036 | Results table broken down by question type | A | T-030 | Sat 12 | todo | One table for the report: B1/B2/B3 × type |
 | T-037 | Error analysis: 20 failures, labelled perception vs reasoning (E-15 lite) | A | T-030 | Sat 12 | todo | Table + 3 illustrated examples for the report |
 | T-038 | Full 1,374-QA run — optional | A | T-030 | Sat 12 | todo | Full-set numbers, or `cut` |
-| T-040 | Gradio app: upload image/PDF + question → answer + bbox overlay (C10) | B | T-016, T-018 | Fri 11 | todo | Runs locally on 3 examples |
+| T-040 | Gradio app: upload image/PDF + question → answer + bbox overlay (C10) | B | T-016, T-018 | Fri 11 | doing | Runs locally on 3 examples |
 | T-041 | Trace panel: plan → evidence → crops → calculation | B | T-040 | Fri 11 | todo | Trace visible for a numeric question |
 | T-042 | B1 vs B3 comparison toggle | B | T-040 | Sat 12 | todo | Same question shows both answers side by side |
 | T-043 | Collect D4 (10–15 photos), D5 (3–5 PDFs), 2–3 multi-image examples; cache 5–6 demo outputs | B | T-040 | Sat 12 | todo | Files in `data/demo/`; cached outputs load instantly in the app |
