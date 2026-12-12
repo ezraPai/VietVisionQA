@@ -1,0 +1,197 @@
+{
+ "example_id": "demo_lookup",
+ "title": "Tra cứu thời kỳ dân số (ảnh)",
+ "question": "việt nam đang ở thời kỳ dân số như thế nào, dân số vàng hay mức sinh thay thế?",
+ "image_ids": [
+  "vig_8855"
+ ],
+ "kind": "image",
+ "results": {
+  "B3": {
+   "record": {
+    "qid": "demo_q04",
+    "question": "việt nam đang ở thời kỳ dân số như thế nào, dân số vàng hay mức sinh thay thế?",
+    "gold": [],
+    "image_ids": [
+     "vig_8855"
+    ],
+    "prompt_versions": {
+     "plan": "plan_v1",
+     "reason": "reason_v2",
+     "perception": "perc_v1"
+    },
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 8192
+    },
+    "plan": {
+     "type": "extractive",
+     "images_needed": [
+      "vig_8855"
+     ],
+     "targets": [
+      "Việt Nam",
+      "thời kỳ dân số",
+      "dân số vàng",
+      "mức sinh thay thế"
+     ],
+     "operations": [
+      "lookup"
+     ],
+     "answer_type": "text",
+     "unit": null,
+     "answerable": true
+    },
+    "plan_error": null,
+    "pred_raw": "dân số vàng",
+    "pred": "dân số vàng",
+    "cited_regions": [
+     "vig_8855_r07",
+     "vig_8855_r15"
+    ],
+    "dropped_citations": [],
+    "tool_calls": [],
+    "n_rounds": 0,
+    "abstained": false,
+    "error": null,
+    "usage": {
+     "plan": {
+      "latency_s": 2.547,
+      "tokens_in": 253,
+      "tokens_out": 507,
+      "reasoning_tokens": 430,
+      "cost_usd": 0.0006843,
+      "n_calls": 1,
+      "providers": [
+       "Fireworks"
+      ]
+     },
+     "reason": {
+      "latency_s": 1.563,
+      "tokens_in": 4270,
+      "tokens_out": 300,
+      "reasoning_tokens": 266,
+      "cost_usd": 0.001641,
+      "n_calls": 1,
+      "providers": [
+       "Fireworks"
+      ]
+     },
+     "total": {
+      "latency_s": 4.11,
+      "tokens_in": 4523,
+      "tokens_out": 807,
+      "reasoning_tokens": 696,
+      "cost_usd": 0.002325,
+      "n_calls": 2,
+      "providers": [
+       "Fireworks",
+       "Fireworks"
+      ]
+     }
+    },
+    "latency_s": 4.11,
+    "wall_s": 4.186,
+    "system": "B3"
+   },
+   "trace": {
+    "qid": "demo_q04",
+    "calls": [
+     {
+      "stage": "plan",
+      "messages": [
+       {
+        "role": "system",
+        "content": "You plan how to answer a question about a Vietnamese infographic. You never see the image; a vision model reads it later. Return one JSON object with these fields:\n- type: one of extractive, numeric_lookup, numeric_aggregation, comparison, counting, multi_hop, yes_no\n- images_needed: the image IDs needed (at least one, taken from the list given)\n- targets: the entities, labels, years and quantities to look up, in Vietnamese as written in the question\n- operations: the steps in order; each is one of lookup, filter, count, sum, difference, ratio, percent_change, average, argmax_argmin, compare, sort, round, other\n- answer_type: one of text, number, date, yes_no, list\n- unit: the unit of the answer as a string, or null when none applies\n- answerable: false only when no infographic could answer the question\nReturn only the JSON object."
+       },
+       {
+        "role": "user",
+        "content": "Image IDs: [\"vig_8855\"]\nQuestion: việt nam đang ở thời kỳ dân số như thế nào, dân số vàng hay mức sinh thay thế?"
+       },
+       {
+        "role": "assistant",
+        "content": "{\n\"type\": \"extractive\",\n\"images_needed\": [\"vig_8855\"],\n\"targets\": [\"Việt Nam\", \"thời kỳ dân số\", \"dân số vàng\", \"mức sinh thay thế\"],\n\"operations\": [\"lookup\"],\n\"answer_type\": \"text\",\n\"unit\": null,\n\"answerable\": true\n}"
+       }
+      ]
+     },
+     {
+      "stage": "reason",
+      "messages": [
+       {
+        "role": "system",
+        "content": "You answer a question about a Vietnamese infographic using only the evidence below, produced by a vision model. You cannot see the image.\n\nHow to read the evidence:\n- Each image has an image_id, its size in pixels, and a summary.\n- Each region is shown as \"[region_id] kind bbox=[x0, y0, x1, y1]\" followed by its text. bbox is in pixels of that image.\n- \"matches: ...\" after a region header lists the plan targets that region seems to contain.\n- Vietnamese numbers use \".\" for thousands and \",\" for decimals. A number may be followed by its plain value, for example \"1.234 (=1234)\" or \"36,15 (=36.15)\". Always use the plain value inside calculate.\n\nRules:\n- Use the calculate tool for every arithmetic step; never compute in your head.\n- If a value you need is missing from the evidence or looks unreliable, call crop_and_ask with the image_id, a bbox [x0, y0, x1, y1] in pixels of that image covering the region that likely contains it, and a short question in Vietnamese. Try it at most once per missing value.\n- If crop_and_ask returns an error, do not call it again for that value. Answer from the evidence you already have: pick the most plausible candidate and cite the regions it comes from. Reply <ABSTAIN> only when nothing in the evidence relates to the question.\n- If the evidence cannot answer the question, reply with exactly <ABSTAIN> on the first line.\n- Decide quickly. Once you have the values you need, give the final answer.\n\nFinal answer format:\n- The first line is the answer and nothing else: the shortest span or value that answers the question, copied from the evidence with its diacritics. Do not restate the question, do not explain, do not use markdown.\n- A number goes with its unit if the question asks for one (for example \"59.000 tấn\"); a value computed with calculate is written as plain digits.\n- Several items go on one line in the order the evidence shows them, separated by \", \".\n- The second line is \"cited_regions: [...]\" listing the region IDs you used (from the evidence or from crop_and_ask results).\n\nEvidence:\nimage_id: vig_8855 (1582x1822 px)\nsummary: Infographic showing Vietnam's demographic achievements from 1961 to 2016, highlighting stable replacement fertility rate, population growth trends, and the country's current demographic transition phase with 63 million people aged 60+ out of 93 million. The chart indicates a declining growth rate and a projected population of 100 million by 2026. Infographic showing Vietnam's demographic trends, including family size, population growth, aging population, and the 'demographic dividend' period. Key data: 6.81 children per family, 63 million working-age people (over 93 million total), population growth rate declining, and average age rising from 40 to 73.3 years, with global average at 71 years. Infographic showing demographic trends in Vietnam, including population growth rates, average age, and maternal/child health statistics. Key data: average age increased by 33.3 years, population growth rate declined, and the percentage of mothers and children with pre-natal care rose from 1.5% to 15% and 6% to 30% respectively.\n[vig_8855_r01] title bbox=[24, 38, 1313, 111] matches: Việt Nam\nViệt Nam đạt nhiều thành tựu quan trọng về dân số\n[vig_8855_r02] text bbox=[24, 111, 1357, 275] matches: Việt Nam\nCông tác dân số - kế hoạch hóa gia đình, chăm sóc sức khỏe sinh sản đạt được những thành tựu quan trọng trong 55 năm qua (1961-2016); trong đó thành tựu nổi bật của Việt Nam là một trong số ít các quốc gia trên thế giới thực hiện thành công các Mục tiêu Phát triển thiên niên kỷ vào năm 2015.\n[vig_8855_r03] chart bbox=[24, 315, 1530, 992]\n\n[vig_8855_r04] figure bbox=[163, 396, 411, 666] matches: mức sinh thay thế\nSố con/gia đình\n6,81 (=6.81)\nDuy trì ổn định mức sinh thay thế\n[vig_8855_r05] text bbox=[182, 414, 348, 444]\nSo con/gia đình\n[vig_8855_r06] figure bbox=[475, 437, 664, 666]\n2,1 (=2.1)\n[vig_8855_r07] figure bbox=[819, 437, 1389, 666] matches: Việt Nam, thời kỳ dân số, dân số vàng\n63\ntriệu\nngười trong độ tuổi lao động\ntrên 93 triệu người\nViệt Nam đang ở thời kỳ dân số vàng\n[vig_8855_r08] text bbox=[182, 444, 348, 474]\n6,81 (=6.81)\n[vig_8855_r09] text bbox=[535, 444, 570, 474]\n2,1 (=2.1)\n[vig_8855_r10] text bbox=[1028, 498, 1383, 540]\nngười trong độ tuổi lao động\n[vig_8855_r11] text bbox=[1168, 540, 1383, 563]\ntrên 93 triệu người\n[vig_8855_r12] text bbox=[894, 543, 973, 590]\n63\n[vig_8855_r13] text bbox=[894, 590, 973, 613]\ntriệu\n[vig_8855_r14] text bbox=[182, 640, 691, 672] matches: mức sinh thay thế\nDuy trì ổn định mức sinh thay thế\n[vig_8855_r15] text bbox=[823, 640, 1383, 672] matches: Việt Nam, thời kỳ dân số, dân số vàng\nViệt Nam đang ở thời kỳ dân số vàng\n[vig_8855_r16] text bbox=[1432, 722, 1463, 742]\n100\n[vig_8855_r17] chart bbox=[163, 726, 1530, 992]\nMức tăng và tỷ lệ tăng dân số\nMức tăng (triệu người)\nTỷ lệ tăng\n1,17 (=1.17)\n1,12 (=1.12)\n1,06 (=1.06)\n87,86 (=87.86)\n1,08 (=1.08)\n90,27 (=90.27)\n91,7 (=91.7)\n93\n100\n[vig_8855_r18] text bbox=[475, 739, 522, 762]\n1,17 (=1.17)\n[vig_8855_r19] text bbox=[250, 749, 475, 789]\nMức tăng và\n[vig_8855_r20] text bbox=[201, 789, 475, 828]\ntỷ lệ tăng dân số\n[vig_8855_r21] chart bbox=[456, 828, 1530, 1176]\nMức tăng (triệu người)\nTỷ lệ tăng (%)\n82,39 (=82.39)\n1,12 (=1.12)\n85,11 (=85.11)\n1,06 (=1.06)\n87,86 (=87.86)\n1,08 (=1.08)\n90,27 (=90.27)\n1,07 (=1.07)\n91,7 (=91.7)\n1,01 (=1.01)\n93\n(dự báo)\n[vig_8855_r22] text bbox=[312, 861, 443, 891]\nMức tăng\n[vig_8855_r23] text bbox=[1289, 861, 1321, 881]\n93\n[vig_8855_r24] text bbox=[1210, 888, 1258, 911]\n91,7 (=91.7)\n[vig_8855_r25] text bbox=[312, 891, 443, 921]\n(triệu người)\n[vig_8855_r26] text bbox=[562, 891, 596, 911]\n1,12 (=1.12)\n[vig_8855_r27] text bbox=[1131, 911, 1179, 931]\n90,27 (=90.27)\n[vig_8855_r28] text bbox=[316, 941, 443, 971]\nTỷ lệ tăng\n[vig_8855_r29] text bbox=[1009, 961, 1044, 981]\n1,08 (=1.08)\n[vig_8855_r30] text bbox=[316, 971, 443, 1000]\n(%)\n[vig_8855_r31] text bbox=[913, 978, 973, 1000]\n87,86 (=87.86)\n[vig_8855_r32] text bbox=[772, 988, 807, 1007]\n1,06 (=1.06)\n[vig_8855_r33] text bbox=[1321, 988, 1353, 1007]\n1,07 (=1.07)\n[vig_8855_r34] text bbox=[1321, 1100, 1353, 1120]\n1,01 (=1.01)\n[vig_8855_r35] text bbox=[1416, 1150, 1495, 1174]\n(dự báo)\n[vig_8855_r36] figure bbox=[1198, 1196, 1419, 1402]\n73,3 (=73.3)\n71\n[vig_8855_r37] figure bbox=[59, 1242, 296, 1402]\n40\n48\n[vig_8855_r38] text bbox=[467, 1279, 720, 1309]\nTuổi thọ trung bình\n[vig_8855_r39] text bbox=[783, 1279, 1036, 1309]\nTuổi thọ trung bình\n[vig_8855_r40] text bbox=[467, 1309, 720, 1338] matches: Việt Nam\nngười Việt Nam\n[vig_8855_r41] text bbox=[783, 1309, 1036, 1338]\ndân số thế giới\n[vig_8855_r42] text bbox=[79, 1348, 127, 1378]\n40\n[vig_8855_r43] text bbox=[190, 1348, 237, 1378]\n48\n[vig_8855_r44] text bbox=[1210, 1348, 1266, 1378]\n73,3 (=73.3)\n[vig_8855_r45] text bbox=[1353, 1348, 1400, 1378]\n71\n[vig_8855_r46] text bbox=[470, 1355, 981, 1392]\nTuổi thọ trung bình tăng 33,3 (=33.3) tuổi\n[vig_8855_r47] text bbox=[475, 1424, 981, 1461]\nBà mẹ mang thai\nđược sàng lọc trước sinh\n[vig_8855_r48] text bbox=[929, 1424, 1012, 1461]\n1,5 (=1.5)\n[vig_8855_r49] text bbox=[1229, 1424, 1313, 1461]\n15\n[vig_8855_r50] text bbox=[475, 1484, 981, 1524]\nTrẻ sơ sinh\nđược sàng lọc sơ sinh\n[vig_8855_r51] text bbox=[929, 1484, 1012, 1524]\n6\n[vig_8855_r52] text bbox=[1229, 1484, 1313, 1524]\n30\n[vig_8855_r53] text bbox=[475, 1643, 981, 1680]\nTỷ lệ bà mẹ mang thai và trẻ sơ sinh được sàng lọc - %\n[vig_8855_r54] text bbox=[27, 1739, 791, 1769]\nNguồn: Tổng cục Dân số - Kế hoạch hóa gia đình (Bộ Y tế); TTXVN\n[vig_8855_r55] text bbox=[1348, 1739, 1561, 1799] matches: Việt Nam\n© TTXVN\nVietnam News Agency\n[vig_8855_r56] text bbox=[27, 1789, 248, 1819]\nhttp://infographics.vn"
+       },
+       {
+        "role": "user",
+        "content": "Question: việt nam đang ở thời kỳ dân số như thế nào, dân số vàng hay mức sinh thay thế?\nPlan: {\"type\": \"extractive\", \"images_needed\": [\"vig_8855\"], \"targets\": [\"Việt Nam\", \"thời kỳ dân số\", \"dân số vàng\", \"mức sinh thay thế\"], \"operations\": [\"lookup\"], \"answer_type\": \"text\", \"unit\": null, \"answerable\": true}"
+       },
+       {
+        "role": "assistant",
+        "content": "dân số vàng\ncited_regions: [\"vig_8855_r07\", \"vig_8855_r15\"]"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "B1": {
+   "record": {
+    "qid": "82867",
+    "system": "B1",
+    "question": "việt nam đang ở thời kỳ dân số như thế nào, dân số vàng hay mức sinh thay thế?",
+    "gold": [
+     "dân số vàng"
+    ],
+    "image_ids": [
+     "vig_8855"
+    ],
+    "plan": {},
+    "plan_error": null,
+    "pred_raw": "Việt Nam đang ở thời kỳ dân số vàng.",
+    "pred": "Việt Nam đang ở thời kỳ dân số vàng.",
+    "cited_regions": [],
+    "dropped_citations": [],
+    "tool_calls": [],
+    "n_rounds": 0,
+    "abstained": false,
+    "error": null,
+    "usage": {
+     "total": {
+      "latency_s": 3.454020713000318,
+      "tokens_in": 1612,
+      "tokens_out": 12,
+      "cost_usd": 0.0
+     }
+    },
+    "latency_s": 3.454020713000318
+   },
+   "trace": {
+    "qid": "82867",
+    "calls": [
+     {
+      "stage": "answer",
+      "messages": [
+       {
+        "role": "user",
+        "content": [
+         {
+          "type": "image",
+          "url": "https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/8855.jpg"
+         },
+         {
+          "type": "text",
+          "text": "Hãy trả lời câu hỏi dựa trên hình ảnh. Chỉ viết câu trả lời ngắn gọn, giữ đúng tên riêng, dấu tiếng Việt, số liệu và đơn vị cần thiết. Nếu không thể xác định câu trả lời từ hình ảnh, hãy trả lời đúng một chuỗi: <ABSTAIN>.\n\nCâu hỏi: việt nam đang ở thời kỳ dân số như thế nào, dân số vàng hay mức sinh thay thế?"
+         }
+        ]
+       },
+       {
+        "role": "assistant",
+        "content": "Việt Nam đang ở thời kỳ dân số vàng."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

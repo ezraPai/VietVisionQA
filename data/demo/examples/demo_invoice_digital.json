@@ -1,0 +1,136 @@
+{
+ "example_id": "demo_invoice_digital",
+ "title": "Hoá đơn PDF có text layer",
+ "question": "Tổng tiền thanh toán trên hoá đơn là bao nhiêu?",
+ "image_ids": [
+  "invoice-digital_p000"
+ ],
+ "kind": "pdf",
+ "results": {
+  "B3": {
+   "record": {
+    "qid": "demo_q05",
+    "question": "Tổng tiền thanh toán trên hoá đơn là bao nhiêu?",
+    "gold": [],
+    "image_ids": [
+     "invoice-digital_p000"
+    ],
+    "prompt_versions": {
+     "plan": "plan_v1",
+     "reason": "reason_v2",
+     "perception": "perc_v2"
+    },
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 8192
+    },
+    "plan": {
+     "type": "extractive",
+     "images_needed": [
+      "invoice-digital_p000"
+     ],
+     "targets": [
+      "Tổng tiền thanh toán"
+     ],
+     "operations": [
+      "lookup"
+     ],
+     "answer_type": "number",
+     "unit": "VND",
+     "answerable": true
+    },
+    "plan_error": null,
+    "pred_raw": "1.250.000 VND",
+    "pred": "1.250.000 VND",
+    "cited_regions": [
+     "invoice-digital_p000_r07",
+     "invoice-digital_p000_r08"
+    ],
+    "dropped_citations": [],
+    "tool_calls": [],
+    "n_rounds": 0,
+    "abstained": false,
+    "error": null,
+    "usage": {
+     "plan": {
+      "latency_s": 0.872,
+      "tokens_in": 246,
+      "tokens_out": 68,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0002726,
+      "n_calls": 1,
+      "providers": [
+       "DeepInfra"
+      ]
+     },
+     "reason": {
+      "latency_s": 1.259,
+      "tokens_in": 1870,
+      "tokens_out": 157,
+      "reasoning_tokens": 115,
+      "cost_usd": 0.0012804,
+      "n_calls": 1,
+      "providers": [
+       "DeepInfra"
+      ]
+     },
+     "total": {
+      "latency_s": 2.131,
+      "tokens_in": 2116,
+      "tokens_out": 225,
+      "reasoning_tokens": 115,
+      "cost_usd": 0.001553,
+      "n_calls": 2,
+      "providers": [
+       "DeepInfra",
+       "DeepInfra"
+      ]
+     }
+    },
+    "latency_s": 2.131,
+    "wall_s": 2.15,
+    "system": "B3"
+   },
+   "trace": {
+    "qid": "demo_q05",
+    "calls": [
+     {
+      "stage": "plan",
+      "messages": [
+       {
+        "role": "system",
+        "content": "You plan how to answer a question about a Vietnamese infographic. You never see the image; a vision model reads it later. Return one JSON object with these fields:\n- type: one of extractive, numeric_lookup, numeric_aggregation, comparison, counting, multi_hop, yes_no\n- images_needed: the image IDs needed (at least one, taken from the list given)\n- targets: the entities, labels, years and quantities to look up, in Vietnamese as written in the question\n- operations: the steps in order; each is one of lookup, filter, count, sum, difference, ratio, percent_change, average, argmax_argmin, compare, sort, round, other\n- answer_type: one of text, number, date, yes_no, list\n- unit: the unit of the answer as a string, or null when none applies\n- answerable: false only when no infographic could answer the question\nReturn only the JSON object."
+       },
+       {
+        "role": "user",
+        "content": "Image IDs: [\"invoice-digital_p000\"]\nQuestion: Tổng tiền thanh toán trên hoá đơn là bao nhiêu?"
+       },
+       {
+        "role": "assistant",
+        "content": "{\n  \"type\": \"extractive\",\n  \"images_needed\": [\"invoice-digital_p000\"],\n  \"targets\": [\"Tổng tiền thanh toán\"],\n  \"operations\": [\"lookup\"],\n  \"answer_type\": \"number\",\n  \"unit\": \"VND\",\n  \"answerable\": true\n}"
+       }
+      ]
+     },
+     {
+      "stage": "reason",
+      "messages": [
+       {
+        "role": "system",
+        "content": "You answer a question about a Vietnamese infographic using only the evidence below, produced by a vision model. You cannot see the image.\n\nHow to read the evidence:\n- Each image has an image_id, its size in pixels, and a summary.\n- Each region is shown as \"[region_id] kind bbox=[x0, y0, x1, y1]\" followed by its text. bbox is in pixels of that image.\n- \"matches: ...\" after a region header lists the plan targets that region seems to contain.\n- Vietnamese numbers use \".\" for thousands and \",\" for decimals. A number may be followed by its plain value, for example \"1.234 (=1234)\" or \"36,15 (=36.15)\". Always use the plain value inside calculate.\n\nRules:\n- Use the calculate tool for every arithmetic step; never compute in your head.\n- If a value you need is missing from the evidence or looks unreliable, call crop_and_ask with the image_id, a bbox [x0, y0, x1, y1] in pixels of that image covering the region that likely contains it, and a short question in Vietnamese. Try it at most once per missing value.\n- If crop_and_ask returns an error, do not call it again for that value. Answer from the evidence you already have: pick the most plausible candidate and cite the regions it comes from. Reply <ABSTAIN> only when nothing in the evidence relates to the question.\n- If the evidence cannot answer the question, reply with exactly <ABSTAIN> on the first line.\n- Decide quickly. Once you have the values you need, give the final answer.\n\nFinal answer format:\n- The first line is the answer and nothing else: the shortest span or value that answers the question, copied from the evidence with its diacritics. Do not restate the question, do not explain, do not use markdown.\n- A number goes with its unit if the question asks for one (for example \"59.000 tấn\"); a value computed with calculate is written as plain digits.\n- Several items go on one line in the order the evidence shows them, separated by \", \".\n- The second line is \"cited_regions: [...]\" listing the region IDs you used (from the evidence or from crop_and_ask results).\n\nEvidence:\nimage_id: invoice-digital_p000 (900x1080 px)\nsummary: This is a sample invoice titled 'HÓA ĐƠN MẪU' (Sample Invoice), numbered VV-001, dated 11/12/2026. The seller is 'Cửa hàng Mẫu' (Sample Store), and the buyer is 'Khách hàng Thử nghiệm' (Test Customer). The invoice lists one item: 'Bộ tài liệu mẫu' (Sample Document Set), with a quantity of 2 units and a total price of 1.250.000 VND. The total amount to be paid is 1.250.000 VND. The document is marked as 'Tài liệu thử nghiệm VietVisionQA. Dữ liệu giả lập.' (VietVisionQA Test Material. Simulated Data.) and is labeled as 'Trang 1' (Page 1).\n[invoice-digital_p000_r01] title bbox=[66, 89, 435, 143]\nHÓA ĐƠN MẪU\n[invoice-digital_p000_r02] text bbox=[66, 168, 286, 199]\nSố hóa đơn VV-001\n[invoice-digital_p000_r03] text bbox=[66, 213, 324, 243]\nNgày lập 11/12/2026\n[invoice-digital_p000_r04] text bbox=[66, 295, 358, 325]\nBên bán Cửa hàng Mẫu\n[invoice-digital_p000_r05] text bbox=[66, 339, 459, 369]\nBên mua Khách hàng Thử nghiệm\n[invoice-digital_p000_r06] table bbox=[66, 424, 832, 572]\nMặt hàng\nSố lượng\nThành tiền\nBộ tài liệu mẫu\n2\n1.250.000 (=1250000) VND\n[invoice-digital_p000_r07] text bbox=[66, 626, 331, 659]\nTổng thanh toán\n[invoice-digital_p000_r08] text bbox=[597, 626, 804, 659]\n1.250.000 (=1250000) VND\n[invoice-digital_p000_r09] other bbox=[66, 877, 507, 905]\nTài liệu thử nghiệm VietVisionQA. Dữ liệu giả lập.\n[invoice-digital_p000_r10] other bbox=[762, 877, 832, 905]\nTrang 1"
+       },
+       {
+        "role": "user",
+        "content": "Question: Tổng tiền thanh toán trên hoá đơn là bao nhiêu?\nPlan: {\"type\": \"extractive\", \"images_needed\": [\"invoice-digital_p000\"], \"targets\": [\"Tổng tiền thanh toán\"], \"operations\": [\"lookup\"], \"answer_type\": \"number\", \"unit\": \"VND\", \"answerable\": true}"
+       },
+       {
+        "role": "assistant",
+        "content": "1.250.000 VND\ncited_regions: [invoice-digital_p000_r07, invoice-digital_p000_r08]"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "B1": null
+ }
+}

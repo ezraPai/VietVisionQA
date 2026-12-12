@@ -1,0 +1,240 @@
+{
+ "example_id": "demo_sum",
+ "title": "Tính tổng hai tỷ lệ (ảnh, calculate)",
+ "question": "tổng số phần trăm đóng góp của năng suất lao động và y tế là bao nhiêu?",
+ "image_ids": [
+  "vig_6996"
+ ],
+ "kind": "image",
+ "results": {
+  "B3": {
+   "record": {
+    "qid": "demo_q01",
+    "question": "tổng số phần trăm đóng góp của năng suất lao động và y tế là bao nhiêu?",
+    "gold": [],
+    "image_ids": [
+     "vig_6996"
+    ],
+    "prompt_versions": {
+     "plan": "plan_v1",
+     "reason": "reason_v2",
+     "perception": "perc_v1"
+    },
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 8192
+    },
+    "plan": {
+     "type": "numeric_aggregation",
+     "images_needed": [
+      "vig_6996"
+     ],
+     "targets": [
+      "năng suất lao động",
+      "y tế",
+      "phần trăm đóng góp"
+     ],
+     "operations": [
+      "filter",
+      "lookup",
+      "sum"
+     ],
+     "answer_type": "number",
+     "unit": "%",
+     "answerable": true
+    },
+    "plan_error": null,
+    "pred_raw": "47%",
+    "pred": "47",
+    "cited_regions": [
+     "vig_6996_r20",
+     "vig_6996_r23",
+     "vig_6996_r46",
+     "vig_6996_r49"
+    ],
+    "dropped_citations": [],
+    "tool_calls": [
+     {
+      "tool": "calculate",
+      "args": {
+       "expression": "19 + 28"
+      },
+      "result": {
+       "value": 47
+      }
+     }
+    ],
+    "n_rounds": 1,
+    "abstained": false,
+    "error": null,
+    "usage": {
+     "plan": {
+      "latency_s": 3.391,
+      "tokens_in": 252,
+      "tokens_out": 409,
+      "reasoning_tokens": 330,
+      "cost_usd": 0.0005664,
+      "n_calls": 1,
+      "providers": [
+       "Fireworks"
+      ]
+     },
+     "reason": {
+      "latency_s": 11.23,
+      "tokens_in": 12913,
+      "tokens_out": 2463,
+      "reasoning_tokens": 1938,
+      "cost_usd": 0.0055083,
+      "n_calls": 2,
+      "providers": [
+       "Fireworks",
+       "Fireworks"
+      ]
+     },
+     "total": {
+      "latency_s": 14.621,
+      "tokens_in": 13165,
+      "tokens_out": 2872,
+      "reasoning_tokens": 2268,
+      "cost_usd": 0.006075,
+      "n_calls": 3,
+      "providers": [
+       "Fireworks",
+       "Fireworks",
+       "Fireworks"
+      ]
+     }
+    },
+    "latency_s": 14.621,
+    "wall_s": 14.697,
+    "system": "B3"
+   },
+   "trace": {
+    "qid": "demo_q01",
+    "calls": [
+     {
+      "stage": "plan",
+      "messages": [
+       {
+        "role": "system",
+        "content": "You plan how to answer a question about a Vietnamese infographic. You never see the image; a vision model reads it later. Return one JSON object with these fields:\n- type: one of extractive, numeric_lookup, numeric_aggregation, comparison, counting, multi_hop, yes_no\n- images_needed: the image IDs needed (at least one, taken from the list given)\n- targets: the entities, labels, years and quantities to look up, in Vietnamese as written in the question\n- operations: the steps in order; each is one of lookup, filter, count, sum, difference, ratio, percent_change, average, argmax_argmin, compare, sort, round, other\n- answer_type: one of text, number, date, yes_no, list\n- unit: the unit of the answer as a string, or null when none applies\n- answerable: false only when no infographic could answer the question\nReturn only the JSON object."
+       },
+       {
+        "role": "user",
+        "content": "Image IDs: [\"vig_6996\"]\nQuestion: tổng số phần trăm đóng góp của năng suất lao động và y tế là bao nhiêu?"
+       },
+       {
+        "role": "assistant",
+        "content": "{\n\"type\": \"numeric_aggregation\",\n\"images_needed\": [\"vig_6996\"],\n\"targets\": [\"năng suất lao động\", \"y tế\", \"phần trăm đóng góp\"],\n\"operations\": [\"filter\", \"lookup\", \"sum\"],\n\"answer_type\": \"number\",\n\"unit\": \"%\",\n\"answerable\": true\n}"
+       }
+      ]
+     },
+     {
+      "stage": "reason",
+      "messages": [
+       {
+        "role": "system",
+        "content": "You answer a question about a Vietnamese infographic using only the evidence below, produced by a vision model. You cannot see the image.\n\nHow to read the evidence:\n- Each image has an image_id, its size in pixels, and a summary.\n- Each region is shown as \"[region_id] kind bbox=[x0, y0, x1, y1]\" followed by its text. bbox is in pixels of that image.\n- \"matches: ...\" after a region header lists the plan targets that region seems to contain.\n- Vietnamese numbers use \".\" for thousands and \",\" for decimals. A number may be followed by its plain value, for example \"1.234 (=1234)\" or \"36,15 (=36.15)\". Always use the plain value inside calculate.\n\nRules:\n- Use the calculate tool for every arithmetic step; never compute in your head.\n- If a value you need is missing from the evidence or looks unreliable, call crop_and_ask with the image_id, a bbox [x0, y0, x1, y1] in pixels of that image covering the region that likely contains it, and a short question in Vietnamese. Try it at most once per missing value.\n- If crop_and_ask returns an error, do not call it again for that value. Answer from the evidence you already have: pick the most plausible candidate and cite the regions it comes from. Reply <ABSTAIN> only when nothing in the evidence relates to the question.\n- If the evidence cannot answer the question, reply with exactly <ABSTAIN> on the first line.\n- Decide quickly. Once you have the values you need, give the final answer.\n\nFinal answer format:\n- The first line is the answer and nothing else: the shortest span or value that answers the question, copied from the evidence with its diacritics. Do not restate the question, do not explain, do not use markdown.\n- A number goes with its unit if the question asks for one (for example \"59.000 tấn\"); a value computed with calculate is written as plain digits.\n- Several items go on one line in the order the evidence shows them, separated by \", \".\n- The second line is \"cited_regions: [...]\" listing the region IDs you used (from the evidence or from crop_and_ask results).\n\nEvidence:\nimage_id: vig_6996 (2500x3315 px)\nsummary: Infographic about climate change impacts until 2030, showing a 6% increase in disasters and a 19% decrease in labor productivity. The author is Nguyen Nh. Infographic showing that climate change will cause 126 million people to live in extreme poverty by 2030, with the main causes being economic factors (73%), followed by natural disasters (19%), and climate-related disruptions (6%). The most affected regions are highlighted as Southeast Asia. Infographic showing that 126 million people will fall into extreme poverty due to climate change, with the most severe impact in Southeast Asia and Africa. The main sector affected is agriculture, with a 73% figure highlighted. Infographic showing causes of 126 deaths, with 28 from medical conditions (malnutrition, diarrhea, and diseases), 19 from reduced labor productivity, and 6 from natural disasters. The main title is 'NGUYÊN NH'. Infographic showing the total number of people affected by natural disasters in China, totaling 126 million, broken down into three categories: 73 million from floods, 28 million from earthquakes, and 19 million from other disasters. The title is \"NGUYÊN NHAN CHINA\" (Causes in China). Infographic showing that 73 million people in China are affected by agricultural price fluctuations and production processes, with a focus on rural areas and economic impact. Infographic showing health and disaster-related impacts, with 28% of cases related to diseases like cholera, diarrhea, and malnutrition, and flood-related deaths increasing by 1.3 times. Infographic showing a pie chart with 28 people affected, and icons illustrating flood (1.3x increase in risk) and ice (1x increase in risk) as factors of risk. The text includes 'Lũ lụt' (flood) and 'Mức độ rủi ro của' (level of risk of). Infographic showing the increased risk of financial loss (Hạn hán) due to drought, with the risk level rising by 1.5 times, illustrated by a person icon and a bar chart. Infographic showing that when facing natural disasters, the impact on real estate in Southeast Asia is 1.3 times higher, based on a survey in several countries in Southeast Asia. Source: World Bank. Infographic showing that the risk of disaster for the poor is 1.3 times higher than for the average income group, illustrated with a bar chart and icons of a flooded house and a person. Infographic showing that the risk level of the poor is 1.5 times higher than that of the middle-income group, as indicated by a bar chart with a human figure and a brain icon.\n[vig_6996_r01] title bbox=[1246, 0, 2312, 263]\nÂu sẽ đẩy 126 triệu người nghèo đối cùng cực\n[vig_6996_r02] figure bbox=[50, 35, 502, 548]\nĐến năm 2030\n[vig_6996_r03] title bbox=[667, 35, 1254, 247]\nBiến đổi khí h vào cảnh\n[vig_6996_r04] title bbox=[669, 38, 1874, 147]\nBiến đổi khí hậu sẽ đẩy 126 tri\n[vig_6996_r05] title bbox=[876, 163, 1874, 255]\nvào cảnh nghèo đói cùn\n[vig_6996_r06] text bbox=[1246, 298, 2471, 436]\nđối sẽ có 126 triệu người rơi vào cảnh nghèo đói do tác động của biến đổi khí hậu (BDKH). ống mạnh nhất là Đông Nam Á và Châu Phi.\n[vig_6996_r07] text bbox=[548, 301, 1254, 502]\nTừ nay tới năm 2030, thế gi cũng cực dưới tá Các khu vực chịu ảnh h\n[vig_6996_r08] text bbox=[623, 301, 1874, 439]\nnay tới năm 2030, thế giới sẽ có 126 triệu người u cùng cực dưới tác động của biến đổi khí\n[vig_6996_r09] text bbox=[623, 449, 1874, 523]\nCác khu vực chịu ảnh hưởng mạnh nhất là Đông\n[vig_6996_r10] figure bbox=[1695, 573, 1877, 966]\n\n[vig_6996_r11] figure bbox=[1696, 574, 2249, 962]\n\n[vig_6996_r12] title bbox=[771, 648, 1664, 744]\nNGUYÊN NHÂN CHÍNH\n[vig_6996_r13] text bbox=[771, 648, 1254, 737]\nNGUYÊN NH\n[vig_6996_r14] text bbox=[1246, 648, 1660, 749]\nNÂN CHÍNH\n[vig_6996_r15] title bbox=[770, 687, 1664, 750]\nNGUYÊN NHAN CHINA\n[vig_6996_r16] title bbox=[774, 687, 1254, 758]\nNGUYÊN NH\n[vig_6996_r17] text bbox=[1246, 687, 1660, 750]\nIAN CHINA\n[vig_6996_r18] figure bbox=[451, 700, 725, 856]\nThiên tai\n[vig_6996_r19] text bbox=[458, 702, 940, 849]\nThiên tai\n[vig_6996_r20] chart bbox=[623, 774, 1686, 1254]\nThiên tai\nđộng\nút giảm\n6\n19\n73\n[vig_6996_r21] chart bbox=[749, 815, 1254, 1251]\n6\n19\n[vig_6996_r22] chart bbox=[745, 819, 1685, 1814]\n126 triệu người\n73\n28\n19\n6\n[vig_6996_r23] text bbox=[150, 907, 799, 974] matches: năng suất lao động\nNăng suất lao động\n[vig_6996_r24] text bbox=[623, 909, 795, 988]\nđộng\n[vig_6996_r25] text bbox=[1162, 925, 1226, 1007]\n6\n[vig_6996_r26] figure bbox=[335, 988, 573, 1220]\n\n[vig_6996_r27] text bbox=[586, 998, 790, 1164]\nSự giảm\n[vig_6996_r28] text bbox=[623, 1001, 795, 1080]\nut giảm\n[vig_6996_r29] text bbox=[928, 1063, 1070, 1157]\n19\n[vig_6996_r30] text bbox=[1390, 1063, 1524, 1155]\n73\n[vig_6996_r31] text bbox=[1745, 1075, 1874, 1129]\nNôn\n[vig_6996_r32] text bbox=[1744, 1076, 2174, 1147]\nNông nghiệp\n[vig_6996_r33] text bbox=[1735, 1080, 1877, 1147]\nNông\n[vig_6996_r34] text bbox=[1745, 1162, 1874, 1216]\nGiá lu\n[vig_6996_r35] text bbox=[1744, 1164, 2366, 1226]\nGiá lương thực biến động\n[vig_6996_r36] text bbox=[1744, 1226, 2249, 1289]\nvà quá trình sản xuất\n[vig_6996_r37] text bbox=[1735, 1239, 1877, 1305]\nvà qu\n[vig_6996_r38] text bbox=[1246, 1248, 1450, 1348]\n5 triệu\n[vig_6996_r39] text bbox=[1070, 1249, 1254, 1333]\n126\n[vig_6996_r40] text bbox=[1744, 1289, 2020, 1364]\nbị tác động\n[vig_6996_r41] text bbox=[1735, 1311, 1877, 1378]\nbị tác\n[vig_6996_r42] figure bbox=[1738, 1323, 2258, 1737]\n\n[vig_6996_r43] figure bbox=[79, 1352, 366, 1602]\n\n[vig_6996_r44] text bbox=[1246, 1368, 1353, 1429]\nười\n[vig_6996_r45] text bbox=[1166, 1370, 1254, 1427]\nngu\n[vig_6996_r46] figure bbox=[79, 1374, 372, 1603] matches: y tế\nY tế\n[vig_6996_r47] chart bbox=[749, 1374, 1254, 1813]\n28\n[vig_6996_r48] chart bbox=[751, 1374, 1674, 1813]\n28 người\n[vig_6996_r49] text bbox=[874, 1421, 1014, 1515]\n28\n[vig_6996_r50] text bbox=[586, 1458, 725, 1527] matches: y tế\nY tế\n[vig_6996_r51] text bbox=[376, 1546, 706, 1602]\nCác loại bệnh\n[vig_6996_r52] text bbox=[623, 1546, 720, 1612]\nệnh\n[vig_6996_r53] text bbox=[372, 1553, 711, 1746]\nCác loại bệnh sốt rét, tiêu chảy và thiếu dinh dưỡng\n[vig_6996_r54] text bbox=[310, 1615, 706, 1671]\nsốt rét, tiêu chảy\n[vig_6996_r55] text bbox=[623, 1625, 720, 1691]\nhảy\n[vig_6996_r56] text bbox=[213, 1684, 706, 1740]\nvà thiếu dinh dưỡng\n[vig_6996_r57] text bbox=[623, 1699, 720, 1765]\nổng\n[vig_6996_r58] text bbox=[1759, 1886, 1876, 1955]\nHạn\n[vig_6996_r59] text bbox=[1735, 1887, 1877, 1941]\nHan\n[vig_6996_r60] text bbox=[1739, 1888, 2007, 1955]\nHạn hán\n[vig_6996_r61] text bbox=[997, 1931, 1184, 1997]\nLũ lụt\n[vig_6996_r62] figure bbox=[889, 1997, 1254, 2289]\nLũ lụt\n[vig_6996_r63] figure bbox=[886, 2061, 1298, 2333]\n\n[vig_6996_r64] chart bbox=[915, 2061, 1251, 3121]\nGấp 1,3 (=1.3) lần\n[vig_6996_r65] figure bbox=[1710, 2061, 2017, 2249]\n\n[vig_6996_r66] figure bbox=[1422, 2074, 1563, 2383]\n\n[vig_6996_r67] title bbox=[266, 2121, 630, 2283]\nKhi đối mặt với thiên tai\n[vig_6996_r68] text bbox=[267, 2123, 627, 2273]\nKhi đối mặt với thiên tai\n[vig_6996_r69] text bbox=[154, 2283, 627, 2459]\n(khảo sát tại một số nước chịu tác động mạnh của BĐKH ở Đông Nam Á)\n[vig_6996_r70] text bbox=[150, 2293, 630, 2459]\n(khảo sát tại một số nước chịu tác động mạnh của BDKH ở Đông Nam Á)\n[vig_6996_r71] text bbox=[1759, 2333, 1876, 2387]\nGấp 1\n[vig_6996_r72] text bbox=[1763, 2336, 2020, 2388]\nGấp 1,5 (=1.5) lần\n[vig_6996_r73] chart bbox=[1783, 2381, 1982, 3114]\nGấp 1,5 (=1.5) lần\n[vig_6996_r74] text bbox=[1338, 2399, 1686, 2603]\nMức độ rủi ro của\n[vig_6996_r75] title bbox=[1285, 2403, 1710, 2911]\nMức độ rủi ro của người nghèo so với người có thu nhập trung bình\n[vig_6996_r76] text bbox=[1335, 2406, 1694, 2500]\nMức độ\n[vig_6996_r77] text bbox=[972, 2433, 1235, 2485]\nGấp 1,3 (=1.3) lần\n[vig_6996_r78] chart bbox=[997, 2472, 1206, 3118]\n\n[vig_6996_r79] text bbox=[1290, 2521, 1698, 2613]\nrủi ro của\n[vig_6996_r80] text bbox=[1278, 2632, 1710, 2697]\nngười nghèo\n[vig_6996_r81] text bbox=[1422, 2716, 1582, 2762]\nso với\n[vig_6996_r82] text bbox=[1269, 2785, 1723, 2838]\nngười có thu nhập\n[vig_6996_r83] text bbox=[1360, 2854, 1635, 2910]\ntrung bình\n[vig_6996_r84] text bbox=[63, 3158, 630, 3206]\nNguồn: Ngân hàng Thế giới\n[vig_6996_r85] other bbox=[2008, 3158, 2441, 3262]\n© TTXVN Vietnam News Agency\n[vig_6996_r86] text bbox=[63, 3244, 376, 3292]\ninfographics.vn"
+       },
+       {
+        "role": "user",
+        "content": "Question: tổng số phần trăm đóng góp của năng suất lao động và y tế là bao nhiêu?\nPlan: {\"type\": \"numeric_aggregation\", \"images_needed\": [\"vig_6996\"], \"targets\": [\"năng suất lao động\", \"y tế\", \"phần trăm đóng góp\"], \"operations\": [\"filter\", \"lookup\", \"sum\"], \"answer_type\": \"number\", \"unit\": \"%\", \"answerable\": true}"
+       },
+       {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+         {
+          "type": "function",
+          "index": 0,
+          "id": "chatcmpl-tool-92c4c5e7b09d7116",
+          "function": {
+           "name": "calculate",
+           "arguments": "{\"expression\": \"19 + 28\"}"
+          }
+         }
+        ],
+        "reasoning_details": [
+         {
+          "type": "reasoning.text",
+          "text": "The user asks: \"tổng số phần trăm đóng góp của năng suất lao động và y tế là bao nhiêu?\" (What is the total percentage contribution of labor productivity and healthcare?)\n\nWe need to find the percentage contributions for \"năng suất lao động\" (labor productivity) and \"y tế\" (healthcare/medical) from the infographic.\n\nFrom the evidence, I see several regions with numbers. Let's examine:\n\n- Region r20: chart with text \"Thiên tai động út giảm 6 19 73\". This seems to show percentages: 6, 19, 73. Possibly these are percentages for different causes.\n\n- Region r21: chart with \"6 19\". \n\n- Region r22: chart with \"126 triệu người 73 28 19 6\". This shows numbers 73, 28, 19, 6.\n\n- Region r23: text \"Năng suất lao động\" (labor productivity). This is a label.\n\n- Region r24: text \"động\" (maybe part of \"năng suất lao động\").\n\n- Region r25: text \"6\". Could be the percentage for labor productivity? But 6% seems low.\n\n- Region r27: text \"Sự giảm\" (decrease).\n\n- Region r28: text \"ut giảm\" (maybe \"giảm\").\n\n- Region r29: text \"19\". Could be percentage for something else.\n\n- Region r30: text \"73\". Could be percentage for agriculture? Region r32: \"Nông nghiệp\" (agriculture). Region r34: \"Giá lương thực biến động\" (food price fluctuations). Region r35: \"Giá lương thực biến động\". Region r36: \"và quá trình sản xuất\".\n\n- Region r46: \"Y tế\" (healthcare). Region r50: \"Y tế\". Region r51: \"Các loại bệnh\". Region r53: \"Các loại bệnh sốt rét, tiêu chảy và thiếu dinh dưỡng\" (malaria, diarrhea, malnutrition). Region r47: chart with \"28\". Region r48: chart with \"28 người\". Region r49: text \"28\". So healthcare seems associated with 28%.\n\n- Region r20 shows 6, 19, 73. Could be percentages for three categories: natural disasters (6%), labor productivity (19%), agriculture (73%)? But the question asks for labor productivity and healthcare.\n\n- Region r22 shows 73, 28, 19, 6. Could be percentages for four categories: agriculture 73%, healthcare 28%, labor productivity 19%, natural disasters 6%? That would make sense: healthcare 28%, labor productivity 19%. Then total = 28 + 19 = 47%.\n\nBut need to verify which numbers correspond to which categories.\n\nLet's look at region r20: \"Thiên tai động út giảm 6 19 73\". \"Thiên tai\" = natural disasters. \"động\" maybe \"năng suất lao động\"? \"út giảm\" maybe \"giảm sút\"? Actually \"út giảm\" could be \"giảm sút\" (decrease). The numbers 6, 19, 73. Could be: natural disasters 6%, labor productivity decrease 19%, agriculture 73%? But healthcare not there.\n\nRegion r22: \"126 triệu người 73 28 19 6\". This might be a breakdown of the 126 million people into causes: 73% agriculture, 28% healthcare, 19% labor productivity, 6% natural disasters. That seems plausible.\n\nRegion r47: chart with \"28\". Region r48: \"28 người\". Region r49: \"28\". This is near \"Y tế\" labels. So healthcare is 28%.\n\nRegion r23: \"Năng suất lao động\". Region r25: \"6\". But region r29: \"19\". Which one is labor productivity? Region r20 shows 19 after \"động\" (maybe labor productivity). Region r22 shows 19 as third number. Could be labor productivity is 19%.\n\nBut region r25 shows \"6\" near \"Năng suất lao động\"? Let's examine bounding boxes.\n\nRegion r23: bbox=[150, 907, 799, 974] text \"Năng suất lao động\". Region r25: bbox=[1162, 925, 1226, 1007] text \"6\". Region r29: bbox=[928, 1063, 1070, 1157] text \"19\". Region r30: bbox=[1390, 1063, 1524, 1155] text \"73\". These are all in the same general area (y around 900-1100). The chart in region r20 is at bbox=[623, 774, 1686, 1254] which covers that area. So the chart likely has three bars with labels: \"Thiên tai\" (natural disasters), \"Năng suất lao động\" (labor productivity), and \"Nông nghiệp\" (agriculture). The numbers 6, 19, 73 correspond to those three.\n\nBut healthcare (\"Y tế\") appears lower down, around y=1350-1600. Region r46: bbox=[79, 1374, 372, 1603] text \"Y tế\". Region r47: chart bbox=[749, 1374, 1254, 1813] text \"28\". Region r48: chart bbox=[751, 1374, 1674, 1813] text \"28 người\". Region r49: text \"28\" at bbox=[874, 1421, 1014, 1515]. So healthcare is 28%.\n\nThus labor productivity is 19% (from the first chart), healthcare is 28% (from the second chart). Total = 47%.\n\nBut need to confirm that labor productivity is indeed 19% and not 6%. Let's examine region r20 text: \"Thiên tai động út giảm 6 19 73\". The order: \"Thiên tai\" (natural disasters), \"động\" (maybe \"năng suất lao động\"?), \"út giảm\" (maybe \"giảm sút\"?). The numbers 6, 19, 73. Could be: natural disasters 6%, labor productivity decrease 19%, agriculture 73%. That matches region r22: 73, 28, 19, 6. But region r22 has four numbers: 73, 28, 19, 6. That could be four categories: agriculture 73%, healthcare 28%, labor productivity 19%, natural disasters 6%. That seems consistent.\n\nThus labor productivity = 19%, healthcare = 28%. Sum = 47%.\n\nBut the question: \"tổng số phần trăm đóng góp của năng suất lao động và y tế là bao nhiêu?\" It asks for total percentage contribution of labor productivity and healthcare. So answer: 47%.\n\nWe should cite regions: for labor productivity 19%: region r20 (shows 19) and r23 (label \"Năng suất lao động\"). For healthcare 28%: region r46 (label \"Y tế\") and r47/r49 (shows 28). Also region r22 shows both numbers in context.\n\nLet's cite region r20 (contains 19), r23 (label), r46 (label), r49 (28). Or region r22 shows all four numbers but not labels. Better to cite specific regions.\n\nWe'll answer: 47%.\n\nBut we must use calculate tool to sum 19 + 28 = 47. Let's do that.",
+          "format": "unknown",
+          "index": 0
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "tool_call_id": "chatcmpl-tool-92c4c5e7b09d7116",
+        "content": "{\"value\": 47}"
+       },
+       {
+        "role": "assistant",
+        "content": "47%\ncited_regions: [\"vig_6996_r20\", \"vig_6996_r23\", \"vig_6996_r46\", \"vig_6996_r49\"]"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "B1": {
+   "record": {
+    "qid": "66173",
+    "system": "B1",
+    "question": "tổng số phần trăm đóng góp của năng suất lao động và y tế là bao nhiêu?",
+    "gold": [
+     "47"
+    ],
+    "image_ids": [
+     "vig_6996"
+    ],
+    "plan": {},
+    "plan_error": null,
+    "pred_raw": "47%",
+    "pred": "47%",
+    "cited_regions": [],
+    "dropped_citations": [],
+    "tool_calls": [],
+    "n_rounds": 0,
+    "abstained": false,
+    "error": null,
+    "usage": {
+     "total": {
+      "latency_s": 2.9270422179997695,
+      "tokens_in": 1627,
+      "tokens_out": 4,
+      "cost_usd": 0.0
+     }
+    },
+    "latency_s": 2.9270422179997695
+   },
+   "trace": {
+    "qid": "66173",
+    "calls": [
+     {
+      "stage": "answer",
+      "messages": [
+       {
+        "role": "user",
+        "content": [
+         {
+          "type": "image",
+          "url": "https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/6996.jpg"
+         },
+         {
+          "type": "text",
+          "text": "Hãy trả lời câu hỏi dựa trên hình ảnh. Chỉ viết câu trả lời ngắn gọn, giữ đúng tên riêng, dấu tiếng Việt, số liệu và đơn vị cần thiết. Nếu không thể xác định câu trả lời từ hình ảnh, hãy trả lời đúng một chuỗi: <ABSTAIN>.\n\nCâu hỏi: tổng số phần trăm đóng góp của năng suất lao động và y tế là bao nhiêu?"
+         }
+        ]
+       },
+       {
+        "role": "assistant",
+        "content": "47%"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

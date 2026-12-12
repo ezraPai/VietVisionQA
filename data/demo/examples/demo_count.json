@@ -1,0 +1,237 @@
+{
+ "example_id": "demo_count",
+ "title": "Đếm số nhà máy (ảnh)",
+ "question": "có bao nhiêu nhà máy được liệt kê trong infographic?",
+ "image_ids": [
+  "vig_402"
+ ],
+ "kind": "image",
+ "results": {
+  "B3": {
+   "record": {
+    "qid": "demo_q02",
+    "question": "có bao nhiêu nhà máy được liệt kê trong infographic?",
+    "gold": [],
+    "image_ids": [
+     "vig_402"
+    ],
+    "prompt_versions": {
+     "plan": "plan_v1",
+     "reason": "reason_v2",
+     "perception": "perc_v1"
+    },
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 8192
+    },
+    "plan": {
+     "type": "counting",
+     "images_needed": [
+      "vig_402"
+     ],
+     "targets": [
+      "nhà máy"
+     ],
+     "operations": [
+      "count"
+     ],
+     "answer_type": "number",
+     "unit": "nhà máy",
+     "answerable": true
+    },
+    "plan_error": null,
+    "pred_raw": "5 nhà máy",
+    "pred": "5",
+    "cited_regions": [
+     "vig_402_r15",
+     "vig_402_r30",
+     "vig_402_r33",
+     "vig_402_r50",
+     "vig_402_r51"
+    ],
+    "dropped_citations": [],
+    "tool_calls": [
+     {
+      "tool": "calculate",
+      "args": {
+       "expression": "5"
+      },
+      "result": {
+       "value": 5
+      }
+     }
+    ],
+    "n_rounds": 1,
+    "abstained": false,
+    "error": null,
+    "usage": {
+     "plan": {
+      "latency_s": 1.417,
+      "tokens_in": 245,
+      "tokens_out": 188,
+      "reasoning_tokens": 129,
+      "cost_usd": 0.0002991,
+      "n_calls": 1,
+      "providers": [
+       "Fireworks"
+      ]
+     },
+     "reason": {
+      "latency_s": 8.286,
+      "tokens_in": 11409,
+      "tokens_out": 1735,
+      "reasoning_tokens": 1420,
+      "cost_usd": 0.00432822,
+      "n_calls": 2,
+      "providers": [
+       "Fireworks",
+       "Fireworks"
+      ]
+     },
+     "total": {
+      "latency_s": 9.703,
+      "tokens_in": 11654,
+      "tokens_out": 1923,
+      "reasoning_tokens": 1549,
+      "cost_usd": 0.004627,
+      "n_calls": 3,
+      "providers": [
+       "Fireworks",
+       "Fireworks",
+       "Fireworks"
+      ]
+     }
+    },
+    "latency_s": 9.703,
+    "wall_s": 9.724,
+    "system": "B3"
+   },
+   "trace": {
+    "qid": "demo_q02",
+    "calls": [
+     {
+      "stage": "plan",
+      "messages": [
+       {
+        "role": "system",
+        "content": "You plan how to answer a question about a Vietnamese infographic. You never see the image; a vision model reads it later. Return one JSON object with these fields:\n- type: one of extractive, numeric_lookup, numeric_aggregation, comparison, counting, multi_hop, yes_no\n- images_needed: the image IDs needed (at least one, taken from the list given)\n- targets: the entities, labels, years and quantities to look up, in Vietnamese as written in the question\n- operations: the steps in order; each is one of lookup, filter, count, sum, difference, ratio, percent_change, average, argmax_argmin, compare, sort, round, other\n- answer_type: one of text, number, date, yes_no, list\n- unit: the unit of the answer as a string, or null when none applies\n- answerable: false only when no infographic could answer the question\nReturn only the JSON object."
+       },
+       {
+        "role": "user",
+        "content": "Image IDs: [\"vig_402\"]\nQuestion: có bao nhiêu nhà máy được liệt kê trong infographic?"
+       },
+       {
+        "role": "assistant",
+        "content": "{\n\"type\": \"counting\",\n\"images_needed\": [\"vig_402\"],\n\"targets\": [\"nhà máy\"],\n\"operations\": [\"count\"],\n\"answer_type\": \"number\",\n\"unit\": \"nhà máy\",\n\"answerable\": true\n}"
+       }
+      ]
+     },
+     {
+      "stage": "reason",
+      "messages": [
+       {
+        "role": "system",
+        "content": "You answer a question about a Vietnamese infographic using only the evidence below, produced by a vision model. You cannot see the image.\n\nHow to read the evidence:\n- Each image has an image_id, its size in pixels, and a summary.\n- Each region is shown as \"[region_id] kind bbox=[x0, y0, x1, y1]\" followed by its text. bbox is in pixels of that image.\n- \"matches: ...\" after a region header lists the plan targets that region seems to contain.\n- Vietnamese numbers use \".\" for thousands and \",\" for decimals. A number may be followed by its plain value, for example \"1.234 (=1234)\" or \"36,15 (=36.15)\". Always use the plain value inside calculate.\n\nRules:\n- Use the calculate tool for every arithmetic step; never compute in your head.\n- If a value you need is missing from the evidence or looks unreliable, call crop_and_ask with the image_id, a bbox [x0, y0, x1, y1] in pixels of that image covering the region that likely contains it, and a short question in Vietnamese. Try it at most once per missing value.\n- If crop_and_ask returns an error, do not call it again for that value. Answer from the evidence you already have: pick the most plausible candidate and cite the regions it comes from. Reply <ABSTAIN> only when nothing in the evidence relates to the question.\n- If the evidence cannot answer the question, reply with exactly <ABSTAIN> on the first line.\n- Decide quickly. Once you have the values you need, give the final answer.\n\nFinal answer format:\n- The first line is the answer and nothing else: the shortest span or value that answers the question, copied from the evidence with its diacritics. Do not restate the question, do not explain, do not use markdown.\n- A number goes with its unit if the question asks for one (for example \"59.000 tấn\"); a value computed with calculate is written as plain digits.\n- Several items go on one line in the order the evidence shows them, separated by \", \".\n- The second line is \"cited_regions: [...]\" listing the region IDs you used (from the evidence or from crop_and_ask results).\n\nEvidence:\nimage_id: vig_402 (2500x2896 px)\nsummary: Infographic showing 5 national investment projects with total capital under 30,000 billion VND, including the Ninh Binh Cement Plant with 12,000 billion VND investment and a loss of 2.236 billion VND over 3 years (2013-2015). Infographic about a failed investment project by Nhà nước, costing 30,000 tỷ đồng, which did not yield economic results despite initial high investment and new development potential. Infographic showing that 30,000 tỷ đồng was spent on building 4 bridges at Mỹ Thuận 2 and 1,67 Nhà ga sân bay T2 (Nội Bài), the most modern airport in Vietnam, resulting in significant economic benefits. Infographic showing two industrial projects: 1) A project with 12,000 units, 2,236 billion VND over 3 years (2013-2015), and 2) Thái Nguyên Steel Plant Phase 2 with 8,105 units, 4,641.3 billion VND for basic construction (2007-8/2016). Infographic showing industrial facilities and financial data: 30.000 tỷ đồng = kinh phí, with a factory in Hải Phòng (7.000 tỷ đồng) and a loss of 1.472 tỷ đồng over 3 years (2012-2014). Also mentions Thái Nguyên and a facility with 'DNB' logo. Infographic showing that 30.000 tỷ đồng is the construction cost for the 1,67 Nhà ga sân bay T2 (Nội Bài), the most modern airport in Vietnam. It also shows that the PVTEX factory in Hai Phong had a 7.000 tỷ đồng investment over 3 years (2012-2014). Infographic showing the value of basic construction for the Phuong Nam Paper Mill in Long An (4.641,3 tỷ đồng from 2007 to 8/2016) and a note that it cannot produce paper. Source: Ministry of Industry and Trade. Infographic showing two industrial facilities: a factory in Bến Tre (2016) with a 7.000 figure and 1.472 tỷ đồng over 3 years (2012-2014), and a natural gas plant in Dung Quất, Quảng Ngãi (2016) with a 2.200 figure and a note that its products have high production cost and cannot be sold. Infographic about the Bio-Ethanol plant in Dung Quat, Quang Ngai, showing a 1.472 billion VND investment over 3 years (2012-2014) and 2,200 units of high-value product that cannot be sold.\n[vig_402_r01] title bbox=[623, 0, 1313, 125]\nghin tỷ “đắp chiếu”\n[vig_402_r02] text bbox=[1246, 0, 1317, 125]\nu\"\n[vig_402_r03] title bbox=[66, 38, 1238, 134]\nNhững dự án nghìn tỷ “đắp chiếu\n[vig_402_r04] text bbox=[623, 125, 1877, 376]\nầu tư xây dựng của Nhà nước lên tới hàng nghìn tỷ đồng, hướng phát triển mới; tuy nhiên kết quả thu được không lớn. Dự án không còn hiệu quả kinh tế.\n[vig_402_r05] text bbox=[66, 157, 1238, 376]\nNhiều dự án có vốn đầu tư xây dựng của Nhà nước được kỳ vọng mở ra hướng phát triển mới; tuy nhiên những khoản thua lỗ lớn. Dự án không còn hi\n[vig_402_r06] text bbox=[1246, 161, 2086, 229]\nnước lên tới hàng nghìn tỷ đồng\n[vig_402_r07] text bbox=[1246, 229, 1942, 298]\ny nhiên kết quả thu được là\n[vig_402_r08] text bbox=[1246, 298, 1641, 367]\nệu quả kinh tế.\n[vig_402_r09] text bbox=[623, 426, 1143, 502]\nn đầu tư Nhà nước\n[vig_402_r10] title bbox=[66, 439, 1137, 586]\n5 dự án có tổng vốn đầu tư Nhà nước hơn 30.000 (=30000) tỷ đồng\n[vig_402_r11] text bbox=[623, 502, 1877, 627]\nTình trạng\n[vig_402_r12] text bbox=[66, 623, 1137, 686]\nVốn đầu tư (tỷ đồng) | Tinh trạng\n[vig_402_r13] text bbox=[1926, 661, 2074, 717]\n4 cầu\n[vig_402_r14] text bbox=[1926, 717, 2215, 786]\nMỹ Thuận 2\n[vig_402_r15] text bbox=[66, 719, 698, 774] matches: nhà máy\nNhà máy đạm Ninh Bình\n[vig_402_r16] text bbox=[623, 727, 698, 790]\nBình\n[vig_402_r17] figure bbox=[746, 790, 1162, 1253]\n\n[vig_402_r18] text bbox=[1343, 849, 1560, 918]\n30.000 (=30000)\n[vig_402_r19] text bbox=[1647, 849, 1970, 918]\n = kinh phí xây\n[vig_402_r20] title bbox=[1343, 855, 1971, 984]\n30.000 (=30000) = kinh phí xây\n tỷ đồng\n[vig_402_r21] text bbox=[1344, 855, 1874, 980]\n30.000 (=30000) = kinh phí\n tỷ đồng\n[vig_402_r22] text bbox=[173, 887, 393, 953]\n12.000 (=12000)\n[vig_402_r23] text bbox=[1343, 918, 1491, 987]\ntỷ đồng\n[vig_402_r24] text bbox=[1926, 974, 2215, 1043]\n1,67 (=1.67) Nhà ga\n[vig_402_r25] text bbox=[1921, 980, 2422, 1172]\n1,67 (=1.67) Nhà ga\nsân bay T2 (Nội Bài)\n(hiện đại nhất Việt Nam)\n[vig_402_r26] text bbox=[1926, 1043, 2425, 1112]\nsân bay T2 (Nội Bài)\n[vig_402_r27] text bbox=[147, 1055, 557, 1118]\nLỗ 2.236 (=2236) tỷ đồng\n[vig_402_r28] text bbox=[1926, 1112, 2446, 1181]\n(hiện đại nhất Việt Nam)\n[vig_402_r29] text bbox=[147, 1132, 527, 1193]\n3 năm (2013-2015)\n[vig_402_r30] title bbox=[1422, 1394, 2437, 1532] matches: nhà máy\nNhà máy sản xuất xơ sợi Đình Vũ\n(Hải Phòng)\n[vig_402_r31] text bbox=[623, 1398, 895, 1469]\nThái Nguyên\n[vig_402_r32] text bbox=[1423, 1407, 1874, 1532] matches: nhà máy\nNhà máy sản xuất x\n(Hải Phòng)\n[vig_402_r33] text bbox=[153, 1410, 889, 1461] matches: nhà máy\nNhà máy gang thép Thái Nguyên\n[vig_402_r34] text bbox=[153, 1477, 414, 1527]\ngiai đoạn 2\n[vig_402_r35] figure bbox=[2015, 1479, 2437, 1948]\nPVTEX\n[vig_402_r36] figure bbox=[745, 1482, 1168, 1950]\n\n[vig_402_r37] text bbox=[1469, 1614, 1648, 1670]\n7.000 (=7000)\n[vig_402_r38] text bbox=[188, 1615, 372, 1677]\n8.105 (=8105)\n[vig_402_r39] title bbox=[125, 1642, 460, 1692]\n8.105 (=8105)\n[vig_402_r40] figure bbox=[745, 1642, 1165, 1947]\n\n[vig_402_r41] text bbox=[1423, 1642, 1648, 1686]\n7.000 (=7000)\n[vig_402_r42] figure bbox=[2016, 1642, 2441, 1947]\n\n[vig_402_r43] text bbox=[125, 1774, 719, 1981]\n4.641,3 (=4641.3) tỷ đồng\nGiá trị xây dựng cơ bản\ndở dang (2007 đến 8/2016)\n[vig_402_r44] text bbox=[147, 1787, 549, 1837]\n4.641,3 (=4641.3) tỷ đồng\n[vig_402_r45] text bbox=[1422, 1787, 1838, 1856]\nLỗ 1.472 (=1472) tỷ đồng\n[vig_402_r46] text bbox=[147, 1862, 611, 1912]\nGiá trị xây dựng cơ bản\n[vig_402_r47] text bbox=[1425, 1868, 1795, 1918]\n3 năm (2012-2014)\n[vig_402_r48] text bbox=[147, 1925, 627, 1975]\ndở dang (2007 đến 8/2016)\n[vig_402_r49] text bbox=[623, 1927, 696, 1977]\n2016)\n[vig_402_r50] title bbox=[150, 2075, 853, 2206] matches: nhà máy\nNhà máy bột giấy Phương Nam\n(Long An)\n[vig_402_r51] text bbox=[1425, 2087, 2347, 2144] matches: nhà máy\nNhà máy nhiên liệu sinh học Bio-Ethanol\n[vig_402_r52] text bbox=[623, 2090, 855, 2150]\nương Nam\n[vig_402_r53] text bbox=[1423, 2093, 1861, 2144] matches: nhà máy\nNhà máy nhiên liệu\n[vig_402_r54] text bbox=[1423, 2154, 1861, 2213]\nDung Quất (Quảng\n[vig_402_r55] text bbox=[1425, 2156, 1995, 2213]\nDung Quất (Quảng Ngãi)\n[vig_402_r56] figure bbox=[745, 2162, 1165, 2629]\n\n[vig_402_r57] figure bbox=[2016, 2162, 2441, 2629]\n\n[vig_402_r58] text bbox=[125, 2288, 376, 2363]\n3.000 (=3000)\n[vig_402_r59] text bbox=[1469, 2297, 1648, 2357]\n2.200 (=2200)\n[vig_402_r60] text bbox=[125, 2451, 460, 2626]\nKhông thể\nsản xuất được\nbột giấy\n[vig_402_r61] text bbox=[1423, 2460, 1777, 2516]\nSản phẩm làm ra\n[vig_402_r62] text bbox=[1425, 2460, 1769, 2633]\nSản phẩm làm ra\ngiá thành cao,\nkhông bán được\n[vig_402_r63] text bbox=[1423, 2520, 1758, 2579]\ngiá thành cao,\n[vig_402_r64] text bbox=[1423, 2579, 1758, 2638]\nkhông bán được\n[vig_402_r65] text bbox=[63, 2717, 614, 2777]\nNguồn: Bộ Công thương.\n[vig_402_r66] other bbox=[2016, 2739, 2441, 2843]\nTTXVN\nVietnam News Agency\n[vig_402_r67] text bbox=[63, 2821, 489, 2877]\nhttp://infographics.vn"
+       },
+       {
+        "role": "user",
+        "content": "Question: có bao nhiêu nhà máy được liệt kê trong infographic?\nPlan: {\"type\": \"counting\", \"images_needed\": [\"vig_402\"], \"targets\": [\"nhà máy\"], \"operations\": [\"count\"], \"answer_type\": \"number\", \"unit\": \"nhà máy\", \"answerable\": true}"
+       },
+       {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+         {
+          "type": "function",
+          "index": 0,
+          "id": "chatcmpl-tool-839717400be8c50c",
+          "function": {
+           "name": "calculate",
+           "arguments": "{\"expression\": \"5\"}"
+          }
+         }
+        ],
+        "reasoning_details": [
+         {
+          "type": "reasoning.text",
+          "text": "The user asks: \"có bao nhiêu nhà máy được liệt kê trong infographic?\" (How many factories are listed in the infographic?)\n\nI need to count the number of factories (nhà máy) mentioned in the infographic. From the evidence, I can see several regions with \"matches: nhà máy\" indicating factory mentions:\n\n- vig_402_r15: \"Nhà máy đạm Ninh Bình\" (Ninh Binh Fertilizer Plant)\n- vig_402_r30: \"Nhà máy sản xuất xơ sợi Đình Vũ (Hải Phòng)\" (Dinh Vu Fiber Production Plant, Hai Phong)\n- vig_402_r33: \"Nhà máy gang thép Thái Nguyên\" (Thai Nguyen Steel Plant)\n- vig_402_r50: \"Nhà máy bột giấy Phương Nam (Long An)\" (Phuong Nam Paper Mill, Long An)\n- vig_402_r51: \"Nhà máy nhiên liệu sinh học Bio-Ethanol\" (Bio-Ethanol Biofuel Plant)\n\nThat's 5 factories explicitly mentioned with \"matches: nhà máy\". Let me verify by looking at the text regions:\n\n1. vig_402_r15: \"Nhà máy đạm Ninh Bình\" - Ninh Binh Fertilizer Plant\n2. vig_402_r30: \"Nhà máy sản xuất xơ sợi Đình Vũ (Hải Phòng)\" - Dinh Vu Fiber Production Plant (Hai Phong)\n3. vig_402_r33: \"Nhà máy gang thép Thái Nguyên\" - Thai Nguyen Steel Plant\n4. vig_402_r50: \"Nhà máy bột giấy Phương Nam (Long An)\" - Phuong Nam Paper Mill (Long An)\n5. vig_402_r51: \"Nhà máy nhiên liệu sinh học Bio-Ethanol\" - Bio-Ethanol Biofuel Plant\n\nAlso, there's mention of \"PVTEX\" in vig_402_r35 which appears to be a factory (PVTEX factory in Hai Phong mentioned in summary). And \"Nhà máy sản xuất x\" in vig_402_r32 which seems to be the same as r30.\n\nLet me count distinct factories:\n1. Nhà máy đạm Ninh Bình (Ninh Binh Fertilizer Plant)\n2. Nhà máy sản xuất xơ sợi Đình Vũ (Hải Phòng) (Dinh Vu Fiber Production Plant)\n3. Nhà máy gang thép Thái Nguyên (Thai Nguyen Steel Plant) - Phase 2 mentioned\n4. Nhà máy bột giấy Phương Nam (Long An) (Phuong Nam Paper Mill)\n5. Nhà máy nhiên liệu sinh học Bio-Ethanol (Bio-Ethanol Biofuel Plant) - in Dung Quat, Quang Ngai\n6. PVTEX factory (mentioned in summary as PVTEX factory in Hai Phong)\n\nThat's 6 factories. But the question asks \"có bao nhiêu nhà máy được liệt kê trong infographic?\" - how many factories are listed in the infographic.\n\nLooking at the plan targets: \"targets\": [\"nhà máy\"] and the matches show 5 regions with \"matches: nhà máy\". However, PVTEX is also a factory but not explicitly marked with \"matches: nhà máy\" in the region list (vig_402_r35 is a figure with \"PVTEX\").\n\nLet me check the summary: \"Infographic showing two industrial facilities: a factory in Bến Tre (2016) with a 7.000 figure and 1.472 tỷ đồng over 3 years (2012-2014), and a natural gas plant in Dung Quất, Quảng Ngãi (2016) with a 2.200 figure...\" - this mentions \"factory in Bến Tre\" and \"natural gas plant in Dung Quất\".\n\nAlso: \"Infographic showing industrial facilities and financial data: 30.000 tỷ đồng = kinh phí, with a factory in Hải Phòng (7.000 tỷ đồng) and a loss of 1.472 tỷ đồng over 3 years (2012-2014). Also mentions Thái Nguyên and a facility with 'DNB' logo.\"\n\nAnd: \"Infographic showing the value of basic construction for the Phuong Nam Paper Mill in Long An (4.641,3 tỷ đồng from 2007 to 8/2016) and a note that it cannot produce paper.\"\n\nAnd: \"Infographic about the Bio-Ethanol plant in Dung Quat, Quang Ngai...\"\n\nSo from the summary, I can identify:\n1. Factory in Bến Tre (maybe PVTEX?)\n2. Natural gas plant in Dung Quất, Quảng Ngãi (Bio-Ethanol?)\n3. Factory in Hải Phòng (PVTEX or Dinh Vu Fiber?)\n4. Thái Nguyên Steel Plant\n5. Phuong Nam Paper Mill in Long An\n6. Bio-Ethanol plant in Dung Quat, Quang Ngai\n7. Ninh Binh Fertilizer Plant (Nhà máy đạm Ninh Bình)\n\nBut the infographic title says \"5 dự án có tổng vốn đầu tư Nhà nước hơn 30.000 tỷ đồng\" (5 projects with total state investment over 30,000 billion VND). So there are 5 projects total.\n\nLet me look at the regions more carefully. The regions with \"matches: nhà máy\" are:\n- r15: Nhà máy đạm Ninh Bình\n- r30: Nhà máy sản xuất xơ sợi Đình Vũ (Hải Phòng)\n- r33: Nhà máy gang thép Thái Nguyên\n- r50: Nhà máy bột giấy Phương Nam (Long An)\n- r51: Nhà máy nhiên liệu sinh học Bio-Ethanol\n\nThat's 5 factories, matching the \"5 dự án\" in the title. The PVTEX might be the same as one of these (maybe the Hải Phòng factory). The \"factory in Bến Tre\" in summary might be a misreading.\n\nThus, the answer should be 5 factories.\n\nI need to cite the regions that show these factories. The regions with \"matches: nhà máy\" are r15, r30, r33, r50, r51. I'll cite those.\n\nLet me verify the text in those regions:\n- r15: \"Nhà máy đạm Ninh Bình\"\n- r30: \"Nhà máy sản xuất xơ sợi Đình Vũ (Hải Phòng)\"\n- r33: \"Nhà máy gang thép Thái Nguyên\"\n- r50: \"Nhà máy bột giấy Phương Nam (Long An)\"\n- r51: \"Nhà máy nhiên liệu sinh học Bio-Ethanol\"\n\nYes, 5 distinct factories.\n\nAnswer: 5 nhà máy\n\nCited regions: [vig_402_r15, vig_402_r30, vig_402_r33, vig_402_r50, vig_402_r51]",
+          "format": "unknown",
+          "index": 0
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "tool_call_id": "chatcmpl-tool-839717400be8c50c",
+        "content": "{\"value\": 5}"
+       },
+       {
+        "role": "assistant",
+        "content": "5 nhà máy\ncited_regions: [vig_402_r15, vig_402_r30, vig_402_r33, vig_402_r50, vig_402_r51]"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "B1": {
+   "record": {
+    "qid": "4209",
+    "system": "B1",
+    "question": "có bao nhiêu nhà máy được liệt kê trong infographic?",
+    "gold": [
+     "5"
+    ],
+    "image_ids": [
+     "vig_402"
+    ],
+    "plan": {},
+    "plan_error": null,
+    "pred_raw": "4",
+    "pred": "4",
+    "cited_regions": [],
+    "dropped_citations": [],
+    "tool_calls": [],
+    "n_rounds": 0,
+    "abstained": false,
+    "error": null,
+    "usage": {
+     "total": {
+      "latency_s": 2.709777309999936,
+      "tokens_in": 1601,
+      "tokens_out": 2,
+      "cost_usd": 0.0
+     }
+    },
+    "latency_s": 2.709777309999936
+   },
+   "trace": {
+    "qid": "4209",
+    "calls": [
+     {
+      "stage": "answer",
+      "messages": [
+       {
+        "role": "user",
+        "content": [
+         {
+          "type": "image",
+          "url": "https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/402.jpg"
+         },
+         {
+          "type": "text",
+          "text": "Hãy trả lời câu hỏi dựa trên hình ảnh. Chỉ viết câu trả lời ngắn gọn, giữ đúng tên riêng, dấu tiếng Việt, số liệu và đơn vị cần thiết. Nếu không thể xác định câu trả lời từ hình ảnh, hãy trả lời đúng một chuỗi: <ABSTAIN>.\n\nCâu hỏi: có bao nhiêu nhà máy được liệt kê trong infographic?"
+         }
+        ]
+       },
+       {
+        "role": "assistant",
+        "content": "4"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,199 @@
+{
+ "example_id": "demo_compare",
+ "title": "So sánh hai mốc thời gian (ảnh)",
+ "question": "số lượng thí sinh dự thi mỗi môn ở hà nội trước ngày 25/11/2023 là tăng hay giảm so với sau ngày 25/11/2023?",
+ "image_ids": [
+  "vig_20008"
+ ],
+ "kind": "image",
+ "results": {
+  "B3": {
+   "record": {
+    "qid": "demo_q03",
+    "question": "số lượng thí sinh dự thi mỗi môn ở hà nội trước ngày 25/11/2023 là tăng hay giảm so với sau ngày 25/11/2023?",
+    "gold": [],
+    "image_ids": [
+     "vig_20008"
+    ],
+    "prompt_versions": {
+     "plan": "plan_v1",
+     "reason": "reason_v2",
+     "perception": "perc_v1"
+    },
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 8192
+    },
+    "plan": {
+     "type": "comparison",
+     "images_needed": [
+      "vig_20008"
+     ],
+     "targets": [
+      "số lượng thí sinh",
+      "môn",
+      "Hà Nội",
+      "25/11/2023"
+     ],
+     "operations": [
+      "lookup",
+      "filter",
+      "count",
+      "compare"
+     ],
+     "answer_type": "list",
+     "unit": "thí sinh",
+     "answerable": true
+    },
+    "plan_error": null,
+    "pred_raw": "tăng",
+    "pred": "tăng",
+    "cited_regions": [
+     "vig_20008_r07"
+    ],
+    "dropped_citations": [],
+    "tool_calls": [],
+    "n_rounds": 0,
+    "abstained": false,
+    "error": null,
+    "usage": {
+     "plan": {
+      "latency_s": 3.282,
+      "tokens_in": 277,
+      "tokens_out": 649,
+      "reasoning_tokens": 556,
+      "cost_usd": 0.0008619,
+      "n_calls": 1,
+      "providers": [
+       "Fireworks"
+      ]
+     },
+     "reason": {
+      "latency_s": 2.4,
+      "tokens_in": 2872,
+      "tokens_out": 598,
+      "reasoning_tokens": 455,
+      "cost_usd": 0.0031584,
+      "n_calls": 1,
+      "providers": [
+       "Fireworks"
+      ]
+     },
+     "total": {
+      "latency_s": 5.682,
+      "tokens_in": 3149,
+      "tokens_out": 1247,
+      "reasoning_tokens": 1011,
+      "cost_usd": 0.00402,
+      "n_calls": 2,
+      "providers": [
+       "Fireworks",
+       "Fireworks"
+      ]
+     }
+    },
+    "latency_s": 5.682,
+    "wall_s": 5.742,
+    "system": "B3"
+   },
+   "trace": {
+    "qid": "demo_q03",
+    "calls": [
+     {
+      "stage": "plan",
+      "messages": [
+       {
+        "role": "system",
+        "content": "You plan how to answer a question about a Vietnamese infographic. You never see the image; a vision model reads it later. Return one JSON object with these fields:\n- type: one of extractive, numeric_lookup, numeric_aggregation, comparison, counting, multi_hop, yes_no\n- images_needed: the image IDs needed (at least one, taken from the list given)\n- targets: the entities, labels, years and quantities to look up, in Vietnamese as written in the question\n- operations: the steps in order; each is one of lookup, filter, count, sum, difference, ratio, percent_change, average, argmax_argmin, compare, sort, round, other\n- answer_type: one of text, number, date, yes_no, list\n- unit: the unit of the answer as a string, or null when none applies\n- answerable: false only when no infographic could answer the question\nReturn only the JSON object."
+       },
+       {
+        "role": "user",
+        "content": "Image IDs: [\"vig_20008\"]\nQuestion: số lượng thí sinh dự thi mỗi môn ở hà nội trước ngày 25/11/2023 là tăng hay giảm so với sau ngày 25/11/2023?"
+       },
+       {
+        "role": "assistant",
+        "content": "{\n\"type\": \"comparison\",\n\"images_needed\": [\"vig_20008\"],\n\"targets\": [\"số lượng thí sinh\", \"môn\", \"Hà Nội\", \"25/11/2023\"],\n\"operations\": [\"lookup\", \"filter\", \"count\", \"compare\"],\n\"answer_type\": \"list\",\n\"unit\": \"thí sinh\",\n\"answerable\": true\n}"
+       }
+      ]
+     },
+     {
+      "stage": "reason",
+      "messages": [
+       {
+        "role": "system",
+        "content": "You answer a question about a Vietnamese infographic using only the evidence below, produced by a vision model. You cannot see the image.\n\nHow to read the evidence:\n- Each image has an image_id, its size in pixels, and a summary.\n- Each region is shown as \"[region_id] kind bbox=[x0, y0, x1, y1]\" followed by its text. bbox is in pixels of that image.\n- \"matches: ...\" after a region header lists the plan targets that region seems to contain.\n- Vietnamese numbers use \".\" for thousands and \",\" for decimals. A number may be followed by its plain value, for example \"1.234 (=1234)\" or \"36,15 (=36.15)\". Always use the plain value inside calculate.\n\nRules:\n- Use the calculate tool for every arithmetic step; never compute in your head.\n- If a value you need is missing from the evidence or looks unreliable, call crop_and_ask with the image_id, a bbox [x0, y0, x1, y1] in pixels of that image covering the region that likely contains it, and a short question in Vietnamese. Try it at most once per missing value.\n- If crop_and_ask returns an error, do not call it again for that value. Answer from the evidence you already have: pick the most plausible candidate and cite the regions it comes from. Reply <ABSTAIN> only when nothing in the evidence relates to the question.\n- If the evidence cannot answer the question, reply with exactly <ABSTAIN> on the first line.\n- Decide quickly. Once you have the values you need, give the final answer.\n\nFinal answer format:\n- The first line is the answer and nothing else: the shortest span or value that answers the question, copied from the evidence with its diacritics. Do not restate the question, do not explain, do not use markdown.\n- A number goes with its unit if the question asks for one (for example \"59.000 tấn\"); a value computed with calculate is written as plain digits.\n- Several items go on one line in the order the evidence shows them, separated by \", \".\n- The second line is \"cited_regions: [...]\" listing the region IDs you used (from the evidence or from crop_and_ask results).\n\nEvidence:\nimage_id: vig_20008 (1200x3371 px)\nsummary: Infographic announcing the new regulations for selecting National-level Outstanding Students, effective from November 25, 2023. The policy, issued as Decree No. 17/2023/TT-BGDĐT dated October 10, 2023, increases the number of examinees per subject. The new regulation takes effect on November 25, 2023, and the number of examinees per subject remains unchanged from the previous policy. Infographic detailing changes to the exam system starting from 25/11/2023, including increased number of examinees per subject, replacement of practical exams with written tests assessing practical skills, and increased prize percentages for each subject. Infographic showing increased prize percentage from 50% to 60% for each subject starting from 25/11/2023, and the provision of certificates for students who participated in the national selection exams but did not win awards. Maximum number of students eligible for awards increased from 20 to 10 for the 2023-2024 selection cycle.\n[vig_20008_r01] title bbox=[76, 76, 1122, 140]\nCHÍNH SÁCH CÓ HIỆU LỰC TỪ THÁNG 11/2023\n[vig_20008_r02] title bbox=[110, 219, 1090, 415]\nQUY CHẾ THI CHỌN HỌC SINH GIỎI CẤP QUỐC GIA\n[vig_20008_r03] text bbox=[214, 502, 978, 541]\n(Thông tư số 17/2023/TT-BGDĐT ngày 10/10/2023)\n[vig_20008_r04] text bbox=[738, 599, 1066, 720] matches: 25/11/2023\nCÓ HIỆU LỰC TỪ 25/11/2023\n[vig_20008_r05] text bbox=[180, 1110, 560, 1306] matches: số lượng thí sinh, môn\nTăng số lượng thí sinh Đội tuyển mỗi môn thi\n[vig_20008_r06] title bbox=[180, 1119, 574, 1165] matches: số lượng thí sinh\nTăng số lượng thí sinh\n[vig_20008_r07] table bbox=[180, 1194, 1124, 1668] matches: môn, Hà Nội, 25/11/2023\nĐội tuyển mỗi môn thi | Trước 25/11/2023 | Từ 25/11/2023\nHÀ NỘI | ≤ 12* → ≤ 20\nTP HCM | ≤ 6** → ≤ 20\nCÁC ĐƠN VỊ DỰ THI KHÁC | ≤ 6** → ≤ 10\n[vig_20008_r08] table bbox=[560, 1201, 1122, 1306] matches: 25/11/2023\nTrước | Từ\n25/11/2023 | 25/11/2023\n[vig_20008_r09] text bbox=[180, 1799, 1164, 2022] matches: môn\nThay việc tổ chức buổi thi thực hành bằng việc ra đề thi các môn Vật lí, Hóa học, Sinh học có nội dung câu hỏi đánh giá kỹ năng, năng lực thực hiện thí nghiệm, thực hành của thí sinh\n[vig_20008_r10] title bbox=[180, 2153, 840, 2209] matches: môn\nTăng tỷ lệ giải từ Khuyến khích trở lên đối với mỗi môn thi\n[vig_20008_r11] text bbox=[238, 2294, 540, 2332] matches: 25/11/2023\nTrước 25/11/2023\n[vig_20008_r12] text bbox=[718, 2294, 1020, 2332] matches: 25/11/2023\nTừ 25/11/2023\n[vig_20008_r13] chart bbox=[127, 2340, 1008, 2677]\n50% → 60%\n[vig_20008_r14] figure bbox=[127, 2428, 240, 2624]\n\n[vig_20008_r15] figure bbox=[12, 2729, 120, 2873]\n\n[vig_20008_r16] title bbox=[180, 2729, 1128, 2935]\nBổ sung Giấy chứng nhận học sinh tham dự kỳ thi chọn học sinh giỏi quốc gia trung học phổ thông cho các thí sinh tham dự kỳ thi nhưng không đoạt giải\n[vig_20008_r17] text bbox=[34, 3050, 588, 3279]\n* có đủ số lượng tối đa thí sinh dự thi và có 80% số thí sinh trở lên đoạt giải trong hai (02) kỳ thi chọn học sinh giỏi quốc gia liên tiếp ngay trước năm tổ chức kỳ thi được xét tăng đến tối đa 20 thí sinh\n[vig_20008_r18] text bbox=[600, 3050, 1128, 3279]\n** có đủ số lượng tối đa thí sinh dự thi và có 80% số thí sinh trở lên đoạt giải trong hai (02) kỳ thi chọn học sinh giỏi quốc gia liên tiếp ngay trước năm tổ chức kỳ thi được xét tăng đến tối đa 10 thí sinh\n[vig_20008_r19] other bbox=[966, 3292, 1170, 3351]\n© TTXVN Vietnam News Agency\n[vig_20008_r20] other bbox=[24, 3332, 240, 3358]\ninfographics.vn"
+       },
+       {
+        "role": "user",
+        "content": "Question: số lượng thí sinh dự thi mỗi môn ở hà nội trước ngày 25/11/2023 là tăng hay giảm so với sau ngày 25/11/2023?\nPlan: {\"type\": \"comparison\", \"images_needed\": [\"vig_20008\"], \"targets\": [\"số lượng thí sinh\", \"môn\", \"Hà Nội\", \"25/11/2023\"], \"operations\": [\"lookup\", \"filter\", \"count\", \"compare\"], \"answer_type\": \"list\", \"unit\": \"thí sinh\", \"answerable\": true}"
+       },
+       {
+        "role": "assistant",
+        "content": "tăng\ncited_regions: [\"vig_20008_r07\"]"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "B1": {
+   "record": {
+    "qid": "163023",
+    "system": "B1",
+    "question": "số lượng thí sinh dự thi mỗi môn ở hà nội trước ngày 25/11/2023 là tăng hay giảm so với sau ngày 25/11/2023?",
+    "gold": [
+     "tăng"
+    ],
+    "image_ids": [
+     "vig_20008"
+    ],
+    "plan": {},
+    "plan_error": null,
+    "pred_raw": "Giảm",
+    "pred": "Giảm",
+    "cited_regions": [],
+    "dropped_citations": [],
+    "tool_calls": [],
+    "n_rounds": 0,
+    "abstained": false,
+    "error": null,
+    "usage": {
+     "total": {
+      "latency_s": 2.824974751999889,
+      "tokens_in": 1616,
+      "tokens_out": 4,
+      "cost_usd": 0.0
+     }
+    },
+    "latency_s": 2.824974751999889
+   },
+   "trace": {
+    "qid": "163023",
+    "calls": [
+     {
+      "stage": "answer",
+      "messages": [
+       {
+        "role": "user",
+        "content": [
+         {
+          "type": "image",
+          "url": "https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/20008.jpg"
+         },
+         {
+          "type": "text",
+          "text": "Hãy trả lời câu hỏi dựa trên hình ảnh. Chỉ viết câu trả lời ngắn gọn, giữ đúng tên riêng, dấu tiếng Việt, số liệu và đơn vị cần thiết. Nếu không thể xác định câu trả lời từ hình ảnh, hãy trả lời đúng một chuỗi: <ABSTAIN>.\n\nCâu hỏi: số lượng thí sinh dự thi mỗi môn ở hà nội trước ngày 25/11/2023 là tăng hay giảm so với sau ngày 25/11/2023?"
+         }
+        ]
+       },
+       {
+        "role": "assistant",
+        "content": "Giảm"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}
