@@ -20,6 +20,7 @@ from src.agent.llm import (Budget, BudgetExceeded, CallResult, OpenRouterClient,
 from src.ids import ABSTAIN, crop_region_id
 from src.nlp.match import fuzzy_contains
 from src.nlp.numbers import iter_numbers
+from src.nlp.text import fold
 from src.tools.calculate import calculate_tool
 
 _SCHEMAS, _REGISTRY = load_schemas()
@@ -83,17 +84,173 @@ def match_targets(regions: list[dict], targets: list[str]) -> dict[str, list[str
     return found
 
 
-def render_evidence(evidence_by_id: dict[str, dict], targets: list[str]) -> str:
+# --------------------------------------------------------------------------- evidence selection (T-025)
+
+# Frozen from the offline development measurement (results/T-025/summary.md); never tuned on fresh_50.
+TARGETS_V1 = {
+    "k": 2.5,               # neighbour gap, in median region heights of the image
+    "t_short": 1500,        # estimated evidence tokens at or below which the full evidence is sent
+    "f_most": 0.8,          # kept share of regions at or above which the full evidence is sent
+    "min_matches": 2,       # fewer matched regions = weak match = full evidence
+    "chars_per_token": 2.84,  # calibrated against E-03 tokens_in (e6145dda)
+}
+SELECTIONS = {"targets_v1": TARGETS_V1}
+PANEL_KINDS = ("chart", "table", "figure")
+WIDEN_TYPES = {"counting", "comparison"}
+WIDEN_OPS = {"count", "sort", "argmax_argmin"}
+WIDEN_CUES = re.compile(r"(?<!\w)(nhung|cac|nao|ke ten|liet ke|khoang)(?!\w)|(?<!\w)tu(?!\w).*(?<!\w)den(?!\w)")  # folded text
+
+
+def _span_overlap(a0, a1, b0, b1) -> float:
+    """Overlap of two 1-D spans as a share of the shorter one."""
+    inter = min(a1, b1) - max(a0, b0)
+    shorter = min(a1 - a0, b1 - b0)
+    return max(0.0, inter) / shorter if shorter > 0 else 0.0
+
+
+def _gap(a0, a1, b0, b1) -> float:
+    """Distance between two 1-D spans (0 when they overlap)."""
+    return max(0.0, max(a0, b0) - min(a1, b1))
+
+
+def _contained(outer, inner) -> float:
+    """Share of ``inner``'s area inside ``outer``."""
+    w = min(outer[2], inner[2]) - max(outer[0], inner[0])
+    h = min(outer[3], inner[3]) - max(outer[1], inner[1])
+    area = (inner[2] - inner[0]) * (inner[3] - inner[1])
+    return max(0, w) * max(0, h) / area if area > 0 else 0.0
+
+
+def widen_reason(plan: dict, question: str) -> str | None:
+    """Why the answer may need several items or a range (rule 3), or None."""
+    if plan.get("answer_type") == "list":
+        return "answer_type list"
+    if plan.get("type") in WIDEN_TYPES:
+        return f"type {plan['type']}"
+    ops = WIDEN_OPS.intersection(plan.get("operations", []))
+    if ops:
+        return "operation " + ",".join(sorted(ops))
+    m = WIDEN_CUES.search(fold(question or ""))
+    return f"cue {m.group(0)[:20]!r}" if m else None
+
+
+def _region_lines(region: dict, matches: dict) -> tuple[str, str]:
+    head = f"[{region['region_id']}] {region['kind']} bbox={region['bbox']}"
+    if region["region_id"] in matches:
+        head += " matches: " + ", ".join(matches[region["region_id"]])
+    return head, annotate_numbers(region["text"])
+
+
+def select_regions(ev: dict, plan: dict, question: str, *, params: dict = TARGETS_V1,
+                   matches: dict | None = None) -> tuple[dict | None, dict]:
+    """T-025 rule ``targets_v1``: which regions of one evidence file to send.
+
+    Returns (``{region_id: "full" | "header"}`` or None for the full evidence, info). Region IDs
+    and order are never changed; the summary is always sent."""
+    regions = ev["regions"]
+    if matches is None:
+        matches = match_targets(regions, plan.get("targets", []))
+    chars = len(ev["summary"]) + sum(len(h) + len(t) + 2 for h, t in (_region_lines(r, matches) for r in regions))
+    info = {"mode": "full", "reason": None, "n_regions": len(regions), "n_matched": len(matches),
+            "est_tokens_full": round(chars / params["chars_per_token"]), "widen": widen_reason(plan, question)}
+    if info["est_tokens_full"] <= params["t_short"]:
+        return None, {**info, "reason": "short", "n_kept": len(regions), "n_omitted": 0}
+    if len(matches) < params["min_matches"]:
+        return None, {**info, "reason": "weak_match", "n_kept": len(regions), "n_omitted": 0}
+
+    heights = sorted(r["bbox"][3] - r["bbox"][1] for r in regions if r["bbox"][3] > r["bbox"][1])
+    gap = params["k"] * (heights[len(heights) // 2] if heights else 0)
+    keep: dict[str, str] = {}
+    for r in regions:
+        if r["kind"] == "title":
+            keep[r["region_id"]] = "full"
+        elif r["kind"] in ("chart", "figure"):
+            keep[r["region_id"]] = "header"
+    matched = [r for r in regions if r["region_id"] in matches]
+
+    def near(m: dict) -> list[dict]:
+        """Regions in the same column or row as ``m`` within the gap (rule 2)."""
+        a = m["bbox"]
+        out = []
+        for r in regions:
+            b = r["bbox"]
+            column = _span_overlap(a[0], a[2], b[0], b[2]) >= 0.5 and _gap(a[1], a[3], b[1], b[3]) <= gap
+            row = _span_overlap(a[1], a[3], b[1], b[3]) >= 0.5 and _gap(a[0], a[2], b[0], b[2]) <= gap
+            if column or row:
+                out.append(r)
+        return out
+
+    for m in matched:
+        a = m["bbox"]
+        keep[m["region_id"]] = "full"
+        for r in near(m):
+            keep[r["region_id"]] = "full"
+        for r in regions:
+            b = r["bbox"]
+            container = r["kind"] in PANEL_KINDS and _contained(b, a) >= 0.8
+            legend = (m["kind"] == "chart" and r["kind"] in ("other", "text")
+                      and _gap(a[0], a[2], b[0], b[2]) <= gap and _gap(a[1], a[3], b[1], b[3]) <= gap)
+            if container or legend:
+                keep[r["region_id"]] = "full"
+    if info["widen"]:
+        # rule 3: the whole panel = a second hop of neighbours, everything inside a containing chart/table/figure,
+        # and every region built like a matched one (same kind, similar height, aligned left edge or same row)
+        for m in matched:
+            a = m["bbox"]
+            for n1 in near(m):
+                for r in near(n1):
+                    keep[r["region_id"]] = "full"
+            panels = [r["bbox"] for r in regions if r["kind"] in PANEL_KINDS and r is not m and _contained(r["bbox"], a) >= 0.8]
+            h = a[3] - a[1]
+            for r in regions:
+                b = r["bbox"]
+                in_panel = any(_contained(p, b) >= 0.5 for p in panels)
+                same = (r["kind"] == m["kind"] and h > 0 and abs((b[3] - b[1]) - h) <= 0.3 * h
+                        and (abs(b[0] - a[0]) <= 0.5 * h or _span_overlap(a[1], a[3], b[1], b[3]) >= 0.5))
+                if in_panel or same:
+                    keep[r["region_id"]] = "full"
+    n_full = sum(v == "full" for v in keep.values())
+    if n_full >= params["f_most"] * len(regions):
+        return None, {**info, "reason": "most_kept", "n_kept": len(regions), "n_omitted": 0}
+    order = {r["region_id"]: i for i, r in enumerate(regions)}
+    keep = dict(sorted(keep.items(), key=lambda kv: order[kv[0]]))
+    return keep, {**info, "mode": "selected", "reason": "widened" if info["widen"] else "matched",
+                  "n_kept": len(keep), "n_header_only": len(keep) - n_full, "n_omitted": len(regions) - len(keep)}
+
+
+def render_evidence(evidence_by_id: dict[str, dict], targets: list[str], *, selection: str | None = None,
+                    plan: dict | None = None, question: str = "", info_out: dict | None = None) -> str:
+    """Evidence block of the system message. ``selection=None`` sends everything (the pre-T-025 text,
+    byte for byte); ``"targets_v1"`` sends the regions ``select_regions`` keeps plus a note.
+    ``info_out`` receives the selection info per image_id."""
+    params = None
+    if isinstance(selection, dict):  # explicit parameters (the offline grid in selection_eval)
+        params = selection
+    elif selection is not None:
+        if selection not in SELECTIONS:
+            raise ValueError(f"unknown evidence selection {selection!r}; known: {sorted(SELECTIONS)}")
+        params = SELECTIONS[selection]
     blocks = []
     for image_id, ev in evidence_by_id.items():
         matches = match_targets(ev["regions"], targets)
         lines = [f"image_id: {image_id} ({ev['width']}x{ev['height']} px)", f"summary: {ev['summary']}"]
+        keep = None
+        if params is not None:
+            keep, info = select_regions(ev, {"targets": targets, **(plan or {})}, question, params=params, matches=matches)
+            if info_out is not None:
+                info_out[image_id] = info
+            if keep is not None:
+                lines.append(f"note: {info['n_omitted']} of {info['n_regions']} regions omitted as unrelated to the "
+                             f"plan targets; crop_and_ask can read any area of this image "
+                             f"({ev['width']}x{ev['height']} px).")
         for region in ev["regions"]:
-            head = f"[{region['region_id']}] {region['kind']} bbox={region['bbox']}"
-            if region["region_id"] in matches:
-                head += " matches: " + ", ".join(matches[region["region_id"]])
+            mode = "full" if keep is None else keep.get(region["region_id"])
+            if mode is None:
+                continue
+            head, text = _region_lines(region, matches)
             lines.append(head)
-            lines.append(annotate_numbers(region["text"]))
+            if mode == "full":
+                lines.append(text)
         blocks.append("\n".join(lines))
     return "\n\n".join(blocks)
 
@@ -124,6 +281,7 @@ class ReasonResult:
     fallback_usage: Usage | None = None  # the answer-only call alone; also counted in ``usage``
     usage: Usage = field(default_factory=Usage)
     error: str | None = None
+    evidence_selection: dict = field(default_factory=dict)  # T-025: image_id -> selection info (empty when off)
 
 
 def _parse_tool_args(raw_arguments) -> dict | None:
@@ -217,12 +375,15 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
            prompt: str = "reason_v1", max_rounds: int = 3, temperature: float | None = None,
            max_tokens: int | None = None, prompt_text: str | None = None,
            stop_after_crop_failure: bool = False, finalize_text: str | None = None,
-           finalize_max_tokens: int | None = None) -> ReasonResult:
+           finalize_max_tokens: int | None = None, evidence_selection: str | None = None) -> ReasonResult:
     """``evidence`` maps image_id -> evidence (see ``load_evidence``); a single evidence dict is accepted too.
 
     ``finalize_text`` (T-024) switches on one bounded answer-only call, at most one per question,
     when a call is cut off by ``finish_reason=length`` without a final answer or the model asks
-    for tools at the final step. It is off when None. ``finalize_max_tokens`` caps that call."""
+    for tools at the final step. It is off when None. ``finalize_max_tokens`` caps that call.
+
+    ``evidence_selection`` (T-025) names a rule in ``SELECTIONS`` (``targets_v1``); None sends the
+    full evidence. Per-image selection info lands on ``ReasonResult.evidence_selection``."""
     if plan.get("answerable") is False:
         return ReasonResult(ABSTAIN, abstained=True)
     if "regions" in evidence:
@@ -232,7 +393,9 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
     result = ReasonResult(None)
     try:
         system = load_prompt(prompt).text if prompt_text is None else prompt_text.rstrip("\n")
-        messages = [{"role": "system", "content": system + "\n" + render_evidence(evidence, plan.get("targets", []))},
+        shown = render_evidence(evidence, plan.get("targets", []), selection=evidence_selection, plan=plan,
+                                question=question, info_out=result.evidence_selection if evidence_selection else None)
+        messages = [{"role": "system", "content": system + "\n" + shown},
                     {"role": "user", "content": f"Question: {question}\nPlan: {json.dumps(plan, ensure_ascii=False)}"}]
         defs = [d for d in tool_definitions() if d["function"]["name"] in tools]
         base = {k: v for k, v in (("temperature", temperature), ("max_tokens", max_tokens)) if v is not None}

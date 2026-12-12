@@ -130,12 +130,14 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
                  plan_prompt: str = "plan_v1", temperature: float = 0.0,
                  max_rounds: int = 3, prompt_texts: dict[str, str] | None = None,
                  crop_recovery: bool = False, finalize: str | None = None,
-                 finalize_max_tokens: int | None = None, crop_tool=None) -> tuple[dict, dict]:
+                 finalize_max_tokens: int | None = None, crop_tool=None,
+                 evidence_selection: str | None = None) -> tuple[dict, dict]:
     """Return (answers record, traces record). Never raises, except BudgetExceeded.
 
     ``finalize`` names a prompt (e.g. ``finalize_v1``) and switches on the T-024 answer-only step;
     its text comes from ``prompt_texts["finalize"]`` when given. Off (None) leaves records as before.
-    ``crop_tool`` is a ready ``crop_and_ask`` callable (a replay of recorded results); it is used
+    ``evidence_selection`` (T-025, e.g. ``targets_v1``) sends selected regions instead of all; off (None)
+    leaves records as before. ``crop_tool`` is a ready ``crop_and_ask`` callable (a replay of recorded results); it is used
     when ``crop_generate`` is None."""
     wall = time.perf_counter()
     prompt_texts = prompt_texts or {}
@@ -162,6 +164,9 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
         record["prompt_versions"]["finalize"] = finalize
         record["params"]["finalize_max_tokens"] = finalize_max_tokens
         record["finalize_trigger"] = None
+    if evidence_selection:
+        record["prompt_versions"]["evidence_selection"] = evidence_selection
+        record["evidence_selection"] = None
     reason_usage, finalize_usage = EMPTY_USAGE, EMPTY_USAGE
     if plan is None:
         record["error"] = f"plan failed: {plan_error}"
@@ -181,7 +186,10 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
                 prompt=prompt, temperature=temperature, max_rounds=max_rounds,
                 prompt_text=prompt_texts.get("reason"), stop_after_crop_failure=crop_recovery,
                 finalize_text=finalize_text, finalize_max_tokens=finalize_max_tokens,
+                evidence_selection=evidence_selection,
             )
+            if evidence_selection:
+                record["evidence_selection"] = r.evidence_selection
             record.update(pred_raw=r.pred_raw, cited_regions=r.cited_regions, dropped_citations=r.dropped_citations,
                           tool_calls=r.tool_calls, n_rounds=r.n_rounds, abstained=r.abstained, error=r.error)
             if r.pred_raw is not None:
@@ -204,14 +212,14 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
 
 def run(questions: list[dict], client, prompt: str, prompt_version: str, path: Path, *,
         crop_generate=None, crop_image_dir: Path | None = None, finalize: str | None = None,
-        finalize_max_tokens: int | None = None) -> list[dict]:
+        finalize_max_tokens: int | None = None, evidence_selection: str | None = None) -> list[dict]:
     traces_path = path.with_suffix(".traces.jsonl")
     records = []
     for q in questions:
         record, tr = run_question(
             q, client, prompt, prompt_version,
             crop_generate=crop_generate, crop_image_dir=crop_image_dir,
-            finalize=finalize, finalize_max_tokens=finalize_max_tokens,
+            finalize=finalize, finalize_max_tokens=finalize_max_tokens, evidence_selection=evidence_selection,
         )
         records.append(record)
         with path.open("a", encoding="utf-8") as f:
@@ -363,6 +371,8 @@ def main() -> None:
     parser.add_argument("--finalize", metavar="PROMPT", help="Prompt name (e.g. finalize_v1) that switches on the "
                         "T-024 answer-only step after a truncated reply or a tool request at the final step.")
     parser.add_argument("--finalize-max-tokens", type=int, help="max_tokens of that one extra call.")
+    parser.add_argument("--evidence-selection", choices=["targets_v1"], help="T-025: send the regions the plan "
+                        "targets select instead of all regions (off by default).")
     parser.add_argument("--summarize", nargs="+", type=Path, metavar="ANSWERS",
                         help="write summary.md from answers files (first = base, others compared)")
     parser.add_argument("--labels", nargs="+", help="column labels for --summarize (default v1, v2, ...)")
@@ -414,7 +424,8 @@ def main() -> None:
     try:
         run(questions, client, args.prompt, args.evidence, path,
             crop_generate=crop_generate, crop_image_dir=args.crop_image_dir,
-            finalize=args.finalize, finalize_max_tokens=args.finalize_max_tokens)
+            finalize=args.finalize, finalize_max_tokens=args.finalize_max_tokens,
+            evidence_selection=args.evidence_selection)
     except BudgetExceeded as exc:
         print(f"STOP: {exc}")
     finally:

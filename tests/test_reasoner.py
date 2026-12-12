@@ -9,8 +9,8 @@ from pathlib import Path
 
 from src.agent.api_schema import ROOT, full_validator, load_schemas
 from src.agent.llm import BudgetExceeded, CallResult
-from src.agent.reasoner import (EvidenceError, annotate_numbers, crop_unavailable, load_evidence, match_targets,
-                                parse_final, reason, render_evidence)
+from src.agent.reasoner import (EvidenceError, TARGETS_V1, annotate_numbers, crop_unavailable, load_evidence,
+                                match_targets, parse_final, reason, render_evidence, select_regions)
 from src.tools.calculate import calculate_tool
 
 SCHEMAS, REGISTRY = load_schemas()
@@ -372,6 +372,132 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(parse_final("42\ncited_regions: [a_r01, \"b_r02\"]"), ("42", ["a_r01", "b_r02"]))
         self.assertEqual(parse_final("only answer"), ("only answer", []))
         self.assertEqual(crop_unavailable({}), {"error": "crop_and_ask is not available yet"})
+
+
+# --------------------------------------------------------------------------- T-025 evidence selection
+
+def synth(regions, width=1000, height=5000, summary="Bản tin về các tỉnh"):
+    return {"image_id": "syn_1", "source": {"type": "image", "path": "x.jpg", "page": None, "dpi": None},
+            "width": width, "height": height, "summary": summary, "model": "m", "prompt_version": "perc_v1",
+            "regions": [{"region_id": f"syn_1_r{i:02d}", "kind": kind, "bbox": bbox, "text": text, "origin": "vlm"}
+                        for i, (kind, bbox, text) in enumerate(regions, 1)]}
+
+
+def filler(n, y0, x0=0, x1=1000, tag="Đoạn"):
+    """Unrelated text blocks stacked below ``y0``, far from everything else."""
+    return [("text", [x0, y0 + 120 * i, x1, y0 + 120 * i + 60], f"{tag} {i} " + "chữ " * 60) for i in range(n)]
+
+
+SEL_PLAN = {"type": "extractive", "images_needed": ["syn_1"], "targets": ["địa điểm"], "operations": ["lookup"],
+            "answer_type": "text", "unit": None, "answerable": True}
+LIST_PLAN = dict(SEL_PLAN, answer_type="list", targets=["địa điểm", "Cà Mau"])
+NOTE = re.compile(r"^note: (\d+) of (\d+) regions omitted", re.M)
+
+
+def selected(ev, plan, question="Địa điểm nào?"):
+    info = {}
+    text = render_evidence({"syn_1": ev}, plan["targets"], selection="targets_v1", plan=plan, question=question,
+                           info_out=info)
+    return text, info["syn_1"]
+
+
+def ids(text):
+    return re.findall(r"^\[(syn_1_[rc]\d+)\]", text, re.M)
+
+
+class SelectionTests(unittest.TestCase):
+    def setUp(self):
+        # items far apart (400 px, the neighbour gap is about 150 px): only the list rule can keep them all
+        self.items = [("text", [100, 200 + 400 * i, 600, 250 + 400 * i], f"Tỉnh số {i}" + (" Cà Mau" if i == 3 else ""))
+                      for i in range(6)]
+        self.regions = [("title", [0, 0, 1000, 150], "Danh sách địa điểm"), *self.items, *filler(40, 2800)]
+
+    def test_list_question_keeps_every_item(self):
+        ev = synth(self.regions)
+        text, info = selected(ev, LIST_PLAN, "Kể tên các địa điểm?")
+        self.assertEqual(info["mode"], "selected")
+        for i in range(6):
+            self.assertIn(f"Tỉnh số {i}", text)
+        self.assertGreater(info["n_omitted"], 20)
+        self.assertNotIn("Đoạn 39", text)
+        single, _ = selected(ev, dict(LIST_PLAN, answer_type="text"), "Địa điểm ở đâu?")  # no list scope: neighbours only
+        self.assertNotIn("Tỉnh số 5", single)
+        self.assertIn("Tỉnh số 3 Cà Mau", single)
+
+    def test_range_question_keeps_both_endpoints(self):
+        regions = [("title", [0, 0, 1000, 150], "Nhiệt độ"), ("text", [100, 200, 500, 260], "Thấp nhất 18°C"),
+                   ("text", [100, 270, 500, 330], "Cao nhất 21°C"), ("text", [100, 340, 500, 400], "Hà Nội"),
+                   *filler(40, 1500)]
+        plan = dict(SEL_PLAN, targets=["Hà Nội", "nhiệt độ"], answer_type="text")
+        text, info = selected(synth(regions), plan, "Nhiệt độ từ bao nhiêu đến bao nhiêu ở Hà Nội?")
+        self.assertEqual(info["mode"], "selected")
+        self.assertIn("18°C", text)
+        self.assertIn("21°C", text)
+
+    def test_empty_chart_region_kept_as_header(self):
+        regions = [("title", [0, 0, 1000, 150], "Địa điểm"), ("chart", [100, 2500, 900, 2900], ""),
+                   ("text", [100, 200, 500, 260], "Địa điểm A"), ("text", [100, 270, 500, 330], "Địa điểm B"),
+                   *filler(40, 400)]
+        text, info = selected(synth(regions), SEL_PLAN)
+        self.assertEqual(info["mode"], "selected")
+        self.assertIn("[syn_1_r02] chart bbox=[100, 2500, 900, 2900]", text)
+        self.assertNotIn("Đoạn 39", text)
+
+    def test_weak_match_falls_back_to_full(self):
+        ev = synth([*self.regions])
+        plan = dict(SEL_PLAN, targets=["không có trong ảnh"])
+        text, info = selected(ev, plan)
+        self.assertEqual((info["mode"], info["reason"], info["n_omitted"]), ("full", "weak_match", 0))
+        self.assertEqual(text, render_evidence({"syn_1": ev}, plan["targets"]))
+        self.assertNotIn("omitted", text)
+
+    def test_short_evidence_falls_back_to_full(self):
+        ev = synth([("title", [0, 0, 100, 50], "Địa điểm"), ("text", [0, 60, 100, 110], "Địa điểm A")])
+        self.assertEqual(selected(ev, SEL_PLAN)[1]["reason"], "short")
+
+    def test_region_ids_unchanged_and_note(self):
+        ev = synth(self.regions)
+        text, info = selected(ev, LIST_PLAN, "Kể tên các địa điểm?")
+        original = [r["region_id"] for r in ev["regions"]]
+        shown = ids(text)
+        self.assertEqual(shown, [i for i in original if i in shown])  # same IDs, same order
+        self.assertLess(len(shown), len(original))
+        m = NOTE.search(text)
+        self.assertEqual((int(m.group(1)), int(m.group(2))), (info["n_omitted"], len(original)))
+        self.assertIn("crop_and_ask can read any area of this image (1000x5000 px)", text)
+        self.assertEqual(info["n_omitted"], len(original) - len(shown))
+
+    def test_selection_off_is_byte_identical(self):
+        golden = ("image_id: vig_123 (1654x2339 px)\nsummary: Infographic on 2023 dengue cases by province\n"
+                  "[vig_123_r03] table bbox=[112, 840, 1540, 1310] matches: ha noi\n"
+                  "Tỉnh | Số ca\nHà Nội | 1.234 (=1234)\nTP.HCM | 2.567 (=2567)")
+        self.assertEqual(render_evidence({"vig_123": EV}, ["ha noi"]), golden)
+        self.assertEqual(render_evidence({"vig_123": EV}, ["ha noi"], selection=None), golden)
+        ev = synth(self.regions)
+        self.assertEqual(render_evidence({"syn_1": ev}, ["địa điểm"]),
+                         render_evidence({"syn_1": ev}, ["địa điểm"], selection=None, plan=LIST_PLAN, question="q"))
+        client = FakeClient([text_reply("x\ncited_regions: []")])
+        reason("q", dict(PLAN, targets=["ha noi"]), EV, client)
+        system = client.requests[0]["messages"][0]["content"]
+        self.assertTrue(system.endswith("\n" + golden))
+        flagged = FakeClient([text_reply("x\ncited_regions: []")])
+        reason("q", dict(PLAN, targets=["ha noi"]), EV, flagged, evidence_selection=None)
+        self.assertEqual(flagged.requests[0]["messages"], client.requests[0]["messages"])
+
+    def test_unknown_selection_rejected_and_reason_records_info(self):
+        with self.assertRaises(ValueError):
+            render_evidence({"syn_1": synth(self.regions)}, [], selection="nope")
+        ev = synth(self.regions)
+        client = FakeClient([text_reply("Tỉnh số 1\ncited_regions: [syn_1_r03]")])
+        r = reason("Kể tên các địa điểm?", LIST_PLAN, ev, client, evidence_selection="targets_v1")
+        self.assertEqual(r.evidence_selection["syn_1"]["mode"], "selected")
+        self.assertEqual(r.cited_regions, ["syn_1_r03"])
+        omitted = next(rid for rid in (x["region_id"] for x in ev["regions"]) if rid not in client.requests[0]["messages"][0]["content"])
+        client2 = FakeClient([text_reply(f"x\ncited_regions: [{omitted}]")])
+        r2 = reason("Kể tên các địa điểm?", LIST_PLAN, ev, client2, evidence_selection="targets_v1")
+        self.assertEqual(r2.cited_regions, [omitted])  # citing an omitted region is still valid
+        self.assertEqual(TARGETS_V1["min_matches"], 2)
+        self.assertIsNone(select_regions(ev, dict(LIST_PLAN, targets=["xyz"]), "q")[0])
 
 
 if __name__ == "__main__":
