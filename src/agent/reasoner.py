@@ -16,7 +16,9 @@ from pathlib import Path
 
 from src.agent.api_schema import ROOT, full_validator, load_schemas, tool_definitions
 from src.agent.llm import (Budget, BudgetExceeded, CallResult, OpenRouterClient, Usage, load_env, load_prompt,
-                           schema_errors, trace)
+                           parse_json, schema_errors, trace)
+from src.agent.verification import (SCOPE_INSTRUCTIONS, calculation_error, needs_verification, verification_error,
+                                    verification_messages)
 from src.ids import ABSTAIN, crop_region_id
 from src.nlp.match import fuzzy_contains
 from src.nlp.numbers import iter_numbers
@@ -29,6 +31,7 @@ INPUT_VALIDATORS = {
     name: full_validator({"$ref": f"tools.schema.json#/$defs/{name}_input"}, _REGISTRY)
     for name in ("calculate", "crop_and_ask")
 }
+GROUNDED_CALCULATE_VALIDATOR = full_validator({"$ref": "tools.schema.json#/$defs/grounded_calculate_input"}, _REGISTRY)
 CROP_OUTPUT_VALIDATOR = full_validator({"$ref": "tools.schema.json#/$defs/crop_and_ask_output"}, _REGISTRY)
 EVIDENCE_DIR = ROOT / "cache" / "evidence"
 CITED = re.compile(r"cited_regions\s*:\s*\[(.*?)\]", re.I | re.S)
@@ -219,7 +222,8 @@ def select_regions(ev: dict, plan: dict, question: str, *, params: dict = TARGET
 
 
 def render_evidence(evidence_by_id: dict[str, dict], targets: list[str], *, selection: str | None = None,
-                    plan: dict | None = None, question: str = "", info_out: dict | None = None) -> str:
+                    plan: dict | None = None, question: str = "", info_out: dict | None = None,
+                    visible_regions: dict | None = None) -> str:
     """Evidence block of the system message. ``selection=None`` sends everything (the pre-T-025 text,
     byte for byte); ``"targets_v1"`` sends the regions ``select_regions`` keeps plus a note.
     ``info_out`` receives the selection info per image_id."""
@@ -251,6 +255,8 @@ def render_evidence(evidence_by_id: dict[str, dict], targets: list[str], *, sele
             lines.append(head)
             if mode == "full":
                 lines.append(text)
+                if visible_regions is not None:
+                    visible_regions[region["region_id"]] = region
         blocks.append("\n".join(lines))
     return "\n\n".join(blocks)
 
@@ -277,6 +283,8 @@ class ReasonResult:
     abstained: bool = False
     trace: dict = field(default_factory=lambda: {"stage": "reason", "messages": []})
     fallback_trace: dict | None = None
+    verification_trace: dict | None = None
+    verification: dict | None = None
     finalize_trigger: str | None = None  # "crop" (T-023), "length" or "tool_call" (T-024)
     fallback_usage: Usage | None = None  # the answer-only call alone; also counted in ``usage``
     usage: Usage = field(default_factory=Usage)
@@ -292,14 +300,17 @@ def _parse_tool_args(raw_arguments) -> dict | None:
     return args if isinstance(args, dict) else None
 
 
-def _run_tool(name: str, raw_arguments, tools: dict, evidence_ids: set, crops: dict, crop_ids: set) -> tuple[dict, dict]:
+def _run_tool(name: str, raw_arguments, tools: dict, evidence_ids: set, crops: dict, crop_ids: set, *,
+              calculation_check=None) -> tuple[dict, dict]:
     """Return (args as sent, result). Never raises except on budget exhaustion."""
     args = _parse_tool_args(raw_arguments)
     if args is None:
         return {"_unparsed": raw_arguments}, {"error": f"arguments are not a JSON object: {str(raw_arguments)[:200]!r}"}
     if name not in tools or name not in INPUT_VALIDATORS:
         return args, {"error": f"unknown tool {name!r}; available: {sorted(tools)}"}
-    errors = schema_errors(INPUT_VALIDATORS[name], args)
+    grounded = calculation_check is not None and name == "calculate"
+    validator = GROUNDED_CALCULATE_VALIDATOR if grounded else INPUT_VALIDATORS[name]
+    errors = schema_errors(validator, args)
     if errors:
         return args, {"error": "invalid arguments: " + "; ".join(errors)}
     try:
@@ -315,6 +326,11 @@ def _run_tool(name: str, raw_arguments, tools: dict, evidence_ids: set, crops: d
                 crops[args["image_id"]] = crops.get(args["image_id"], 0) + 1
                 crop_ids.add(rid)
             return args, result
+        if grounded:
+            error = calculation_check(args)
+            if error:
+                return args, {"error": f"verification: {error}"}
+            return args, tools[name]({"expression": args["expression"]})
         return args, tools[name](args)
     except BudgetExceeded:
         raise
@@ -375,7 +391,8 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
            prompt: str = "reason_v1", max_rounds: int = 3, temperature: float | None = None,
            max_tokens: int | None = None, prompt_text: str | None = None,
            stop_after_crop_failure: bool = False, finalize_text: str | None = None,
-           finalize_max_tokens: int | None = None, evidence_selection: str | None = None) -> ReasonResult:
+           finalize_max_tokens: int | None = None, evidence_selection: str | None = None,
+           verify_text: str | None = None, verify_max_tokens: int = 4096) -> ReasonResult:
     """``evidence`` maps image_id -> evidence (see ``load_evidence``); a single evidence dict is accepted too.
 
     ``finalize_text`` (T-024) switches on one bounded answer-only call, at most one per question,
@@ -383,7 +400,8 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
     for tools at the final step. It is off when None. ``finalize_max_tokens`` caps that call.
 
     ``evidence_selection`` (T-025) names a rule in ``SELECTIONS`` (``targets_v1``); None sends the
-    full evidence. Per-image selection info lands on ``ReasonResult.evidence_selection``."""
+    full evidence. Per-image selection info lands on ``ReasonResult.evidence_selection``.
+    ``verify_text`` enables scope instructions, operand checks, and one answer-only verifier."""
     if plan.get("answerable") is False:
         return ReasonResult(ABSTAIN, abstained=True)
     if "regions" in evidence:
@@ -393,11 +411,16 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
     result = ReasonResult(None)
     try:
         system = load_prompt(prompt).text if prompt_text is None else prompt_text.rstrip("\n")
+        visible_regions = {} if verify_text is not None else None
         shown = render_evidence(evidence, plan.get("targets", []), selection=evidence_selection, plan=plan,
-                                question=question, info_out=result.evidence_selection if evidence_selection else None)
+                                question=question, info_out=result.evidence_selection if evidence_selection else None,
+                                visible_regions=visible_regions)
+        if verify_text is not None:
+            system += "\n\n" + SCOPE_INSTRUCTIONS
         messages = [{"role": "system", "content": system + "\n" + shown},
                     {"role": "user", "content": f"Question: {question}\nPlan: {json.dumps(plan, ensure_ascii=False)}"}]
-        defs = [d for d in tool_definitions() if d["function"]["name"] in tools]
+        defs = [d for d in tool_definitions(grounded_calculation=verify_text is not None)
+                if d["function"]["name"] in tools]
         base = {k: v for k, v in (("temperature", temperature), ("max_tokens", max_tokens)) if v is not None}
         evidence_ids = set(evidence)
         valid_citations = {r["region_id"] for ev in evidence.values() for r in ev["regions"]}
@@ -409,6 +432,8 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
 
         def answer_only(instruction, call_kw, errors, trigger):
             nonlocal finalized
+            if verify_text is not None:
+                instruction += " Return <ABSTAIN> if any requested item, endpoint or operand remains unsupported."
             final_, finish_, error_, sent, call_ = _answer_only(
                 client, messages[:2], result.tool_calls, instruction, call_kw, errors)
             result.usage.add(call_)
@@ -418,6 +443,9 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
             result.fallback_trace = trace("reason", sent)
             finalized = True
             return final_, finish_
+
+        def check_calculation(args):
+            return calculation_error(args, visible_regions, result.tool_calls, plan)
 
         fin_kw = {**base, **({"max_tokens": finalize_max_tokens} if finalize_max_tokens else {})}
         for step in range(max_rounds + 1):
@@ -459,8 +487,13 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
                         args = {"_unparsed": raw}
                     res = {"error": "Tool skipped after crop recovery failed."}
                 else:
-                    args, res = _run_tool(name, fn.get("arguments") or "", tools, evidence_ids, crops, crop_ids)
+                    args, res = _run_tool(
+                        name, fn.get("arguments") or "", tools, evidence_ids, crops, crop_ids,
+                        calculation_check=check_calculation if verify_text is not None else None,
+                    )
                     failed_crop = stop_after_crop_failure and name == "crop_and_ask" and "error" in res
+                    if visible_regions is not None and name == "crop_and_ask" and "error" not in res:
+                        visible_regions[res["region_id"]] = res
                 result.tool_calls.append({"tool": name, "args": args, "result": res})
                 messages.append({"role": "tool", "tool_call_id": tc.get("id"),
                                  "content": json.dumps(res, ensure_ascii=False)})
@@ -469,13 +502,20 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
                 break
         if final is not None:
             pred, ids = parse_final(final)
-            allowed = valid_citations | crop_ids
+            allowed = set(visible_regions) if visible_regions is not None else valid_citations | crop_ids
             result.pred_raw = pred
             result.cited_regions = list(dict.fromkeys(i for i in ids if i in allowed))
             result.dropped_citations = list(dict.fromkeys(i for i in ids if i not in allowed))
             if finalized and (pred == ABSTAIN or not pred or not result.cited_regions):
                 result.pred_raw = ABSTAIN
                 result.cited_regions.clear()
+            if verify_text is not None and needs_verification(plan, question, result.tool_calls):
+                if result.pred_raw == ABSTAIN:
+                    result.verification = {"status": "abstained", "reason": result.error or "The reasoner abstained."}
+                elif result.pred_raw and not result.error:
+                    complete_evidence = render_evidence(evidence, plan.get("targets", [])) if evidence_selection else shown
+                    _verify_answer(result, client, verify_text, verify_max_tokens, question, plan,
+                                   complete_evidence, visible_regions)
             result.abstained = result.pred_raw == ABSTAIN
             if not result.pred_raw:
                 result.error = f"empty final answer (finish_reason={finish})"
@@ -487,6 +527,38 @@ def reason(question: str, plan: dict, evidence: dict, client, tools: dict | None
         result.error = f"{type(exc).__name__}: {exc}"
     result.trace = trace("reason", messages)
     return result
+
+
+def _verify_answer(result: ReasonResult, client, prompt: str, max_tokens: int, question: str, plan: dict,
+                   evidence: str, visible_regions: dict) -> None:
+    candidate = result.pred_raw
+    error = None
+    verdict = None
+    if not result.cited_regions or result.dropped_citations:
+        error = "The proposed answer needs valid, visible citations."
+    else:
+        messages = verification_messages(prompt, question, plan, candidate, result.cited_regions,
+                                         evidence, result.tool_calls)
+        call = client.chat(messages, temperature=0.0, max_tokens=max_tokens,
+                           response_format={"type": "json_object"})
+        result.usage.add(call)
+        if call.ok:
+            messages.append({"role": "assistant", **call.message})
+        result.verification_trace = trace("reason", messages)
+        if not call.ok:
+            error = f"HTTP {call.http}: {call.error}"
+        elif call.finish_reason == "length" or call.message.get("tool_calls"):
+            error = "The verifier did not finish a plain verdict."
+        else:
+            verdict = parse_json(call.message.get("content"))
+            error = verification_error(verdict, candidate, result.cited_regions,
+                                       plan, result.tool_calls, visible_regions)
+    result.verification = {"status": "unsupported" if error else "supported",
+                           "reason": error or verdict["reason"].strip()[:500]}
+    if error:
+        result.pred_raw = ABSTAIN
+        result.cited_regions.clear()
+        result.error = f"verification: {error}"
 
 
 # --------------------------------------------------------------------------- smoke run

@@ -177,18 +177,22 @@ TOOL_DESCRIPTIONS = {
 }
 
 
-def tool_definitions(drop_keywords: Iterable[str] = (), strict: bool | None = None) -> list[dict]:
+def tool_definitions(drop_keywords: Iterable[str] = (), strict: bool | None = None, *,
+                     grounded_calculation: bool = False) -> list[dict]:
     """``tools`` for the reasoner (SPEC 3.3, C6), parameters derived from tools.schema.json."""
     schemas, registry = load_schemas()
     tools_schema = schemas["tools.schema.json"]
     tools = []
     for name in ("calculate", "crop_and_ask"):
-        sub = tools_schema["$defs"][f"{name}_input"]
+        schema_name = "grounded_calculate_input" if grounded_calculation and name == "calculate" else f"{name}_input"
+        sub = tools_schema["$defs"][schema_name]
         function = {
             "name": name,
             "description": TOOL_DESCRIPTIONS[name],
             "parameters": to_api_schema(sub, registry, drop_keywords, base_uri=tools_schema["$id"]),
         }
+        if schema_name == "grounded_calculate_input":
+            function["description"] += " Quote each operand with its label, period and unit when present."
         if strict is not None:
             function["strict"] = strict
         tools.append({"type": "function", "function": function})

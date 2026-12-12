@@ -1,0 +1,72 @@
+{
+  "44192": {
+    "type": "extractive",
+    "images_needed": [
+      "vig_4467"
+    ],
+    "targets": [
+      "chú giải biểu đồ đường",
+      "niềm tin của người tiêu dùng"
+    ],
+    "operations": [
+      "lookup"
+    ],
+    "answer_type": "list",
+    "unit": null,
+    "answerable": true
+  },
+  "60170": {
+    "type": "extractive",
+    "images_needed": [
+      "vig_6355"
+    ],
+    "targets": [
+      "Hà Nội",
+      "đêm 28",
+      "29/3/2017",
+      "nhiệt độ thấp nhất"
+    ],
+    "operations": [
+      "lookup",
+      "filter"
+    ],
+    "answer_type": "number",
+    "unit": "°C",
+    "answerable": true
+  },
+  "16611": {
+    "type": "counting",
+    "images_needed": [
+      "vig_1600"
+    ],
+    "targets": [
+      "biểu tượng hình tròn",
+      "quyền của người tiêu dùng"
+    ],
+    "operations": [
+      "filter",
+      "count"
+    ],
+    "answer_type": "number",
+    "unit": "biểu tượng",
+    "answerable": true
+  },
+  "109613": {
+    "type": "comparison",
+    "images_needed": [
+      "vig_14557"
+    ],
+    "targets": [
+      "tỷ lệ tử vong trẻ em dưới 5 tuổi giai đoạn 1990-1993",
+      "tỷ lệ tử vong trẻ em dưới 5 tuổi giai đoạn 2010-2014"
+    ],
+    "operations": [
+      "lookup",
+      "lookup",
+      "percent_change"
+    ],
+    "answer_type": "number",
+    "unit": "%",
+    "answerable": true
+  }
+}

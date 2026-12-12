@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 
 from src.agent.llm import Budget, BudgetExceeded, OpenRouterClient, load_env
+from src.agent.planner import PLAN_VALIDATOR
 from src.agent.reason_run import run_question
 from src.agent.reasoner import INPUT_VALIDATORS, load_evidence
 from src.eval.metrics import anls
@@ -77,6 +78,8 @@ def main(argv: list[str] | None = None) -> int:
     config = run.settings
     if config["system"] != "B3":
         parser.error("Use a B3 config for the reasoned-answer runner.")
+    for plan in run.fixed_plans.values():
+        PLAN_VALIDATOR.validate(plan)
     output = RunOutput(run, args.results_dir)
     total = len(run.question_ids)
     print(f"{output.exp_id} {run.config_hash}: {total} question IDs.", flush=True)
@@ -104,6 +107,12 @@ def main(argv: list[str] | None = None) -> int:
     selection = config.get("evidence_selection")
     if selection not in (None, "targets_v1"):
         parser.error("evidence_selection must be omitted or targets_v1.")
+    verify = prompts.get("verify")
+    verify_tokens = config.get("verify_max_tokens", 4096)
+    if verify is not None and (type(verify_tokens) is not int or verify_tokens < 1):
+        parser.error("verify_max_tokens must be a positive integer when prompts.verify is set.")
+    if verify is None and "verify_max_tokens" in config:
+        parser.error("verify_max_tokens needs prompts.verify.")
     rounds = config["max_rounds"]
     if prompts.get("crop") != CROP_PROMPT_VERSION:
         parser.error(f"The current crop tool uses {CROP_PROMPT_VERSION}.")
@@ -124,6 +133,12 @@ def main(argv: list[str] | None = None) -> int:
                  "image_ids": [dataset_image_id(row.filename)]}
                 for row in (selected[qid] for qid in attempted)
             ]
+            for question in questions:
+                fixed = run.fixed_plans.get(question["qid"])
+                if fixed is not None:
+                    if not set(fixed["images_needed"]) <= set(question["image_ids"]):
+                        raise ValueError(f"Fixed plan points to the wrong image for {question['qid']}.")
+                    question["plan"] = fixed
             evidence_ids = list(dict.fromkeys(image for question in questions for image in question["image_ids"]))
             load_evidence(evidence_ids, config["evidence"])
             crop_generate = qwen_crop_generator(
@@ -143,7 +158,7 @@ def main(argv: list[str] | None = None) -> int:
                             plan_prompt=prompts["plan"], temperature=model["temperature"],
                             max_rounds=rounds, prompt_texts=run.prompt_texts, crop_recovery=crop_recovery,
                             finalize=finalize, finalize_max_tokens=finalize_tokens,
-                            evidence_selection=selection,
+                            evidence_selection=selection, verify=verify, verify_max_tokens=verify_tokens,
                         )
                         output.save(database, result_from_reasoning(raw, run), trace)
                         print(f"Saved {question['qid']}. Spend this invocation: {budget.spent:.5f} USD.", flush=True)

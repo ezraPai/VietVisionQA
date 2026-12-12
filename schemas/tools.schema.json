@@ -51,7 +51,10 @@
           "const": "calculate"
         },
         "args": {
-          "$ref": "#/$defs/calculate_input"
+          "anyOf": [
+            {"$ref": "#/$defs/calculate_input"},
+            {"$ref": "#/$defs/grounded_calculate_input"}
+          ]
         },
         "result": {
           "$ref": "#/$defs/calculate_output"
@@ -118,6 +121,29 @@
           "description": "Arithmetic expression. The evaluator checks the allowed operations.",
           "type": "string",
           "minLength": 1
+        }
+      }
+    },
+    "grounded_calculate_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expression", "operands"],
+      "properties": {
+        "expression": {"$ref": "#/$defs/calculate_input/properties/expression"},
+        "operands": {
+          "description": "When verification is enabled, cite the source for each data value.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["value", "region_id", "quote"],
+            "properties": {
+              "value": {"type": "number"},
+              "region_id": {"type": "string", "minLength": 1},
+              "quote": {"type": "string", "minLength": 1}
+            }
+          }
         }
       }
     },
