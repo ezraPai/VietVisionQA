@@ -1,0 +1,976 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>B3 error review</title><style>body{font:16px system-ui;margin:2rem auto;max-width:960px;padding:0 1rem}article{border-block-start:1px solid #ccd5dc;margin-top:2rem}.image{position:relative;max-width:700px}img{display:block;width:100%}svg{position:absolute;inset:0;width:100%;height:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:1rem 0}</style><h1>B3 error review</h1><p>Check the original image, then label the failure in the CSV. Use three reviewed examples to illustrate the report.</p><article id="9339"><h2>9339 · ANLS 0.000</h2><p>có bao nhiêu thương vụ được liệt kê trong bảng đã hoàn tất trong năm 2016?</p><p><strong>Gold</strong> 4<br><strong>Prediction</strong> 2</p><div class="image"><img loading="lazy" alt="Source infographic" src="https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/898.jpg"><svg viewBox="0 0 2250 2111"><rect x="84" y="596" width="1167" height="645" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="996" y="596" width="1164" height="655" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><details><summary>Evidence, tools and verification</summary><pre>{
+  &quot;cited_evidence&quot;: [
+    {
+      &quot;region_id&quot;: &quot;vig_898_r05&quot;,
+      &quot;kind&quot;: &quot;table&quot;,
+      &quot;bbox&quot;: [
+        84,
+        596,
+        1251,
+        1241
+      ],
+      &quot;text&quot;: &quot;CÔNG TY MỤC TIÊU | CÔNG TY MUA | HOÀN TẤT\nQualcomm | Broadcom | Bị ngăn chặn\nEMC | Dell | Tháng 9/2016\nNXP Semiconductors | Qualcomm | Đang thương lượng\nPaypal | Shareholders | Tháng 7/2015\nSDL | JDS Uniphase | Tháng 2/2001\nBroadcom | Avago Technologies | Tháng 2/2016&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_898_r06&quot;,
+      &quot;kind&quot;: &quot;table&quot;,
+      &quot;bbox&quot;: [
+        996,
+        596,
+        2160,
+        1251
+      ],
+      &quot;text&quot;: &quot;HOÀN TẤT | GIÁ TRỊ THƯƠNG VỤ (Tỷ USD*)\nngăn chặn | 142,4\náng 9/2016 | 65,8\nong lượng | 52,8\náng 7/2015 | 46,8\náng 2/2001 | 41,0\náng 2/2016 | 36,5\nNgày 12/3/2018, Tổng thống Mỹ Donald Trump đã ký sắc lệnh ngăn chặn thương vụ này do lo&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    }
+  ],
+  &quot;tools&quot;: [],
+  &quot;verification&quot;: {}
+}</pre></details></article><article id="115443"><h2>115443 · ANLS 0.900</h2><p>tổng số mũi 1 và mũi 2 đã được tiêm cho độ tuổi 18 trở lên là bao nhiêu?</p><p><strong>Gold</strong> 139.969.258<br><strong>Prediction</strong> 139969258</p><div class="image"><img loading="lazy" alt="Source infographic" src="https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/15187.jpg"><svg viewBox="0 0 1200 2666"><rect x="52" y="1906" width="1112" height="515" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><details><summary>Evidence, tools and verification</summary><pre>{
+  &quot;cited_evidence&quot;: [
+    {
+      &quot;region_id&quot;: &quot;vig_15187_r10&quot;,
+      &quot;kind&quot;: &quot;table&quot;,
+      &quot;bbox&quot;: [
+        52,
+        1906,
+        1164,
+        2421
+      ],
+      &quot;text&quot;: &quot;Độ tuổi tiêm | 18 tuổi trở lên | 12 - 17 tuổi | 5 - 11 tuổi\nTổng số mũi tiêm | 192.760.088 | 17.259.049 | 88.820\nMũi 1 | 71.415.924 | 8.836.829 | 88.820\nMũi 2 | 68.553.334 | 8.422.220 |\nMũi 3 | 1.505.660 |\nMũi bổ sung | 15.086.305 |\nMũi nhắc lại | 36.198.865 |&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    }
+  ],
+  &quot;tools&quot;: [
+    {
+      &quot;tool&quot;: &quot;calculate&quot;,
+      &quot;args&quot;: {
+        &quot;expression&quot;: &quot;71415924 + 68553334&quot;
+      },
+      &quot;result&quot;: {
+        &quot;value&quot;: 139969258
+      }
+    }
+  ],
+  &quot;verification&quot;: {}
+}</pre></details></article><article id="106764"><h2>106764 · ANLS 0.000</h2><p>hình ảnh ở góc trên bên phải của biểu đồ thể hiện điều gì?</p><p><strong>Gold</strong> một người đang được tiêm vaccine.<br><strong>Prediction</strong> COVID-19 VACCINE</p><div class="image"><img loading="lazy" alt="Source infographic" src="https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/14253.jpg"><svg viewBox="0 0 1200 1595"><rect x="732" y="285" width="396" height="127" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><details><summary>Evidence, tools and verification</summary><pre>{
+  &quot;cited_evidence&quot;: [
+    {
+      &quot;region_id&quot;: &quot;vig_14253_r03&quot;,
+      &quot;kind&quot;: &quot;figure&quot;,
+      &quot;bbox&quot;: [
+        732,
+        285,
+        1128,
+        412
+      ],
+      &quot;text&quot;: &quot;COVID-19\nVACCINE&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    }
+  ],
+  &quot;tools&quot;: [],
+  &quot;verification&quot;: {}
+}</pre></details></article><article id="150571"><h2>150571 · ANLS 0.682</h2><p>hai kỳ thế vận hội nào có chi phí thấp nhất trong danh sách này?</p><p><strong>Gold</strong> sydney, bắc kinh<br><strong>Prediction</strong> Sydney 2000 và Bắc Kinh 2008</p><div class="image"><img loading="lazy" alt="Source infographic" src="https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/18643.jpg"><svg viewBox="0 0 730 849"><rect x="57" y="235" width="618" height="476" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><details><summary>Evidence, tools and verification</summary><pre>{
+  &quot;cited_evidence&quot;: [
+    {
+      &quot;region_id&quot;: &quot;vig_18643_r03&quot;,
+      &quot;kind&quot;: &quot;table&quot;,
+      &quot;bbox&quot;: [
+        57,
+        235,
+        675,
+        711
+      ],
+      &quot;text&quot;: &quot;Kỳ Thế vận hội | Năm/Nơi tổ chức | Tổng chi phí (tỷ USD)\nTokyo | 2021/Nhật Bản | 28\nSochi | 2014/Nga | 21,9\nLondon | 2012/Anh | 15\nRio de Janeiro | 2016/Brazil | 13,7\nPyeongchang | 2018/Hàn Quốc | 12,9\nBarcelona | 1992/Tây Ban Nha | 9,7\nBắc Kinh | 2008/Trung Quốc | 6,8\nSydney | 2000/Australia | 5&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    }
+  ],
+  &quot;tools&quot;: [],
+  &quot;verification&quot;: {}
+}</pre></details></article><article id="143105"><h2>143105 · ANLS 0.990</h2><p>những địa điểm xảy ra các vụ cháy ở hà nội được đề cập trong infographic là gì?</p><p><strong>Gold</strong> phường quan hoa, quận cầu giấy, phường dịch vọng hậu, quận cầu giấy, phường cát linh, quận đống đa<br><strong>Prediction</strong> Phường Quan Hoa, quận Cầu Giấy, Phường Dịch Vọng Hậu, quận Cầu Giấy, Phường Cát Linh, quận Đông Đa</p><div class="image"><img loading="lazy" alt="Source infographic" src="https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/17887.jpg"><svg viewBox="0 0 1200 2286"><rect x="140" y="777" width="276" height="44" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="140" y="828" width="276" height="39" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="140" y="1421" width="276" height="147" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="140" y="1744" width="276" height="97" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><details><summary>Evidence, tools and verification</summary><pre>{
+  &quot;cited_evidence&quot;: [
+    {
+      &quot;region_id&quot;: &quot;vig_17887_r10&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        140,
+        777,
+        416,
+        821
+      ],
+      &quot;text&quot;: &quot;Phường Quan Hoa, &quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_17887_r12&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        140,
+        828,
+        416,
+        867
+      ],
+      &quot;text&quot;: &quot;quận Cầu Giấy&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_17887_r23&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        140,
+        1421,
+        416,
+        1568
+      ],
+      &quot;text&quot;: &quot;Phường Dịch Vọng Hậu, quận Cầu Giấy&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_17887_r26&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        140,
+        1744,
+        416,
+        1841
+      ],
+      &quot;text&quot;: &quot;Phường Cát Linh, quận Đông Da&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    }
+  ],
+  &quot;tools&quot;: [],
+  &quot;verification&quot;: {}
+}</pre></details></article><article id="130537"><h2>130537 · ANLS 0.889</h2><p>sự kiện này xảy ra vào thời gian nào và có bao nhiêu người được cứu lên bờ?</p><p><strong>Gold</strong> 10h, 6/4/2017, 39 được cứu lên bờ<br><strong>Prediction</strong> 10h, 6/4/2017; 39 người được cứu lên bờ</p><div class="image"><img loading="lazy" alt="Source infographic" src="https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/16707.jpg"><svg viewBox="0 0 2500 2305"><rect x="382" y="1756" width="330" height="24" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="1208" y="1296" width="111" height="55" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="1246" y="1339" width="186" height="51" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><details><summary>Evidence, tools and verification</summary><pre>{
+  &quot;cited_evidence&quot;: [
+    {
+      &quot;region_id&quot;: &quot;vig_16707_r121&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        382,
+        1756,
+        712,
+        1780
+      ],
+      &quot;text&quot;: &quot;10h, 6/4/2017&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_16707_r53&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        1208,
+        1296,
+        1319,
+        1351
+      ],
+      &quot;text&quot;: &quot;39&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_16707_r65&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        1246,
+        1339,
+        1432,
+        1390
+      ],
+      &quot;text&quot;: &quot;úu lên bờ&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    }
+  ],
+  &quot;tools&quot;: [],
+  &quot;verification&quot;: {}
+}</pre></details></article><article id="121884"><h2>121884 · ANLS 0.980</h2><p>theo hình lục giác màu xanh lá cây có ghi 10/1967, nội dung được đề cập là gì?</p><p><strong>Gold</strong> bộ chính trị, quân uỷ trung ương họp mở rộng và quyết định chuyển hướng tiến công chiến lược vào các đô thị trên toàn miền nam.<br><strong>Prediction</strong> Bộ Chính trị, Quân ủy Trung ương họp mở rộng và quyết định chuyển hướng tiến công chiến lược vào các đô thị trên toàn miền Nam.</p><div class="image"><img loading="lazy" alt="Source infographic" src="https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/15818.jpg"><svg viewBox="0 0 894 2390"><rect x="31" y="1231" width="833" height="396" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="307" y="1282" width="557" height="216" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><details><summary>Evidence, tools and verification</summary><pre>{
+  &quot;cited_evidence&quot;: [
+    {
+      &quot;region_id&quot;: &quot;vig_15818_r09&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        31,
+        1231,
+        864,
+        1627
+      ],
+      &quot;text&quot;: &quot;10/1967\nBộ Chính trị, Quân ủy Trung ương\nhợp mở rộng và quyết định chuyển\nhướng tiến công chiến lược vào các\ndô thị trên toàn miền Nam.&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_15818_r11&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        307,
+        1282,
+        864,
+        1498
+      ],
+      &quot;text&quot;: &quot;Bộ Chính trị, Quân ủy Trung ương họp mở rộng và quyết định chuyển hướng tiến công chiến lược vào các đô thị trên toàn miền Nam.&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    }
+  ],
+  &quot;tools&quot;: [],
+  &quot;verification&quot;: {}
+}</pre></details></article><article id="115434"><h2>115434 · ANLS 0.629</h2><p>tính đến ngày 19/4/2022, tổng số liều vaccine đã được tiêm là bao nhiêu?</p><p><strong>Gold</strong> 210.107.957<br><strong>Prediction</strong> 210.107.957 liều vaccine</p><div class="image"><img loading="lazy" alt="Source infographic" src="https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/15187.jpg"><svg viewBox="0 0 1200 2666"><rect x="56" y="181" width="1032" height="131" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><details><summary>Evidence, tools and verification</summary><pre>{
+  &quot;cited_evidence&quot;: [
+    {
+      &quot;region_id&quot;: &quot;vig_15187_r02&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        56,
+        181,
+        1088,
+        312
+      ],
+      &quot;text&quot;: &quot;Tổng đến 19/4/2022 210.107.957 liều vaccine&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    }
+  ],
+  &quot;tools&quot;: [],
+  &quot;verification&quot;: {}
+}</pre></details></article><article id="79731"><h2>79731 · ANLS 0.976</h2><p>chương trình nào được đề cập trong văn bản liên quan đến nước sạch và vệ sinh?</p><p><strong>Gold</strong> “nước sạch và vệ sinh môi trường nông thôn”<br><strong>Prediction</strong> nước sạch và vệ sinh môi trường nông thôn</p><div class="image"><img loading="lazy" alt="Source infographic" src="https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/8519.jpg"><svg viewBox="0 0 1305 2035"><rect x="30" y="233" width="1053" height="32" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><details><summary>Evidence, tools and verification</summary><pre>{
+  &quot;cited_evidence&quot;: [
+    {
+      &quot;region_id&quot;: &quot;vig_8519_r03&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        30,
+        233,
+        1083,
+        265
+      ],
+      &quot;text&quot;: &quot;Kết quả từ chương trình \&quot;nước sạch và vệ sinh môi trường nông thôn\&quot;&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    }
+  ],
+  &quot;tools&quot;: [],
+  &quot;verification&quot;: {}
+}</pre></details></article><article id="114904"><h2>114904 · ANLS 0.500</h2><p>biểu tượng virus trong hình có màu đỏ hay màu xanh?</p><p><strong>Gold</strong> màu đỏ<br><strong>Prediction</strong> Đỏ</p><div class="image"><img loading="lazy" alt="Source infographic" src="https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/15133.jpg"><svg viewBox="0 0 1200 2266"><rect x="328" y="294" width="586" height="631" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><details><summary>Evidence, tools and verification</summary><pre>{
+  &quot;cited_evidence&quot;: [
+    {
+      &quot;region_id&quot;: &quot;vig_15133_c01&quot;,
+      &quot;kind&quot;: &quot;figure&quot;,
+      &quot;bbox&quot;: [
+        328,
+        294,
+        914,
+        925
+      ],
+      &quot;text&quot;: &quot;Đỏ&quot;,
+      &quot;origin&quot;: &quot;crop&quot;
+    }
+  ],
+  &quot;tools&quot;: [
+    {
+      &quot;tool&quot;: &quot;crop_and_ask&quot;,
+      &quot;args&quot;: {
+        &quot;image_id&quot;: &quot;vig_15133&quot;,
+        &quot;bbox&quot;: [
+          396,
+          367,
+          846,
+          852
+        ],
+        &quot;question&quot;: &quot;Biểu tượng virus trong khu vực này có màu gì? Đỏ hay xanh?&quot;
+      },
+      &quot;result&quot;: {
+        &quot;region_id&quot;: &quot;vig_15133_c01&quot;,
+        &quot;kind&quot;: &quot;figure&quot;,
+        &quot;bbox&quot;: [
+          328,
+          294,
+          914,
+          925
+        ],
+        &quot;text&quot;: &quot;Đỏ&quot;,
+        &quot;origin&quot;: &quot;crop&quot;
+      }
+    }
+  ],
+  &quot;verification&quot;: {}
+}</pre></details></article><article id="88436"><h2>88436 · ANLS 0.000</h2><p>dựa trên bản đồ về dịch bệnh viêm đường hô hấp cấp covid-19, những quốc gia hoặc vùng lãnh thổ nào có số ca mắc bệnh được biểu thị bằng số lượng lớn hơn 10 nhưng nhỏ hơn 30?</p><p><strong>Gold</strong> anh, đức, malaysia, australia, đài loan (trung quốc)<br><strong>Prediction</strong> Đài Loan (Trung Quốc), Việt Nam, Đức, Anh, Pháp, Australia, Malaysia</p><div class="image"><img loading="lazy" alt="Source infographic" src="https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/12252.jpg"><svg viewBox="0 0 2250 5051"><rect x="996" y="690" width="1251" height="561" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="996" y="949" width="1254" height="1254" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="1068" y="1367" width="82" height="46" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="711" y="1343" width="85" height="85" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="702" y="1542" width="113" height="87" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="1947" y="2120" width="196" height="41" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="2018" y="2161" width="54" height="42" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="1353" y="2494" width="195" height="41" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="1420" y="2535" width="53" height="41" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><details><summary>Evidence, tools and verification</summary><pre>{
+  &quot;cited_evidence&quot;: [
+    {
+      &quot;region_id&quot;: &quot;vig_12252_r09&quot;,
+      &quot;kind&quot;: &quot;figure&quot;,
+      &quot;bbox&quot;: [
+        996,
+        690,
+        2247,
+        1251
+      ],
+      &quot;text&quot;: &quot;Hong Kong (Trung Quốc) 74\nMacau (Trung Quốc) 10\nĐài Loan (Trung Quốc) 28\nhụy Điển 1\nPhần Lan 1&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_12252_r11&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        996,
+        949,
+        2250,
+        2203
+      ],
+      &quot;text&quot;: &quot;Hà Nội 28\nHàn Quốc 833\nTrung Quốc 77.345\nNhật Bản 146\nViệt Nam 16\nPhilippines 3\nAustralia 22\nNga 2\nĐức 16\nPhần Lan 1\nHụy Điển 1\nKuwait 3\nLebanon 1\nIran 47\nẤn Độ 3\nBahrain UAE 13\nSri Lanka 1\nNepal 1\nThái Lan 35&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_12252_r17&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        1068,
+        1367,
+        1150,
+        1413
+      ],
+      &quot;text&quot;: &quot;Đức 16&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_12252_r16&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        711,
+        1343,
+        796,
+        1428
+      ],
+      &quot;text&quot;: &quot;Anh 13&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_12252_r20&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        702,
+        1542,
+        815,
+        1629
+      ],
+      &quot;text&quot;: &quot;Pháp 12&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_12252_r36&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        1947,
+        2120,
+        2143,
+        2161
+      ],
+      &quot;text&quot;: &quot;Australia&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_12252_r38&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        2018,
+        2161,
+        2072,
+        2203
+      ],
+      &quot;text&quot;: &quot;22&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_12252_r49&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        1353,
+        2494,
+        1548,
+        2535
+      ],
+      &quot;text&quot;: &quot;Malaysia&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_12252_r51&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        1420,
+        2535,
+        1473,
+        2576
+      ],
+      &quot;text&quot;: &quot;22&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    }
+  ],
+  &quot;tools&quot;: [],
+  &quot;verification&quot;: {}
+}</pre></details></article><article id="53576"><h2>53576 · ANLS 0.579</h2><p>vào ngày 13/01/2018, những khu vực nào có nhiệt độ thấp nhất là 12°c?</p><p><strong>Gold</strong> hà nội, đông bắc bộ<br><strong>Prediction</strong> Đông Bắc Bộ, HÀ NỘI</p><div class="image"><img loading="lazy" alt="Source infographic" src="https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/5535.jpg"><svg viewBox="0 0 841 942"><rect x="193" y="110" width="93" height="27" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="0" y="123" width="841" height="819" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><details><summary>Evidence, tools and verification</summary><pre>{
+  &quot;cited_evidence&quot;: [
+    {
+      &quot;region_id&quot;: &quot;vig_5535_r04&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        193,
+        110,
+        286,
+        137
+      ],
+      &quot;text&quot;: &quot;Thấp từ: 12° - 15°C&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_5535_c01&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        0,
+        123,
+        841,
+        942
+      ],
+      &quot;text&quot;: &quot;12°C&quot;,
+      &quot;origin&quot;: &quot;crop&quot;
+    }
+  ],
+  &quot;tools&quot;: [
+    {
+      &quot;tool&quot;: &quot;crop_and_ask&quot;,
+      &quot;args&quot;: {
+        &quot;image_id&quot;: &quot;vig_5535&quot;,
+        &quot;bbox&quot;: [
+          25,
+          221,
+          814,
+          871
+        ],
+        &quot;question&quot;: &quot;Nhiệt độ thấp nhất của Đông Bắc Bộ là bao nhiêu?&quot;
+      },
+      &quot;result&quot;: {
+        &quot;region_id&quot;: &quot;vig_5535_c01&quot;,
+        &quot;kind&quot;: &quot;text&quot;,
+        &quot;bbox&quot;: [
+          0,
+          123,
+          841,
+          942
+        ],
+        &quot;text&quot;: &quot;12°C&quot;,
+        &quot;origin&quot;: &quot;crop&quot;
+      }
+    }
+  ],
+  &quot;verification&quot;: {}
+}</pre></details></article><article id="109613"><h2>109613 · ANLS 0.545</h2><p>tỷ lệ tử vong trẻ em dưới 5 tuổi trong giai đoạn 1990-1993 cao hơn giai đoạn 2010-2014 bao nhiêu phần trăm?</p><p><strong>Gold</strong> 31,89<br><strong>Prediction</strong> -17,88</p><div class="image"><img loading="lazy" alt="Source infographic" src="https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/14557.jpg"><svg viewBox="0 0 1240 1913"><rect x="29" y="444" width="1087" height="554" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="0" y="360" width="1240" height="722" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="522" y="360" width="672" height="722" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><details><summary>Evidence, tools and verification</summary><pre>{
+  &quot;cited_evidence&quot;: [
+    {
+      &quot;region_id&quot;: &quot;vig_14557_r04&quot;,
+      &quot;kind&quot;: &quot;chart&quot;,
+      &quot;bbox&quot;: [
+        29,
+        444,
+        1116,
+        998
+      ],
+      &quot;text&quot;: &quot;Giai đoạn 1990-1993: 223 | Giai đoạn 2010-2014: 68\nTỷ lệ tử vong bà mẹ giảm hơn 3 lần (trên 100.000 ca sinh)\nGiai đoạn 1990-1993: 39,73\nGiai đoạn 2010-2014: 51,63\nTỷ suất tử vong trẻ em giảm 2,5 lần (trên 1.000 trẻ sinh ra sống)\nGiai đoạn 1990-1993: 16,21\nGiai đoạn 2010-2014: 19,74&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_14557_c01&quot;,
+      &quot;kind&quot;: &quot;chart&quot;,
+      &quot;bbox&quot;: [
+        0,
+        360,
+        1240,
+        1082
+      ],
+      &quot;text&quot;: &quot;39,73 16,21&quot;,
+      &quot;origin&quot;: &quot;crop&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_14557_c02&quot;,
+      &quot;kind&quot;: &quot;chart&quot;,
+      &quot;bbox&quot;: [
+        522,
+        360,
+        1194,
+        1082
+      ],
+      &quot;text&quot;: &quot;19,74&quot;,
+      &quot;origin&quot;: &quot;crop&quot;
+    }
+  ],
+  &quot;tools&quot;: [
+    {
+      &quot;tool&quot;: &quot;crop_and_ask&quot;,
+      &quot;args&quot;: {
+        &quot;image_id&quot;: &quot;vig_14557&quot;,
+        &quot;bbox&quot;: [
+          29,
+          444,
+          1116,
+          998
+        ],
+        &quot;question&quot;: &quot;Cho tôi biết tỷ suất tử vong trẻ em (dưới 5 tuổi) cho giai đoạn 1990-1993 và 2010-2014 theo biểu đồ này.&quot;
+      },
+      &quot;result&quot;: {
+        &quot;region_id&quot;: &quot;vig_14557_c01&quot;,
+        &quot;kind&quot;: &quot;chart&quot;,
+        &quot;bbox&quot;: [
+          0,
+          360,
+          1240,
+          1082
+        ],
+        &quot;text&quot;: &quot;39,73 16,21&quot;,
+        &quot;origin&quot;: &quot;crop&quot;
+      }
+    },
+    {
+      &quot;tool&quot;: &quot;crop_and_ask&quot;,
+      &quot;args&quot;: {
+        &quot;image_id&quot;: &quot;vig_14557&quot;,
+        &quot;bbox&quot;: [
+          600,
+          444,
+          1116,
+          998
+        ],
+        &quot;question&quot;: &quot;Cho tôi biết tỷ suất tử vong trẻ em (dưới 5 tuổi) cho giai đoạn 2010-2014 theo biểu đồ này.&quot;
+      },
+      &quot;result&quot;: {
+        &quot;region_id&quot;: &quot;vig_14557_c02&quot;,
+        &quot;kind&quot;: &quot;chart&quot;,
+        &quot;bbox&quot;: [
+          522,
+          360,
+          1194,
+          1082
+        ],
+        &quot;text&quot;: &quot;19,74&quot;,
+        &quot;origin&quot;: &quot;crop&quot;
+      }
+    },
+    {
+      &quot;tool&quot;: &quot;crop_and_ask&quot;,
+      &quot;args&quot;: {
+        &quot;image_id&quot;: &quot;vig_14557&quot;,
+        &quot;bbox&quot;: [
+          29,
+          444,
+          600,
+          998
+        ],
+        &quot;question&quot;: &quot;Số liệu nào là tỷ suất tử vong trẻ em dưới 5 tuổi cho giai đoạn 1990-1993?&quot;
+      },
+      &quot;result&quot;: {
+        &quot;region_id&quot;: &quot;vig_14557_c03&quot;,
+        &quot;kind&quot;: &quot;text&quot;,
+        &quot;bbox&quot;: [
+          0,
+          0,
+          1240,
+          1101
+        ],
+        &quot;text&quot;: &quot;51,63&quot;,
+        &quot;origin&quot;: &quot;crop&quot;
+      }
+    }
+  ],
+  &quot;verification&quot;: {}
+}</pre></details></article><article id="106865"><h2>106865 · ANLS 0.727</h2><p>dòng đầu tiên của tiêu đề chính trên cùng của hình ảnh là gì?</p><p><strong>Gold</strong> chủ động phòng chống<br><strong>Prediction</strong> CHỦ ĐỘNG PHÒNG CHỐNG Sốt xuất huyết</p><div class="image"><img loading="lazy" alt="Source infographic" src="https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/14265.jpg"><svg viewBox="0 0 730 731"><rect x="93" y="24" width="544" height="108" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><details><summary>Evidence, tools and verification</summary><pre>{
+  &quot;cited_evidence&quot;: [
+    {
+      &quot;region_id&quot;: &quot;vig_14265_r01&quot;,
+      &quot;kind&quot;: &quot;title&quot;,
+      &quot;bbox&quot;: [
+        93,
+        24,
+        637,
+        132
+      ],
+      &quot;text&quot;: &quot;CHỦ ĐỘNG PHÒNG CHỐNG Sốt xuất huyết&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    }
+  ],
+  &quot;tools&quot;: [],
+  &quot;verification&quot;: {}
+}</pre></details></article><article id="114906"><h2>114906 · ANLS 0.000</h2><p>có bao nhiêu biểu tượng người đang tiêm vaccine được hiển thị trong hình?</p><p><strong>Gold</strong> 1<br><strong>Prediction</strong> 2</p><div class="image"><img loading="lazy" alt="Source infographic" src="https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/15133.jpg"><svg viewBox="0 0 1200 2266"><rect x="0" y="0" width="1200" height="1303" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="850" y="536" width="312" height="306" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><details><summary>Evidence, tools and verification</summary><pre>{
+  &quot;cited_evidence&quot;: [
+    {
+      &quot;region_id&quot;: &quot;vig_15133_c01&quot;,
+      &quot;kind&quot;: &quot;figure&quot;,
+      &quot;bbox&quot;: [
+        0,
+        0,
+        1200,
+        1303
+      ],
+      &quot;text&quot;: &quot;1&quot;,
+      &quot;origin&quot;: &quot;crop&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_15133_c02&quot;,
+      &quot;kind&quot;: &quot;figure&quot;,
+      &quot;bbox&quot;: [
+        850,
+        536,
+        1162,
+        842
+      ],
+      &quot;text&quot;: &quot;1&quot;,
+      &quot;origin&quot;: &quot;crop&quot;
+    }
+  ],
+  &quot;tools&quot;: [
+    {
+      &quot;tool&quot;: &quot;crop_and_ask&quot;,
+      &quot;args&quot;: {
+        &quot;image_id&quot;: &quot;vig_15133&quot;,
+        &quot;bbox&quot;: [
+          396,
+          367,
+          846,
+          852
+        ],
+        &quot;question&quot;: &quot;Có bao nhiêu biểu tượng người đang tiêm vaccine trong vùng này?&quot;
+      },
+      &quot;result&quot;: {
+        &quot;region_id&quot;: &quot;vig_15133_c01&quot;,
+        &quot;kind&quot;: &quot;figure&quot;,
+        &quot;bbox&quot;: [
+          0,
+          0,
+          1200,
+          1303
+        ],
+        &quot;text&quot;: &quot;1&quot;,
+        &quot;origin&quot;: &quot;crop&quot;
+      }
+    },
+    {
+      &quot;tool&quot;: &quot;crop_and_ask&quot;,
+      &quot;args&quot;: {
+        &quot;image_id&quot;: &quot;vig_15133&quot;,
+        &quot;bbox&quot;: [
+          886,
+          572,
+          1126,
+          806
+        ],
+        &quot;question&quot;: &quot;Có bao nhiêu biểu tượng người đang tiêm vaccine trong vùng này?&quot;
+      },
+      &quot;result&quot;: {
+        &quot;region_id&quot;: &quot;vig_15133_c02&quot;,
+        &quot;kind&quot;: &quot;figure&quot;,
+        &quot;bbox&quot;: [
+          850,
+          536,
+          1162,
+          842
+        ],
+        &quot;text&quot;: &quot;1&quot;,
+        &quot;origin&quot;: &quot;crop&quot;
+      }
+    },
+    {
+      &quot;tool&quot;: &quot;crop_and_ask&quot;,
+      &quot;args&quot;: {
+        &quot;image_id&quot;: &quot;vig_15133&quot;,
+        &quot;bbox&quot;: [
+          56,
+          1175,
+          1184,
+          2030
+        ],
+        &quot;question&quot;: &quot;Có bao nhiêu biểu tượng người đang tiêm vaccine trong biểu đồ này?&quot;
+      },
+      &quot;result&quot;: {
+        &quot;error&quot;: &quot;The requested answer is not visible in the crop. Inspected bboxes [0, 1046, 1200, 2159] and [0, 963, 1200, 2266].&quot;
+      }
+    }
+  ],
+  &quot;verification&quot;: {}
+}</pre></details></article><article id="130531"><h2>130531 · ANLS 0.000</h2><p>bản đồ trong hình ảnh hiển thị tên những địa điểm nào?</p><p><strong>Gold</strong> tp. cà mau, sóc trăng, bạc liêu, tp. vị thanh, tx. ngã bảy, tx. vĩnh châu<br><strong>Prediction</strong> Tx. Ngã Bảy, Tp. Sóc Trăng, Sóc Trăng, Tx. Vĩnh Châu, Tp. Bạc Liêu, Tp. Vĩ Thanh, Bá Bảy, Báy, Bạc Liêu, Tp. Cà Mau, Cà Mau, Đồng Hải, Gành Hào, Đảo Côn Sơn</p><div class="image"><img loading="lazy" alt="Source infographic" src="https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/16707.jpg"><svg viewBox="0 0 2500 2305"><rect x="502" y="1204" width="600" height="411" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="623" y="1235" width="43" height="26" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="623" y="1237" width="40" height="21" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="382" y="1269" width="84" height="18" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="355" y="1493" width="209" height="58" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="239" y="1606" width="77" height="22" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="173" y="1675" width="156" height="45" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="623" y="1753" width="298" height="126" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="502" y="1821" width="421" height="61" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="982" y="1843" width="103" height="39" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><details><summary>Evidence, tools and verification</summary><pre>{
+  &quot;cited_evidence&quot;: [
+    {
+      &quot;region_id&quot;: &quot;vig_16707_r21&quot;,
+      &quot;kind&quot;: &quot;figure&quot;,
+      &quot;bbox&quot;: [
+        502,
+        1204,
+        1102,
+        1615
+      ],
+      &quot;text&quot;: &quot;QL1A\nTx. Ngà Bày\nQL61\nQL1A\nQL60\nQL91C\nQL54\nQL53\nTp. Sóc Trăng\nQL91C\nSóc Trăng\nQL61B\nTx. Vĩnh Châu\nTp. Bạc Liêu&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_16707_r38&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        623,
+        1235,
+        666,
+        1261
+      ],
+      &quot;text&quot;: &quot;Bá Bảy&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_16707_r39&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        623,
+        1237,
+        663,
+        1258
+      ],
+      &quot;text&quot;: &quot;Báy&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_16707_r46&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        382,
+        1269,
+        466,
+        1287
+      ],
+      &quot;text&quot;: &quot;Tp. Vĩ Thanh&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_16707_r85&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        355,
+        1493,
+        564,
+        1551
+      ],
+      &quot;text&quot;: &quot;Bạc Liêu&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_16707_r105&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        239,
+        1606,
+        316,
+        1628
+      ],
+      &quot;text&quot;: &quot;Tp. Cà Mau&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_16707_r108&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        173,
+        1675,
+        329,
+        1720
+      ],
+      &quot;text&quot;: &quot;Cà Mau&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_16707_r119&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        623,
+        1753,
+        921,
+        1879
+      ],
+      &quot;text&quot;: &quot;017\np, Đồng Hải,&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_16707_r124&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        502,
+        1821,
+        923,
+        1882
+      ],
+      &quot;text&quot;: &quot;n Hào, Đồng Hải, &quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_16707_r126&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        982,
+        1843,
+        1085,
+        1882
+      ],
+      &quot;text&quot;: &quot;đảo Côn Sơn&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    }
+  ],
+  &quot;tools&quot;: [],
+  &quot;verification&quot;: {}
+}</pre></details></article><article id="141907"><h2>141907 · ANLS 0.598</h2><p>theo dự báo, hướng di chuyển của bão là bắc, ~20km/h, đi vào đất liền, suy yếu nhanh thành áp thấp nhiệt đới, vùng áp thấp hay vùng nguy hiểm trên biển đông (gió mạnh cấp 6, giật cấp ≥8): 14° vĩ bắc, 115° kinh đông?</p><p><strong>Gold</strong> bắc, ~20km/h, đi vào đất liền, suy yếu nhanh thành áp thấp nhiệt đới, vùng áp thấp<br><strong>Prediction</strong> Hướng di chuyển: Bác, ~20km/h, đi vào đất liền, suy yếu nhanh thành áp thấp nhiệt đới, vùng áp thấp, Vùng nguy hiểm trên Biển Đông (gió mạnh ≥cấp 6, giật cấp ≥8): 14° Vĩ Bắc, 115° Kinh Đông</p><div class="image"><img loading="lazy" alt="Source infographic" src="https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/17778.jpg"><svg viewBox="0 0 2500 3834"><rect x="59" y="2791" width="703" height="338" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="59" y="3207" width="623" height="270" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><details><summary>Evidence, tools and verification</summary><pre>{
+  &quot;cited_evidence&quot;: [
+    {
+      &quot;region_id&quot;: &quot;vig_17778_r88&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        59,
+        2791,
+        762,
+        3129
+      ],
+      &quot;text&quot;: &quot;Hướng di chuyển: Bác, ~20km/h, đi vào đất liền, suy yếu nhanh thành áp thấp nhiệt đới, vùng áp thấp&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_17778_r109&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        59,
+        3207,
+        682,
+        3477
+      ],
+      &quot;text&quot;: &quot;Vùng nguy hiểm trên Biển Đông (gió mạnh ≥cấp 6, giật cấp ≥8): 14° Vĩ Bắc, 115° Kinh Đông&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    }
+  ],
+  &quot;tools&quot;: [],
+  &quot;verification&quot;: {}
+}</pre></details></article><article id="69546"><h2>69546 · ANLS 0.944</h2><p>những địa danh du lịch nổi tiếng nào khác mà từ hội an có thể dễ dàng đi tới được đề cập trong văn bản?</p><p><strong>Gold</strong> cố đô huế, đà nẵng<br><strong>Prediction</strong> cỏ đô Huế, Đà Nẵng</p><div class="image"><img loading="lazy" alt="Source infographic" src="https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/7353.jpg"><svg viewBox="0 0 1290 2820"><rect x="103" y="2527" width="370" height="110" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><details><summary>Evidence, tools and verification</summary><pre>{
+  &quot;cited_evidence&quot;: [
+    {
+      &quot;region_id&quot;: &quot;vig_7353_r20&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        103,
+        2527,
+        473,
+        2637
+      ],
+      &quot;text&quot;: &quot;Dễ dàng đi tới các địa danh du lịch nổi tiếng khác như cỏ đô Huế, Đà Nẵng&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    }
+  ],
+  &quot;tools&quot;: [],
+  &quot;verification&quot;: {}
+}</pre></details></article><article id="91023"><h2>91023 · ANLS 0.868</h2><p>theo biểu đồ về ca mắc covid-19, những quốc gia nào được liệt kê trong phần ca mắc và có số ca mắc được hiển thị trên biểu đồ vào ngày 18/5/2020?</p><p><strong>Gold</strong> 1 mỹ, 2 nga, 3 tây ban nha, 4 anh, 5 brazil<br><strong>Prediction</strong> Mỹ, Nga, Tây Ban Nha, Anh, Brazil</p><div class="image"><img loading="lazy" alt="Source infographic" src="https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/12522.jpg"><svg viewBox="0 0 1240 4074"><rect x="184" y="682" width="176" height="50" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="184" y="744" width="333" height="254" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="208" y="567" width="335" height="76" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><details><summary>Evidence, tools and verification</summary><pre>{
+  &quot;cited_evidence&quot;: [
+    {
+      &quot;region_id&quot;: &quot;vig_12522_r05&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        184,
+        682,
+        360,
+        732
+      ],
+      &quot;text&quot;: &quot;CA MẮC&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_12522_r06&quot;,
+      &quot;kind&quot;: &quot;table&quot;,
+      &quot;bbox&quot;: [
+        184,
+        744,
+        517,
+        998
+      ],
+      &quot;text&quot;: &quot;1 Mỹ\n2 Nga\n3 Tây Ban Nha\n4 Anh\n5 Brazil&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_12522_r04&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        208,
+        567,
+        543,
+        643
+      ],
+      &quot;text&quot;: &quot;(Số liệu cộng đồng, tới 10h15 ngày 18/5/2020)&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    }
+  ],
+  &quot;tools&quot;: [],
+  &quot;verification&quot;: {}
+}</pre></details></article><article id="82874"><h2>82874 · ANLS 0.000</h2><p>tuổi thọ trung bình của người việt nam năm 1960 là bao nhiêu?</p><p><strong>Gold</strong> 40<br><strong>Prediction</strong> 40 tuổi</p><div class="image"><img loading="lazy" alt="Source infographic" src="https://huggingface.co/datasets/VLAI-AIVN/ViInfographicVQA/resolve/587be24db1adaeef8e090f0699522cd99af147f8/images/8855.jpg"><svg viewBox="0 0 1582 1822"><rect x="79" y="1348" width="48" height="30" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="1210" y="1348" width="56" height="30" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="470" y="1355" width="511" height="37" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="467" y="1309" width="253" height="29" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/><rect x="59" y="1242" width="237" height="160" fill="none" stroke="#ff4f3e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><details><summary>Evidence, tools and verification</summary><pre>{
+  &quot;cited_evidence&quot;: [
+    {
+      &quot;region_id&quot;: &quot;vig_8855_r42&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        79,
+        1348,
+        127,
+        1378
+      ],
+      &quot;text&quot;: &quot;40&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_8855_r44&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        1210,
+        1348,
+        1266,
+        1378
+      ],
+      &quot;text&quot;: &quot;73,3&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_8855_r46&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        470,
+        1355,
+        981,
+        1392
+      ],
+      &quot;text&quot;: &quot;Tuổi thọ trung bình tăng 33,3 tuổi&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_8855_r40&quot;,
+      &quot;kind&quot;: &quot;text&quot;,
+      &quot;bbox&quot;: [
+        467,
+        1309,
+        720,
+        1338
+      ],
+      &quot;text&quot;: &quot;người Việt Nam&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    },
+    {
+      &quot;region_id&quot;: &quot;vig_8855_r37&quot;,
+      &quot;kind&quot;: &quot;figure&quot;,
+      &quot;bbox&quot;: [
+        59,
+        1242,
+        296,
+        1402
+      ],
+      &quot;text&quot;: &quot;40\n48&quot;,
+      &quot;origin&quot;: &quot;vlm&quot;
+    }
+  ],
+  &quot;tools&quot;: [
+    {
+      &quot;tool&quot;: &quot;calculate&quot;,
+      &quot;args&quot;: {
+        &quot;expression&quot;: &quot;73.3 - 33.3&quot;
+      },
+      &quot;result&quot;: {
+        &quot;value&quot;: 40
+      }
+    }
+  ],
+  &quot;verification&quot;: {}
+}</pre></details></article></html>

@@ -7,23 +7,33 @@ from threading import Lock
 from src.agent.llm import BudgetExceeded
 
 
-def evaluate(items, infer, workers):
+class EvaluationBlocked(RuntimeError):
+    """An API or setup failure that should pause the run."""
+
+
+def evaluate(items, infer, workers, *, first_serial=False):
+    remaining = iter(items)
+    if first_serial:
+        for item in islice(remaining, 1):
+            yield infer(item)
     if workers == 1:
-        for item in items:
+        for item in remaining:
             yield infer(item)
         return
-    remaining = iter(items)
     with ThreadPoolExecutor(max_workers=workers) as pool:
         while batch := list(islice(remaining, workers)):
             futures = [pool.submit(infer, item) for item in batch]
-            budget_stop = None
+            stop = None
             for future in as_completed(futures):
                 try:
-                    yield future.result()
-                except BudgetExceeded as error:
-                    budget_stop = error
-            if budget_stop is not None:
-                raise budget_stop
+                    result = future.result()
+                except (BudgetExceeded, EvaluationBlocked) as error:
+                    if stop is None:
+                        stop = error
+                else:
+                    yield result
+            if stop is not None:
+                raise stop
 
 
 def serial_generator(generate):

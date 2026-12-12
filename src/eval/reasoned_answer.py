@@ -4,6 +4,7 @@ import argparse
 from contextlib import closing
 from math import isfinite
 from pathlib import Path
+import re
 import sys
 
 from src.agent.llm import Budget, BudgetExceeded, OpenRouterClient, load_env
@@ -11,15 +12,19 @@ from src.agent.planner import PLAN_VALIDATOR
 from src.agent.reason_run import run_question
 from src.agent.reasoner import INPUT_VALIDATORS, load_evidence
 from src.eval.metrics import anls
-from src.eval.parallel import evaluate, serial_generator
+from src.eval.parallel import EvaluationBlocked, evaluate, serial_generator
 from src.eval.questions import load_questions
 from src.eval.run_config import ROOT, RunConfig, load_run
-from src.eval.run_output import RunOutput, open_checkpoint, print_scores
+from src.eval.run_output import RunOutput, is_unanswered_error, open_checkpoint, print_scores
 from src.ids import ABSTAIN, dataset_image_id
 from src.tools.crop_and_ask import CROP_PROMPT_VERSION, qwen_crop_generator
 
 
 DEFAULT_CONFIG = ROOT / "configs/reasoned_answer.yaml"
+# Planner, reasoner, and answer fallback preserve the HTTP status in their error messages.
+BLOCKING_HTTP = re.compile(
+    r"^(?:plan failed: |[^:\n]+ failed: )?HTTP (?:None|401|402|403|404|408|429|5[0-9]{2}):"
+)
 
 
 def result_from_reasoning(raw: dict, run: RunConfig) -> dict:
@@ -69,6 +74,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--crop-model-dir", type=Path, help="Local checkpoint for the configured Qwen revision.")
     parser.add_argument("--crop-image-dir", type=Path, help="Read crop source JPEGs from this folder.")
     parser.add_argument("--crop-gpu", type=int, default=0)
+    parser.add_argument("--retry-failed-run", action="store_true",
+                        help="Archive a run with only blank, zero-usage errors before retrying.")
     parser.add_argument("--check-results", action="store_true", help="Verify saved results and traces offline.")
     args = parser.parse_args(argv)
     if args.limit is not None and args.limit < 1:
@@ -87,8 +94,10 @@ def main(argv: list[str] | None = None) -> int:
     output = RunOutput(run, args.results_dir)
     total = len(run.question_ids)
     print(f"{output.exp_id} {run.config_hash}: {total} question IDs.", flush=True)
+    if args.retry_failed_run and args.check_results:
+        parser.error("--retry-failed-run requires a live run.")
     completed = output.read_complete()
-    if completed is not None:
+    if completed is not None and not args.retry_failed_run:
         print_scores(completed, output.output)
         return 0
     if args.check_results:
@@ -127,6 +136,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.crop_image_dir is not None and not args.crop_image_dir.is_dir():
         parser.error("--crop-image-dir must be an existing directory.")
 
+    if args.retry_failed_run and output.archive_failed_run() is None and completed is not None:
+        print_scores(completed, output.output)
+        return 0
+
     with closing(open_checkpoint(output.checkpoint)) as database:
         pending = output.pending(database)
         attempted = pending[:args.limit]
@@ -157,7 +170,7 @@ def main(argv: list[str] | None = None) -> int:
                 max_tokens=model["max_tokens"], budget=budget,
             )) as client:
                 def infer(question):
-                    return run_question(
+                    raw, trace = run_question(
                         question, client, prompts["reason"], config["evidence"],
                         crop_generate=crop_generate, crop_image_dir=args.crop_image_dir,
                         plan_prompt=prompts["plan"], temperature=model["temperature"],
@@ -166,10 +179,21 @@ def main(argv: list[str] | None = None) -> int:
                         evidence_selection=selection, verify=verify, verify_max_tokens=verify_tokens,
                     )
 
+                    row = result_from_reasoning(raw, run)
+                    error = raw["error"]
+                    if is_unanswered_error(row) or (isinstance(error, str) and BLOCKING_HTTP.match(error)):
+                        raise EvaluationBlocked(f"Question {row['qid']}: {row['error']}")
+                    return row, trace
+
                 try:
-                    for raw, trace in evaluate(questions, infer, args.workers):
-                        output.save(database, result_from_reasoning(raw, run), trace)
-                        print(f"Saved {raw['qid']}. Spend this invocation: {budget.spent:.5f} USD.", flush=True)
+                    for row, trace in evaluate(questions, infer, args.workers, first_serial=True):
+                        output.save(database, row, trace)
+                        outcome = f"Error: {row['error']}. " if row["error"] is not None else ""
+                        print(f"Saved {row['qid']}. {outcome}Spend this invocation: {budget.spent:.5f} USD.",
+                              flush=True)
+                except EvaluationBlocked as error:
+                    print(f"Evaluation paused. {error}", file=sys.stderr, flush=True)
+                    return 1
                 except BudgetExceeded as error:
                     print(f"Budget stop: {error}", file=sys.stderr)
                     return 1

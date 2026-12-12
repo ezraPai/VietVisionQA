@@ -4,9 +4,10 @@ import json
 import os
 import sqlite3
 from collections.abc import Sequence
+from contextlib import closing
 from math import isclose
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+from tempfile import NamedTemporaryFile, mkdtemp
 
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
@@ -71,6 +72,13 @@ def read_jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
 
 
+def is_unanswered_error(row: dict) -> bool:
+    """Identify a blank error row with no recorded model usage."""
+    return bool(row["error"]) and not row["pred"].strip() and not any(
+        row[key] for key in ("tokens_in", "tokens_out", "cost_usd")
+    )
+
+
 class RunOutput:
     """Resume one configured run and publish its validated result and trace pair."""
 
@@ -117,6 +125,37 @@ class RunOutput:
         for result, trace in zip(results, traces):
             self._validate(result, trace)
         return results
+
+    def archive_failed_run(self) -> Path | None:
+        """Move an entirely failed run aside before retrying its question IDs."""
+        rows = self.read_complete() or []
+        if self.checkpoint.is_file():
+            uri = self.checkpoint.resolve().as_uri() + "?mode=ro"
+            with closing(sqlite3.connect(uri, uri=True)) as database:
+                for result_json, trace_json in database.execute("SELECT result, trace FROM predictions"):
+                    result = json.loads(result_json)
+                    self._validate(result, json.loads(trace_json))
+                    rows.append(result)
+        if not rows or not all(is_unanswered_error(row) for row in rows):
+            return None
+
+        directory = self.output.parent.parent / "failed-runs"
+        directory.mkdir(parents=True, exist_ok=True)
+        archive = Path(mkdtemp(prefix=f"{self.exp_id}-{self.run.config_hash}-", dir=directory))
+        moved = []
+        try:
+            for path in (self.output, self.traces, self.checkpoint):
+                if path.is_file():
+                    path.replace(archive / path.name)
+                    moved.append(path)
+        except OSError:
+            for path in reversed(moved):
+                (archive / path.name).replace(path)
+            archive.rmdir()
+            raise
+
+        print(f"Archived failed {self.exp_id} run at {archive}. First recorded error: {rows[0]['error']}", flush=True)
+        return archive
 
     def pending(self, database: sqlite3.Connection) -> list[str]:
         done = {qid for (qid,) in database.execute("SELECT qid FROM predictions")}

@@ -1,0 +1,25 @@
+{
+  "b3_variant": "baseline",
+  "runs": {
+    "B2": {
+      "hash": "2d52c5ea",
+      "complete": true
+    },
+    "B1_D6": {
+      "hash": "8e02841c",
+      "complete": true
+    },
+    "B3": {
+      "hash": "c75587c2",
+      "complete": true
+    },
+    "B3_D6": {
+      "hash": "f418404a",
+      "complete": true
+    },
+    "E05": {
+      "hash": "4af67a75",
+      "complete": true
+    }
+  }
+}
