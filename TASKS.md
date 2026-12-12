@@ -58,15 +58,15 @@ Fill in names here: A = ______, B = ______.
 
 | ID | Task | Owner | Depends | Due | Status | Done when |
 |---|---|---|---|---|---|---|
-| T-030 | Run E-02 (B2) and E-03 (B3) on `course_300`, concurrency ~8 | A | T-029 | Fri 11 | todo | Two result files with 300 lines each |
-| T-031 | E-04 evidence support rate | A | T-030 | Fri 11 | todo | Metric in results table |
-| T-032 | E-05 evidence masking on 50 questions | A | T-030 | Fri 11 | todo | Flip rate in results table |
-| T-033 | Write D6 (20 unanswerable questions); run E-06 on B1 and B3 | B | T-016 | Fri 11 | todo | Abstention rates in results table |
-| T-034 | E-07 paraphrase consistency (D7) — optional | B | T-030 | Sat 12 | todo | Consistency in results table, or `cut` |
-| T-035 | E-08 arithmetic re-execution — optional | A | T-030 | Sat 12 | todo | Consistency in results table, or `cut` |
-| T-036 | Results table broken down by question type | A | T-030 | Sat 12 | todo | One table for the report: B1/B2/B3 × type |
-| T-037 | Error analysis: 20 failures, labelled perception vs reasoning (E-15 lite) | A | T-030 | Sat 12 | todo | Table + 3 illustrated examples for the report |
-| T-038 | Full 1,374-QA run — optional | A | T-030 | Sat 12 | todo | Full-set numbers, or `cut` |
+| T-030 | Run E-02 (B2) and E-03 (B3) on `course_300`, concurrency ~8 | A | T-029 | Fri 11 | doing | Prepared E-02 and E-03 for all 300 questions with resumable results and up to eight concurrent questions. Select the B3 arm after T-029. Both 300-row runs are pending. [Evaluation setup](results/M2/summary.md). |
+| T-031 | E-04 evidence support rate | A | T-030 | Fri 11 | doing | E-04 support report prepared. Compute cited text and operand support from the completed E-03 result. [Evaluation setup](results/M2/summary.md). |
+| T-032 | E-05 evidence masking on 50 questions | A | T-030 | Fri 11 | doing | Prepared a reproducible 50-question E-05 replay with cited boxes removed from cache and source pixels. Live flip-rate result pending. [Evaluation setup](results/M2/summary.md). |
+| T-033 | Write D6 (20 unanswerable questions); run E-06 on B1 and B3 | B | T-016 | Fri 11 | doing | Wrote and source-checked 20 unanswerable questions over five D1 images. E-06 B1 and B3 runs and abstention rates pending. [Evaluation setup](results/M2/summary.md). |
+| T-034 | E-07 paraphrase consistency (D7) — optional | B | T-030 | Sat 12 | cut | Consistency in results table, or `cut` |
+| T-035 | E-08 arithmetic re-execution — optional | A | T-030 | Sat 12 | cut | Consistency in results table, or `cut` |
+| T-036 | Results table broken down by question type | A | T-030 | Sat 12 | doing | Prepared paired B1/B2/B3 tables by B3 plan type and a 50-question type review sheet. Full results and manual checks pending. [Evaluation setup](results/M2/summary.md). |
+| T-037 | Error analysis: 20 failures, labelled perception vs reasoning (E-15 lite) | A | T-030 | Sat 12 | doing | Prepared the 20-failure sample, source-image and bbox review page, taxonomy table, and three-figure exporter. Root-cause labels and final figures pending. [Evaluation setup](results/M2/summary.md). |
+| T-038 | Full 1,374-QA run — optional | A | T-030 | Sat 12 | cut | Full-set numbers, or `cut` |
 | T-040 | Gradio app: upload image/PDF + question → answer + bbox overlay (C10) | B | T-016, T-018 | Fri 11 | todo | Runs locally on 3 examples |
 | T-041 | Trace panel: plan → evidence → crops → calculation | B | T-040 | Fri 11 | todo | Trace visible for a numeric question |
 | T-042 | B1 vs B3 comparison toggle | B | T-040 | Sat 12 | todo | Same question shows both answers side by side |

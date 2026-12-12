@@ -132,7 +132,7 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
                  crop_recovery: bool = False, finalize: str | None = None,
                  finalize_max_tokens: int | None = None, crop_tool=None,
                  evidence_selection: str | None = None, verify: str | None = None,
-                 verify_max_tokens: int = 4096) -> tuple[dict, dict]:
+                 verify_max_tokens: int = 4096, evidence_override: dict | None = None) -> tuple[dict, dict]:
     """Return (answers record, traces record). Never raises, except BudgetExceeded.
 
     ``finalize`` names a prompt (e.g. ``finalize_v1``) and switches on the T-024 answer-only step;
@@ -177,7 +177,8 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
         record["error"] = f"plan failed: {plan_error}"
     else:
         try:
-            evidence = load_evidence(plan["images_needed"], prompt_version)
+            evidence = (load_evidence(plan["images_needed"], prompt_version) if evidence_override is None
+                        else {image_id: evidence_override[image_id] for image_id in plan["images_needed"]})
         except EvidenceError as exc:
             record["error"] = str(exc)
         else:

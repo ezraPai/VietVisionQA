@@ -1,0 +1,142 @@
+[
+  {
+    "qid": "d6_01",
+    "filename": "1600.jpg",
+    "question": "Luật Bảo vệ quyền lợi người tiêu dùng được trích trong hình bắt đầu có hiệu lực vào ngày nào?",
+    "answer": "<ABSTAIN>",
+    "why_unanswerable": "The image names the law and describes rights and obligations. It gives no effective date."
+  },
+  {
+    "qid": "d6_02",
+    "filename": "1600.jpg",
+    "question": "Đường dây nóng nào được ghi để người tiêu dùng liên hệ khi cần khiếu nại?",
+    "answer": "<ABSTAIN>",
+    "why_unanswerable": "The rights panel mentions complaints but gives no hotline."
+  },
+  {
+    "qid": "d6_03",
+    "filename": "1600.jpg",
+    "question": "Thời hạn tối đa để đơn vị bán hàng trả lời khiếu nại là bao nhiêu ngày?",
+    "answer": "<ABSTAIN>",
+    "why_unanswerable": "The complaint item states the right to complain. It gives no response deadline."
+  },
+  {
+    "qid": "d6_04",
+    "filename": "1600.jpg",
+    "question": "Infographic quy định mức phạt bao nhiêu tiền khi doanh nghiệp không cung cấp hóa đơn?",
+    "answer": "<ABSTAIN>",
+    "why_unanswerable": "The information item mentions invoices. The graphic gives no fine schedule."
+  },
+  {
+    "qid": "d6_05",
+    "filename": "6355.jpg",
+    "question": "Lượng mưa dự báo ở Hà Nội trong ngày 29/3/2017 là bao nhiêu milimét?",
+    "answer": "<ABSTAIN>",
+    "why_unanswerable": "The Hanoi text mentions showers but gives no amount in millimeters."
+  },
+  {
+    "qid": "d6_06",
+    "filename": "6355.jpg",
+    "question": "Tốc độ gió dự báo tại Hà Nội là bao nhiêu km/giờ?",
+    "answer": "<ABSTAIN>",
+    "why_unanswerable": "The forecast says light wind and does not give a numeric speed."
+  },
+  {
+    "qid": "d6_07",
+    "filename": "6355.jpg",
+    "question": "Chỉ số tia UV cao nhất dự báo tại khu vực Nam Bộ là bao nhiêu?",
+    "answer": "<ABSTAIN>",
+    "why_unanswerable": "The Nam Bộ panel gives temperature and an icon. There is no UV index."
+  },
+  {
+    "qid": "d6_08",
+    "filename": "6355.jpg",
+    "question": "Dự báo cho Hà Nội ngày 30/3/2017 có nhiệt độ cao nhất là bao nhiêu?",
+    "answer": "<ABSTAIN>",
+    "why_unanswerable": "The graphic covers the night of March 28 and day of March 29. It does not include March 30."
+  },
+  {
+    "qid": "d6_09",
+    "filename": "14557.jpg",
+    "question": "Có bao nhiêu phụ nữ từ 15 đến 49 tuổi tham gia khảo sát về hiểu biết HIV?",
+    "answer": "<ABSTAIN>",
+    "why_unanswerable": "The graphic gives awareness percentages by group and the survey source. The respondent count is absent."
+  },
+  {
+    "qid": "d6_10",
+    "filename": "14557.jpg",
+    "question": "Tỷ suất tử vong trẻ em dưới 5 tuổi giai đoạn 2000–2004 là bao nhiêu?",
+    "answer": "<ABSTAIN>",
+    "why_unanswerable": "Only the 1990–1993 and 2010–2014 periods appear in the child mortality panel."
+  },
+  {
+    "qid": "d6_11",
+    "filename": "14557.jpg",
+    "question": "Riêng tại Hà Nội, tỷ lệ phụ nữ từng nghe nói về HIV là bao nhiêu?",
+    "answer": "<ABSTAIN>",
+    "why_unanswerable": "The awareness chart breaks out wealth groups and provides no province-level results."
+  },
+  {
+    "qid": "d6_12",
+    "filename": "14557.jpg",
+    "question": "Tỷ lệ phụ nữ đã từng xét nghiệm HIV trong khảo sát là bao nhiêu?",
+    "answer": "<ABSTAIN>",
+    "why_unanswerable": "The graphic reports awareness and attitudes. It gives no testing prevalence."
+  },
+  {
+    "qid": "d6_13",
+    "filename": "4467.jpg",
+    "question": "Đường chỉ số tổng thể đạt bao nhiêu điểm vào năm 2016?",
+    "answer": "<ABSTAIN>",
+    "why_unanswerable": "The plotted series ends in 2014. The text mentions 2015 prospects and gives no 2016 data."
+  },
+  {
+    "qid": "d6_14",
+    "filename": "4467.jpg",
+    "question": "Có bao nhiêu người Việt Nam tham gia khảo sát được dùng cho bản đồ nửa cuối năm 2014?",
+    "answer": "<ABSTAIN>",
+    "why_unanswerable": "The map shows confidence bands. Country sample sizes are absent."
+  },
+  {
+    "qid": "d6_15",
+    "filename": "4467.jpg",
+    "question": "Thu nhập tiêu chuẩn tính bằng đô la Mỹ của mỗi người được khảo sát là bao nhiêu?",
+    "answer": "<ABSTAIN>",
+    "why_unanswerable": "Standard income is a labeled index series. The infographic gives no individual monetary amounts."
+  },
+  {
+    "qid": "d6_16",
+    "filename": "4467.jpg",
+    "question": "Ngày cụ thể nào bắt đầu thu thập dữ liệu cho kỳ khảo sát nửa cuối năm 2014?",
+    "answer": "<ABSTAIN>",
+    "why_unanswerable": "The map identifies the half-year survey period. It gives no fieldwork start day."
+  },
+  {
+    "qid": "d6_17",
+    "filename": "12051.jpg",
+    "question": "Tổng kinh phí xây dựng cụm tòa nhà trung tâm của Bệnh viện Trung ương Quân đội 108 là bao nhiêu?",
+    "answer": "<ABSTAIN>",
+    "why_unanswerable": "The image gives floor area, dates, beds, rooms and equipment. It does not state a construction budget."
+  },
+  {
+    "qid": "d6_18",
+    "filename": "12051.jpg",
+    "question": "Có bao nhiêu bác sĩ làm việc tại nhà nội khoa vào ngày khánh thành?",
+    "answer": "<ABSTAIN>",
+    "why_unanswerable": "The campus diagram names the internal medicine building. It gives no staffing counts."
+  },
+  {
+    "qid": "d6_19",
+    "filename": "12051.jpg",
+    "question": "Công ty thiết kế của Hàn Quốc có tên đầy đủ là gì?",
+    "answer": "<ABSTAIN>",
+    "why_unanswerable": "The design badge names the country only."
+  },
+  {
+    "qid": "d6_20",
+    "filename": "12051.jpg",
+    "question": "Máy xét nghiệm miễn dịch tự động có mã model cụ thể là gì?",
+    "answer": "<ABSTAIN>",
+    "why_unanswerable": "The caption lists throughput and does not identify a model number."
+  }
+]

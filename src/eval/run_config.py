@@ -54,6 +54,9 @@ def load_run(path: Path, *, root: Path = ROOT) -> RunConfig:
     resolved = {
         **settings, "prompt_sha256": prompt_digest, "question_manifest_sha256": _sha256(manifest),
     }
+    if "question_file" in settings["dataset"]:
+        source = root / settings["dataset"]["question_file"]
+        resolved["question_file_sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
     fixed_plans = {}
     if "fixed_plans" in settings:
         raw_plans = (root / settings["fixed_plans"]).read_text(encoding="utf-8")

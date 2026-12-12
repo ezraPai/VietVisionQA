@@ -11,6 +11,7 @@ from src.agent.planner import PLAN_VALIDATOR
 from src.agent.reason_run import run_question
 from src.agent.reasoner import INPUT_VALIDATORS, load_evidence
 from src.eval.metrics import anls
+from src.eval.parallel import evaluate, serial_generator
 from src.eval.questions import load_questions
 from src.eval.run_config import ROOT, RunConfig, load_run
 from src.eval.run_output import RunOutput, open_checkpoint, print_scores
@@ -63,6 +64,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--results-dir", type=Path, default=ROOT / "results")
     parser.add_argument("--budget", type=float, help="OpenRouter spend cap in USD for this invocation.")
+    parser.add_argument("--workers", type=int, default=1, help="Concurrent questions. GPU crops stay serial.")
     parser.add_argument("--limit", type=int, help="Process at most this many pending questions.")
     parser.add_argument("--crop-model-dir", type=Path, help="Local checkpoint for the configured Qwen revision.")
     parser.add_argument("--crop-image-dir", type=Path, help="Read crop source JPEGs from this folder.")
@@ -71,6 +73,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.limit is not None and args.limit < 1:
         parser.error("--limit must be positive.")
+    if args.workers < 1:
+        parser.error("--workers must be positive.")
     if args.crop_gpu < 0:
         parser.error("--crop-gpu must be non-negative.")
 
@@ -145,23 +149,27 @@ def main(argv: list[str] | None = None) -> int:
                 model_dir=args.crop_model_dir, gpu=args.crop_gpu, revision=config["crop_model_revision"],
                 load_on_cpu=crop_recovery,
             )
+            if args.workers > 1:
+                crop_generate = serial_generator(crop_generate)
             budget = Budget(args.budget)
             with closing(OpenRouterClient(
                 load_env(), model=model["id"], temperature=model["temperature"],
                 max_tokens=model["max_tokens"], budget=budget,
             )) as client:
+                def infer(question):
+                    return run_question(
+                        question, client, prompts["reason"], config["evidence"],
+                        crop_generate=crop_generate, crop_image_dir=args.crop_image_dir,
+                        plan_prompt=prompts["plan"], temperature=model["temperature"],
+                        max_rounds=rounds, prompt_texts=run.prompt_texts, crop_recovery=crop_recovery,
+                        finalize=finalize, finalize_max_tokens=finalize_tokens,
+                        evidence_selection=selection, verify=verify, verify_max_tokens=verify_tokens,
+                    )
+
                 try:
-                    for question in questions:
-                        raw, trace = run_question(
-                            question, client, prompts["reason"], config["evidence"],
-                            crop_generate=crop_generate, crop_image_dir=args.crop_image_dir,
-                            plan_prompt=prompts["plan"], temperature=model["temperature"],
-                            max_rounds=rounds, prompt_texts=run.prompt_texts, crop_recovery=crop_recovery,
-                            finalize=finalize, finalize_max_tokens=finalize_tokens,
-                            evidence_selection=selection, verify=verify, verify_max_tokens=verify_tokens,
-                        )
+                    for raw, trace in evaluate(questions, infer, args.workers):
                         output.save(database, result_from_reasoning(raw, run), trace)
-                        print(f"Saved {question['qid']}. Spend this invocation: {budget.spent:.5f} USD.", flush=True)
+                        print(f"Saved {raw['qid']}. Spend this invocation: {budget.spent:.5f} USD.", flush=True)
                 except BudgetExceeded as error:
                     print(f"Budget stop: {error}", file=sys.stderr)
                     return 1

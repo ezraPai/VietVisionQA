@@ -1,0 +1,15 @@
+exp_id: E-02
+system: B2
+dataset:
+  id: VLAI-AIVN/ViInfographicVQA
+  revision: 587be24db1adaeef8e090f0699522cd99af147f8
+  split: single_test
+  questions: data/splits/course_300.txt
+  count: 300
+model:
+  id: nvidia/nemotron-3-ultra-550b-a55b
+  temperature: 0.0
+  max_tokens: 8192
+prompts:
+  answer: single_pass_v1
+evidence: perc_v1
