@@ -287,6 +287,7 @@ All results are reported overall and broken down by question type (from `plan.ty
 | E-13 | Numeric exact-match + grounding | D1 + D2 + D8 | B1–B4 | Evaluation beyond ANLS | `[paper]` |
 | E-14 | Invoice field extraction | D9 | B1, B3, B4 | Transfer to real documents | `[paper]` |
 | E-15 | Error taxonomy | Failures from E-03, E-09 | — | Vietnamese-specific errors (diacritics, numbers, tables) | `[paper]` (20-case qualitative version in `[course]`) |
+| E-16 | Perception prompt revision | D1 (gate and fresh images first) | `perc_v1`, `perc_v2`, `perc_v3` evidence; B3 with fixed plans | How evidence quality (chart values, list completeness, summary grounding) drives B3 accuracy | `[paper]` |
 
 Reference points from the ViInfographicVQA paper: best single-image result is Ovis2.5-9B at 71.02 ANLS; best multi-image result is fine-tuned Qwen2.5-VL-7B at 55.47 ANLS.
 
@@ -336,6 +337,7 @@ Append-only. Changing an interface in §3 requires an entry here.
 | D-11 | 2026-12-08 | `plan.operations` holds at most 12 steps (`maxItems: 12`, §3.2) | T-004: when pushed to use an operation outside the enum, constrained decoding made the model repeat `lookup` until `max_tokens`, so the call returned no JSON. With `maxItems: 12`, KT, DeepInfra and Fireworks accept the schema, and KT and Fireworks stop at 12 and 10 steps with valid JSON. The longest of 36 real plans had 5 steps. Such a plan is schema-valid but meaningless, so error analysis should flag plans with many repeated steps | No cap (a looping call wastes up to `max_tokens` and returns nothing); a tighter cap such as 8 (little margin for `multi_hop` questions) |
 | D-12 | 2026-12-11 | Focus the course discussion on where perception, crop selection, and reasoning fail. | On the [T-021 gate](results/T-021/summary.md), B3 scored 48.41% mean ANLS and B1 scored 61.86% on the same 50 questions. B3 logged seven errors, including five responses that reached the token limit. | Leading with a B3 improvement claim |
 | D-13 | 2026-12-11 | Record the B3 formatter rerun alongside the original gate and use the fresh paired comparison in T-029 to assess the revised system. Continue the error-source analysis. | On the [original 50 questions](results/T-021/summary.md), B3 with T-020 scored 62.80% mean ANLS against 61.86% for B1. The cohort has already been used for error analysis. | Generalizing from the rerun alone |
+| D-14 | 2026-12-12 | Course B3 runs (T-024, T-025, T-029, M2) use the complete `perc_v1` cache. T-027 is cut; the perception prompt revision continues as paper task T-109 (E-16). | `perc_v2` covers 35 of the 81 validation images. On 43 paired images it grounds the summary better (5 vs. 43 summary numbers absent from regions) but leaves 68% of chart regions empty (v1: 43%) and loses printed values such as `4.134` (QID 145213). [Comparison](results/T-027/v1_v2_comparison.md) | Finishing the `perc_v2` cache before the deadline; mixing v1 and v2 evidence within a run |
 
 ---
 

@@ -1,0 +1,52 @@
+{
+  "max_tokens": {
+    "ts": "2026-12-12T08:33:53+00:00",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "request_extras": {
+      "reasoning": {
+        "max_tokens": 128
+      },
+      "max_tokens": 1024,
+      "provider": {
+        "require_parameters": true
+      }
+    },
+    "http": 200,
+    "error": null,
+    "provider": "BaseTen",
+    "finish_reason": "stop",
+    "reasoning_tokens": 661,
+    "completion_tokens": 666,
+    "prompt_tokens": 64,
+    "cost_usd": 0.0016368,
+    "latency_s": 2.621,
+    "reply": "601",
+    "has_reasoning_field": true,
+    "honoured": false
+  },
+  "effort_low": {
+    "ts": "2026-12-12T08:37:32+00:00",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "request_extras": {
+      "reasoning": {
+        "effort": "low"
+      },
+      "max_tokens": 1024,
+      "provider": {
+        "require_parameters": true
+      }
+    },
+    "http": 200,
+    "error": null,
+    "provider": "Fireworks",
+    "finish_reason": "stop",
+    "reasoning_tokens": 306,
+    "completion_tokens": 621,
+    "prompt_tokens": 63,
+    "cost_usd": 0.0007641,
+    "latency_s": 3.083,
+    "reply": "601",
+    "has_reasoning_field": true,
+    "honoured": false
+  }
+}

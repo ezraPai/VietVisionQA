@@ -95,6 +95,12 @@ def main(argv: list[str] | None = None) -> int:
     crop_recovery = config.get("crop_recovery", False)
     if type(crop_recovery) is not bool:
         parser.error("crop_recovery must be true or false.")
+    finalize = prompts.get("finalize")
+    finalize_tokens = config.get("finalize_max_tokens")
+    if finalize is not None and (type(finalize_tokens) is not int or finalize_tokens < 1):
+        parser.error("finalize_max_tokens must be a positive integer when prompts.finalize is set.")
+    if finalize is None and finalize_tokens is not None:
+        parser.error("finalize_max_tokens needs prompts.finalize.")
     rounds = config["max_rounds"]
     if prompts.get("crop") != CROP_PROMPT_VERSION:
         parser.error(f"The current crop tool uses {CROP_PROMPT_VERSION}.")
@@ -133,6 +139,7 @@ def main(argv: list[str] | None = None) -> int:
                             crop_generate=crop_generate, crop_image_dir=args.crop_image_dir,
                             plan_prompt=prompts["plan"], temperature=model["temperature"],
                             max_rounds=rounds, prompt_texts=run.prompt_texts, crop_recovery=crop_recovery,
+                            finalize=finalize, finalize_max_tokens=finalize_tokens,
                         )
                         output.save(database, result_from_reasoning(raw, run), trace)
                         print(f"Saved {question['qid']}. Spend this invocation: {budget.spent:.5f} USD.", flush=True)

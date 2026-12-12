@@ -1,6 +1,8 @@
 # T-027 perception evidence review
 
-**Use `perc_v1` for B3 in T-029.** The paired development review is complete. The existing `perc_v1` cache has verified evidence for all 81 validation images. The `perc_v2` trial produced 49 valid records across those cohorts.
+> **Superseded on 2026-12-12 (SPEC D-14):** course B3 runs, including T-029, use `perc_v1`. The `perc_v2` recommendation below is kept as a record. The prompt revision continues as paper task T-109. [v1 vs. v2 comparison](v1_v2_comparison.md)
+
+**Use `perc_v2` for B3 in T-029.** The review below explains the quality trade-offs. The combined validation cache covers 35 of 81 evaluation images. The remaining 46 are pending.
 
 ## Review
 

@@ -20,7 +20,7 @@ from pathlib import Path
 
 from src.agent.api_schema import ROOT
 from src.agent.formatter import format_answer
-from src.agent.llm import Budget, BudgetExceeded, OpenRouterClient, load_env
+from src.agent.llm import Budget, BudgetExceeded, OpenRouterClient, load_env, load_prompt
 from src.agent.planner import _pct, load_course_questions, plan as make_plan
 from src.agent.reasoner import EvidenceError, default_tools, load_evidence, reason
 from src.ids import ABSTAIN
@@ -58,6 +58,21 @@ def questions_from_answers(path: Path) -> list[dict]:
     return [{"qid": r["qid"], "question": r["question"], "gold": r["gold"], "image_ids": r["image_ids"],
              "plan": r["plan"], "plan_error": r.get("plan_error"), "plan_usage": r["usage"]["plan"]}
             for r in rows]
+
+
+LABELS_PATH = ROOT / "data" / "splits" / "gate_50_labels.json"
+
+
+def questions_from_e03(path: Path, qids: list[str] | None = None, labels_path: Path = LABELS_PATH) -> list[dict]:
+    """Questions and plans of an E-03 result file (SPEC 3.4 records), for a replay with one change.
+
+    E-03 records have no ``image_ids`` or planner usage, so the image comes from the gate labels
+    file and the plan is reused as recorded."""
+    labels = json.loads(Path(labels_path).read_text(encoding="utf-8"))
+    rows = [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [{"qid": r["qid"], "question": r["question"], "gold": r["gold"], "image_ids": [labels[r["qid"]]["image_id"]],
+             "plan": r["plan"], "plan_error": None}
+            for r in rows if qids is None or r["qid"] in qids]
 
 
 # --------------------------------------------------------------------------- rough match
@@ -114,8 +129,14 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
                  crop_generate=None, crop_image_dir: Path | None = None,
                  plan_prompt: str = "plan_v1", temperature: float = 0.0,
                  max_rounds: int = 3, prompt_texts: dict[str, str] | None = None,
-                 crop_recovery: bool = False) -> tuple[dict, dict]:
-    """Return (answers record, traces record). Never raises, except BudgetExceeded."""
+                 crop_recovery: bool = False, finalize: str | None = None,
+                 finalize_max_tokens: int | None = None, crop_tool=None) -> tuple[dict, dict]:
+    """Return (answers record, traces record). Never raises, except BudgetExceeded.
+
+    ``finalize`` names a prompt (e.g. ``finalize_v1``) and switches on the T-024 answer-only step;
+    its text comes from ``prompt_texts["finalize"]`` when given. Off (None) leaves records as before.
+    ``crop_tool`` is a ready ``crop_and_ask`` callable (a replay of recorded results); it is used
+    when ``crop_generate`` is None."""
     wall = time.perf_counter()
     prompt_texts = prompt_texts or {}
     traces = []
@@ -135,7 +156,13 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
               "dropped_citations": [], "tool_calls": [], "n_rounds": 0, "abstained": False, "error": None}
     if crop_generate is not None:
         record["prompt_versions"]["crop"] = CROP_PROMPT_VERSION
-    reason_usage = EMPTY_USAGE
+    finalize_text = None
+    if finalize:
+        finalize_text = prompt_texts.get("finalize") or load_prompt(finalize).text
+        record["prompt_versions"]["finalize"] = finalize
+        record["params"]["finalize_max_tokens"] = finalize_max_tokens
+        record["finalize_trigger"] = None
+    reason_usage, finalize_usage = EMPTY_USAGE, EMPTY_USAGE
     if plan is None:
         record["error"] = f"plan failed: {plan_error}"
     else:
@@ -144,7 +171,6 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
         except EvidenceError as exc:
             record["error"] = str(exc)
         else:
-            crop_tool = None
             if crop_generate is not None:
                 crop_tool = make_crop_tool(
                     evidence, crop_generate, image_dir=crop_image_dir, prompt_text=prompt_texts.get("crop"),
@@ -154,29 +180,38 @@ def run_question(q: dict, client, prompt: str, prompt_version: str, *,
                 q["question"], plan, evidence, client, default_tools(crop_tool),
                 prompt=prompt, temperature=temperature, max_rounds=max_rounds,
                 prompt_text=prompt_texts.get("reason"), stop_after_crop_failure=crop_recovery,
+                finalize_text=finalize_text, finalize_max_tokens=finalize_max_tokens,
             )
             record.update(pred_raw=r.pred_raw, cited_regions=r.cited_regions, dropped_citations=r.dropped_citations,
                           tool_calls=r.tool_calls, n_rounds=r.n_rounds, abstained=r.abstained, error=r.error)
             if r.pred_raw is not None:
                 record["pred"] = format_answer(r.pred_raw, plan)
             reason_usage = _usage_dict(r.usage)
+            if finalize_text is not None:
+                record["finalize_trigger"] = r.finalize_trigger
+                if r.fallback_usage is not None:
+                    finalize_usage = _usage_dict(r.fallback_usage)
             traces.append(r.trace)
             if r.fallback_trace is not None:
                 traces.append(r.fallback_trace)
     record["usage"] = {"plan": plan_usage, "reason": reason_usage, "total": _sum_usage(plan_usage, reason_usage)}
+    if finalize_text is not None:  # already inside ``reason``; not added to the total again
+        record["usage"]["finalize"] = finalize_usage
     record["latency_s"] = record["usage"]["total"]["latency_s"]  # time spent in API calls
     record["wall_s"] = round(time.perf_counter() - wall, 3)
     return record, {"qid": q["qid"], "calls": traces}
 
 
 def run(questions: list[dict], client, prompt: str, prompt_version: str, path: Path, *,
-        crop_generate=None, crop_image_dir: Path | None = None) -> list[dict]:
+        crop_generate=None, crop_image_dir: Path | None = None, finalize: str | None = None,
+        finalize_max_tokens: int | None = None) -> list[dict]:
     traces_path = path.with_suffix(".traces.jsonl")
     records = []
     for q in questions:
         record, tr = run_question(
             q, client, prompt, prompt_version,
             crop_generate=crop_generate, crop_image_dir=crop_image_dir,
+            finalize=finalize, finalize_max_tokens=finalize_max_tokens,
         )
         records.append(record)
         with path.open("a", encoding="utf-8") as f:
@@ -325,6 +360,9 @@ def main() -> None:
     parser.add_argument("--crop-model-dir", type=Path, help="Local Qwen3-VL-4B-Instruct checkpoint.")
     parser.add_argument("--crop-image-dir", type=Path, help="Read benchmark JPEGs from this folder.")
     parser.add_argument("--crop-gpu", type=int, default=0, help="CUDA device index for Qwen.")
+    parser.add_argument("--finalize", metavar="PROMPT", help="Prompt name (e.g. finalize_v1) that switches on the "
+                        "T-024 answer-only step after a truncated reply or a tool request at the final step.")
+    parser.add_argument("--finalize-max-tokens", type=int, help="max_tokens of that one extra call.")
     parser.add_argument("--summarize", nargs="+", type=Path, metavar="ANSWERS",
                         help="write summary.md from answers files (first = base, others compared)")
     parser.add_argument("--labels", nargs="+", help="column labels for --summarize (default v1, v2, ...)")
@@ -346,6 +384,8 @@ def main() -> None:
     if args.crop_gpu < 0:
         parser.error("--crop-gpu must be non-negative")
     crop_enabled = args.crop or args.crop_model_dir is not None
+    if bool(args.finalize) != (args.finalize_max_tokens is not None) or (args.finalize_max_tokens or 1) < 1:
+        parser.error("--finalize and a positive --finalize-max-tokens go together.")
 
     import os
     model = args.model or os.environ.get("ULTRA_MODEL") or "nvidia/nemotron-3-ultra-550b-a55b"
@@ -373,7 +413,8 @@ def main() -> None:
         crop_generate = qwen_crop_generator(model_dir=args.crop_model_dir, gpu=args.crop_gpu)
     try:
         run(questions, client, args.prompt, args.evidence, path,
-            crop_generate=crop_generate, crop_image_dir=args.crop_image_dir)
+            crop_generate=crop_generate, crop_image_dir=args.crop_image_dir,
+            finalize=args.finalize, finalize_max_tokens=args.finalize_max_tokens)
     except BudgetExceeded as exc:
         print(f"STOP: {exc}")
     finally:
